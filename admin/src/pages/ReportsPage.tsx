@@ -8,6 +8,7 @@ import { Badge } from "../components/ui/Badge";
 import { EmptyState } from "../components/ui/EmptyState";
 import { inputClasses, compactInputClasses } from "../components/ui/FormField";
 import { Table, THead, Th, Td, Tr } from "../components/ui/Table";
+import { AccountSummaryTab, ActivationTab, CashbackTab, DistributorPrimaryTab, ProfitTab } from "../components/reports/MoreReports";
 
 interface OperatorStat {
   id: string;
@@ -46,6 +47,10 @@ const TABS = [
   "Opening/Closing",
   "Secondary Sales",
   "Retailer Activity",
+  "Account Summary",
+  "Activation",
+  "Distributor Primary",
+  "Cashback",
   "Profit",
 ] as const;
 type Tab = (typeof TABS)[number];
@@ -423,47 +428,6 @@ function RetailerActivityTab() {
   );
 }
 
-function ProfitTab() {
-  const [from, setFrom] = useState("");
-  const [to, setTo] = useState("");
-  const [data, setData] = useState<{ successfulCount: number; totalVolume: number; totalCommissionPaid: number; totalRentPaid: number; netMargin: number } | null>(null);
-  useEffect(() => {
-    api.get("/recharge/profit-report", { params: { from, to } }).then((res) => setData(res.data));
-  }, [from, to]);
-  return (
-    <div>
-      <DateFilters from={from} to={to} setFrom={setFrom} setTo={setTo} />
-      <p className="mb-4 text-xs text-ink-500">
-        Directional margin indicator: successful transaction volume minus commission paid to your downline minus provider rent debited. Real provider settlement cost isn't modeled here since providers are simulated.
-      </p>
-      {data && (
-        <div className="flex flex-wrap gap-4">
-          <div className="rounded-xl border border-ink-200 bg-white px-4 py-3">
-            <div className="text-xs text-ink-500">Successful Transactions</div>
-            <div className="text-lg font-bold text-ink-900">{data.successfulCount}</div>
-          </div>
-          <div className="rounded-xl border border-ink-200 bg-white px-4 py-3">
-            <div className="text-xs text-ink-500">Total Volume</div>
-            <div className="text-lg font-bold text-ink-900">₹{data.totalVolume.toFixed(2)}</div>
-          </div>
-          <div className="rounded-xl border border-ink-200 bg-white px-4 py-3">
-            <div className="text-xs text-ink-500">Commission Paid</div>
-            <div className="text-lg font-bold text-rose-600">₹{data.totalCommissionPaid.toFixed(2)}</div>
-          </div>
-          <div className="rounded-xl border border-ink-200 bg-white px-4 py-3">
-            <div className="text-xs text-ink-500">Rent Paid</div>
-            <div className="text-lg font-bold text-rose-600">₹{data.totalRentPaid.toFixed(2)}</div>
-          </div>
-          <div className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3">
-            <div className="text-xs text-brand-600">Net Margin</div>
-            <div className="text-lg font-bold text-brand-700">₹{data.netMargin.toFixed(2)}</div>
-          </div>
-        </div>
-      )}
-    </div>
-  );
-}
-
 export function ReportsPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "ADMIN";
@@ -496,6 +460,10 @@ export function ReportsPage() {
       {tab === "Opening/Closing" && <OpeningClosingTab />}
       {tab === "Secondary Sales" && <SecondarySalesTab />}
       {tab === "Retailer Activity" && <RetailerActivityTab />}
+      {tab === "Account Summary" && <AccountSummaryTab />}
+      {tab === "Activation" && <ActivationTab />}
+      {tab === "Distributor Primary" && <DistributorPrimaryTab />}
+      {tab === "Cashback" && <CashbackTab />}
       {tab === "Profit" && <ProfitTab />}
     </div>
   );

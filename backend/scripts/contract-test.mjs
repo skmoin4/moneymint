@@ -56,7 +56,10 @@ await check("post", "/bbps/pay", "/bbps/pay", { operatorCode: "MSEB", consumerNu
 const ord = await check("post", "/wallet/add-money/order", "/wallet/add-money/order", { amount: 100 }, T, 201);
 await check("post", "/wallet/add-money/mock-pay", "/wallet/add-money/mock-pay", { gatewayOrderId: ord.body.checkout.orderId, method: "upi" }, T, 200);
 await check("post", "/wallet/add-money/order", "/wallet/add-money/order", { amount: 1 }, T, 400);
-await check("post", "/complaints", "/complaints", { subject: "Test issue", description: "Contract test complaint", transactionRef: rc.body.transaction.id }, T, 201);
+const ticket = await check("post", "/complaints", "/complaints", { subject: "Test issue", description: "Contract test complaint", transactionRef: rc.body.transaction.id }, T, 201);
+await check("post", "/complaints", "/complaints", { subject: "Again", description: "Same transaction again", transactionRef: rc.body.transaction.id }, T, 409);
+await check("post", "/complaints/{id}/messages", `/complaints/${ticket.body.complaint.id}/messages`, { message: "Any update?" }, T, 201);
+await check("get", "/complaints/{id}", `/complaints/${ticket.body.complaint.id}`, null, T, 200);
 await check("post", "/app/devices", "/app/devices", { token: "contract-test-token-123", platform: "android", appVersion: "1.0.0" }, T, 200);
 await check("delete", "/app/devices", "/app/devices", { token: "contract-test-token-123" }, T, 200);
 await check("patch", "/auth/me", "/auth/me", { email: null }, T, 200);

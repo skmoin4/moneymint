@@ -504,35 +504,43 @@ rechargeRouter.get(
   }
 );
 
-// Approximate operating margin: volume charged to customers, minus commission paid out
-// to the chain, minus provider rent debited — a directional profit indicator, not a
-// full accounting P&L (real provider settlement cost isn't modeled since providers are mocked).
+// Platform profit for a period: what the platform earns (vendor margin on successful
+// transactions + surcharge collected) minus what it pays out (commission to the whole
+// chain, cashback, referral rewards, API rent). Volume is shown for context, not as income.
 rechargeRouter.get("/profit-report", authorize("ADMIN"), async (req, res) => {
   const { from, to } = parseRange(req.query as Record<string, unknown>);
   const dateFilter = { gte: from ?? undefined, lte: to };
 
-  const [volumeAgg, rentAgg] = await Promise.all([
+  const [volumeAgg, payoutAgg, cashbackAgg, referralAgg, rentAgg] = await Promise.all([
     prisma.transaction.aggregate({
       where: { status: "SUCCESS", createdAt: dateFilter },
-      _sum: { amount: true, commission: true },
+      _sum: { amount: true, vendorCommission: true, surcharge: true },
       _count: { _all: true },
     }),
-    prisma.ledgerEntry.aggregate({
-      where: { referenceType: "RENT", type: "DEBIT", createdAt: dateFilter },
-      _sum: { amount: true },
-    }),
+    prisma.commissionPayout.aggregate({ where: { reversed: false, createdAt: dateFilter }, _sum: { gross: true } }),
+    prisma.ledgerEntry.aggregate({ where: { referenceType: "CASHBACK", type: "CREDIT", createdAt: dateFilter }, _sum: { amount: true } }),
+    prisma.ledgerEntry.aggregate({ where: { referenceType: "REFERRAL_REWARD", type: "CREDIT", createdAt: dateFilter }, _sum: { amount: true } }),
+    prisma.ledgerEntry.aggregate({ where: { referenceType: "RENT", type: "DEBIT", createdAt: dateFilter }, _sum: { amount: true } }),
   ]);
 
-  const totalVolume = Number(volumeAgg._sum.amount ?? 0);
-  const totalCommissionPaid = Number(volumeAgg._sum.commission ?? 0);
-  const totalRentPaid = Number(rentAgg._sum.amount ?? 0);
+  const num = (v: unknown) => Number(v ?? 0);
+  const vendorMargin = num(volumeAgg._sum.vendorCommission);
+  const surcharge = num(volumeAgg._sum.surcharge);
+  const totalCommissionPaid = num(payoutAgg._sum.gross);
+  const cashback = num(cashbackAgg._sum.amount);
+  const referral = num(referralAgg._sum.amount);
+  const totalRentPaid = num(rentAgg._sum.amount);
 
   res.json({
     successfulCount: volumeAgg._count._all,
-    totalVolume,
+    totalVolume: num(volumeAgg._sum.amount),
+    vendorMargin,
+    surcharge,
     totalCommissionPaid,
+    cashback,
+    referral,
     totalRentPaid,
-    netMargin: totalVolume - totalCommissionPaid - totalRentPaid,
+    netMargin: Math.round((vendorMargin + surcharge - totalCommissionPaid - cashback - referral - totalRentPaid) * 100) / 100,
   });
 });
 

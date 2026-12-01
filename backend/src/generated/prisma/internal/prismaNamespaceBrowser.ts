@@ -89,7 +89,8 @@ export const ModelName = {
   UserPaymentQr: 'UserPaymentQr',
   ApiCredential: 'ApiCredential',
   PartnerCallback: 'PartnerCallback',
-  DeviceToken: 'DeviceToken'
+  DeviceToken: 'DeviceToken',
+  ComplaintMessage: 'ComplaintMessage'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -375,12 +376,17 @@ export type KycRequestScalarFieldEnum = (typeof KycRequestScalarFieldEnum)[keyof
 
 export const ComplaintScalarFieldEnum = {
   id: 'id',
+  ticketNo: 'ticketNo',
   userId: 'userId',
   subject: 'subject',
   description: 'description',
   status: 'status',
+  category: 'category',
+  priority: 'priority',
+  assignedToId: 'assignedToId',
   adminRemarks: 'adminRemarks',
   transactionRef: 'transactionRef',
+  resolvedAt: 'resolvedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -698,6 +704,20 @@ export const DeviceTokenScalarFieldEnum = {
 } as const
 
 export type DeviceTokenScalarFieldEnum = (typeof DeviceTokenScalarFieldEnum)[keyof typeof DeviceTokenScalarFieldEnum]
+
+
+export const ComplaintMessageScalarFieldEnum = {
+  id: 'id',
+  complaintId: 'complaintId',
+  authorId: 'authorId',
+  authorName: 'authorName',
+  fromStaff: 'fromStaff',
+  isInternal: 'isInternal',
+  message: 'message',
+  createdAt: 'createdAt'
+} as const
+
+export type ComplaintMessageScalarFieldEnum = (typeof ComplaintMessageScalarFieldEnum)[keyof typeof ComplaintMessageScalarFieldEnum]
 
 
 export const SortOrder = {

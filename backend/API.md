@@ -446,6 +446,33 @@ three states — the app must handle all three:
   arrives, or by asking the vendor (status check) — automatically every 2 minutes in the
   background, and on demand when this endpoint is polled after 30s.
 
+## Complaints (support tickets) and reports
+
+**Complaints** — each has a `ticketNo`, `category`, `priority`, assignee and a message thread
+(`ComplaintMessage`; staff can add internal notes users never see).
+- User: `POST /complaints {subject, description, transactionRef?, category?}` (transaction must be
+  theirs; one open ticket per transaction; pending transaction → HIGH priority), `GET /complaints`,
+  `GET /complaints/:id` (public messages), `POST /complaints/:id/messages` (reopens a RESOLVED ticket;
+  CLOSED → 409).
+- Staff (ADMIN: all tickets; MD/Distributor: whole downline): `GET /complaints/team?status=&priority=&category=&assigned=me|unassigned&search=&from=&to=`
+  (search matches ticket #, mobile, name, subject, transaction id; returns status `counts`),
+  `GET /complaints/team/assignees`, `GET /complaints/team/:id` (thread incl. internal notes + linked
+  transaction), `POST /complaints/team/:id/messages {message, internal?}` (first public reply → IN_PROGRESS),
+  `PATCH /complaints/team/:id {status?, priority?, category?, assignedToId?}` (assign to an admin or
+  yourself). Public replies and status changes create an in-app notification for the user.
+  Legacy `PATCH /complaints/:id {status, adminRemarks}` still works.
+
+**Reports** (`/reports`, ADMIN all / managers their downline; `from`/`to` dates):
+- `GET /reports/account-summary?userId=` — opening, credits/debits by reason, closing, and a
+  `difference` check (should be 0).
+- `GET /reports/activation?role=` — accounts created in the period: KYC, first/last transaction,
+  success count/amount, activated yes/no.
+- `GET /reports/distributor-primary` — per MD/distributor: primary (received), secondary (passed
+  down), downline sales, active retailers, commission earned.
+- `GET /reports/cashback` — cashback and referral rewards per user.
+- `GET /recharge/profit-report` (ADMIN) — vendor margin + surcharge − commission (chain, gross) −
+  cashback − referral − rent.
+
 ## Partner API (API users / B2B) — `/api/v1`
 
 For other businesses' servers. The admin enables API access per user (`/api-access/users`);

@@ -951,7 +951,7 @@ paths:
     post:
       operationId: postComplaints
       tags: [Support]
-      summary: Raise a complaint (pass the transaction id as transactionRef)
+      summary: Raise a complaint (pass the transaction id as transactionRef; one open ticket per transaction)
       requestBody:
         required: true
         content:
@@ -963,10 +963,74 @@ paths:
                 subject: { type: string, minLength: 3 }
                 description: { type: string, minLength: 5 }
                 transactionRef: { type: string }
+                category: { type: string, enum: [TRANSACTION, WALLET, ACCOUNT, OTHER], description: "Defaults to TRANSACTION when transactionRef is given, else OTHER" }
       responses:
         "201":
           description: Created
           content: { application/json: { schema: { type: object, properties: { complaint: { $ref: "#/components/schemas/Complaint" } } } } }
+        "400": { description: Transaction not found on this account, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: An open ticket already exists for this transaction, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /complaints/{id}:
+    get:
+      tags: [Support]
+      operationId: getComplaintsById
+      summary: One of the user's tickets with its conversation (staff replies included, internal notes hidden)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Ticket
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  complaint: { $ref: "#/components/schemas/Complaint" }
+                  messages:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id: { type: string }
+                        authorName: { type: string }
+                        fromStaff: { type: boolean }
+                        message: { type: string }
+                        createdAt: { type: string, format: date-time }
+                  transaction:
+                    oneOf:
+                      - type: "null"
+                      - type: object
+                        properties:
+                          id: { type: string }
+                          identifier: { type: string }
+                          amount: { $ref: "#/components/schemas/Money" }
+                          status: { $ref: "#/components/schemas/TxnStatus" }
+                          operator: { type: object, properties: { name: { type: string } } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /complaints/{id}/messages:
+    post:
+      tags: [Support]
+      operationId: postComplaintsByIdMessages
+      summary: Reply on a ticket (a reply on a RESOLVED ticket reopens it; CLOSED tickets refuse with 409)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [message], properties: { message: { type: string, maxLength: 2000 } } }
+      responses:
+        "201":
+          description: Added
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message: { type: object, properties: { id: { type: string }, message: { type: string }, fromStaff: { type: boolean }, createdAt: { type: string, format: date-time } } }
+        "409": { $ref: "#/components/responses/Error" }
 
   # ---------------------------------------------------------------- Balance request
   /bank-accounts:
@@ -1353,11 +1417,15 @@ components:
       type: object
       properties:
         id: { type: string }
+        ticketNo: { type: integer, description: "Show as Ticket #1042" }
+        category: { type: string, enum: [TRANSACTION, WALLET, ACCOUNT, OTHER] }
+        priority: { type: string, enum: [LOW, NORMAL, HIGH] }
         subject: { type: string }
         description: { type: string }
         status: { type: string, enum: [OPEN, IN_PROGRESS, RESOLVED, CLOSED] }
-        adminRemarks: { type: [string, "null"] }
+        adminRemarks: { type: [string, "null"], description: Latest support reply }
         transactionRef: { type: [string, "null"] }
+        resolvedAt: { type: [string, "null"], format: date-time }
         createdAt: { type: string, format: date-time }
 
     BankAccount:

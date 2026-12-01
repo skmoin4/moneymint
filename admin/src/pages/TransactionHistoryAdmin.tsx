@@ -87,6 +87,7 @@ export function TransactionHistoryAdmin() {
       ...EMPTY,
       mobile: searchParams.get("mobile") ?? searchParams.get("search") ?? "",
       status: searchParams.get("status") ?? "",
+      txnId: searchParams.get("txnId") ?? "",
     }),
     [searchParams]
   );

@@ -475,19 +475,28 @@ model KycRequest {
 
 model Complaint {
   id          String          @id @default(uuid())
+  // Short number users can quote on the phone ("ticket #1042").
+  ticketNo    Int             @unique @default(autoincrement())
   userId      String
   user        User            @relation(fields: [userId], references: [id])
   subject     String
   description String
   status      ComplaintStatus @default(OPEN)
-  adminRemarks String?
+  category    String          @default("OTHER") // TRANSACTION, WALLET, ACCOUNT, OTHER
+  priority    String          @default("NORMAL") // LOW, NORMAL, HIGH
+  assignedToId String?
+  adminRemarks String? // latest public reply (kept for older clients)
   transactionRef String?
+  resolvedAt  DateTime?
+
+  messages ComplaintMessage[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId])
   @@index([status])
+  @@index([assignedToId])
 }
 
 model BankAccount {
@@ -829,4 +838,19 @@ model DeviceToken {
   createdAt  DateTime @default(now())
 
   @@index([userId])
+}
+
+// Conversation on a complaint. Internal notes are visible to staff only.
+model ComplaintMessage {
+  id          String    @id @default(uuid())
+  complaintId String
+  complaint   Complaint @relation(fields: [complaintId], references: [id])
+  authorId    String
+  authorName  String
+  fromStaff   Boolean
+  isInternal  Boolean   @default(false)
+  message     String
+  createdAt   DateTime  @default(now())
+
+  @@index([complaintId, createdAt])
 }

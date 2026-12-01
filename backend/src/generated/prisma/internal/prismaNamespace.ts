@@ -435,7 +435,8 @@ export const ModelName = {
   UserPaymentQr: 'UserPaymentQr',
   ApiCredential: 'ApiCredential',
   PartnerCallback: 'PartnerCallback',
-  DeviceToken: 'DeviceToken'
+  DeviceToken: 'DeviceToken',
+  ComplaintMessage: 'ComplaintMessage'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -451,7 +452,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "wallet" | "ledgerEntry" | "apiProvider" | "providerWalletEntry" | "operator" | "operatorApiMapping" | "commissionPack" | "commissionSlab" | "commissionPayout" | "transaction" | "providerCallLog" | "fundTransfer" | "remitter" | "beneficiary" | "kycRequest" | "complaint" | "bankAccount" | "notice" | "balanceRequest" | "activityLog" | "ipWhitelistEntry" | "smsLog" | "circle" | "systemSetting" | "paymentMode" | "whatsappLog" | "emailLog" | "otpRequest" | "queuedRecharge" | "userNotification" | "operatorPrefix" | "rechargePlan" | "cashbackOffer" | "paymentOrder" | "userPaymentQr" | "apiCredential" | "partnerCallback" | "deviceToken"
+    modelProps: "user" | "wallet" | "ledgerEntry" | "apiProvider" | "providerWalletEntry" | "operator" | "operatorApiMapping" | "commissionPack" | "commissionSlab" | "commissionPayout" | "transaction" | "providerCallLog" | "fundTransfer" | "remitter" | "beneficiary" | "kycRequest" | "complaint" | "bankAccount" | "notice" | "balanceRequest" | "activityLog" | "ipWhitelistEntry" | "smsLog" | "circle" | "systemSetting" | "paymentMode" | "whatsappLog" | "emailLog" | "otpRequest" | "queuedRecharge" | "userNotification" | "operatorPrefix" | "rechargePlan" | "cashbackOffer" | "paymentOrder" | "userPaymentQr" | "apiCredential" | "partnerCallback" | "deviceToken" | "complaintMessage"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3341,6 +3342,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    ComplaintMessage: {
+      payload: Prisma.$ComplaintMessagePayload<ExtArgs>
+      fields: Prisma.ComplaintMessageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ComplaintMessageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplaintMessagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ComplaintMessageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplaintMessagePayload>
+        }
+        findFirst: {
+          args: Prisma.ComplaintMessageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplaintMessagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ComplaintMessageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplaintMessagePayload>
+        }
+        findMany: {
+          args: Prisma.ComplaintMessageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplaintMessagePayload>[]
+        }
+        create: {
+          args: Prisma.ComplaintMessageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplaintMessagePayload>
+        }
+        createMany: {
+          args: Prisma.ComplaintMessageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ComplaintMessageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplaintMessagePayload>[]
+        }
+        delete: {
+          args: Prisma.ComplaintMessageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplaintMessagePayload>
+        }
+        update: {
+          args: Prisma.ComplaintMessageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplaintMessagePayload>
+        }
+        deleteMany: {
+          args: Prisma.ComplaintMessageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ComplaintMessageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ComplaintMessageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplaintMessagePayload>[]
+        }
+        upsert: {
+          args: Prisma.ComplaintMessageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ComplaintMessagePayload>
+        }
+        aggregate: {
+          args: Prisma.ComplaintMessageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateComplaintMessage>
+        }
+        groupBy: {
+          args: Prisma.ComplaintMessageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ComplaintMessageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ComplaintMessageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ComplaintMessageCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3647,12 +3722,17 @@ export type KycRequestScalarFieldEnum = (typeof KycRequestScalarFieldEnum)[keyof
 
 export const ComplaintScalarFieldEnum = {
   id: 'id',
+  ticketNo: 'ticketNo',
   userId: 'userId',
   subject: 'subject',
   description: 'description',
   status: 'status',
+  category: 'category',
+  priority: 'priority',
+  assignedToId: 'assignedToId',
   adminRemarks: 'adminRemarks',
   transactionRef: 'transactionRef',
+  resolvedAt: 'resolvedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -3970,6 +4050,20 @@ export const DeviceTokenScalarFieldEnum = {
 } as const
 
 export type DeviceTokenScalarFieldEnum = (typeof DeviceTokenScalarFieldEnum)[keyof typeof DeviceTokenScalarFieldEnum]
+
+
+export const ComplaintMessageScalarFieldEnum = {
+  id: 'id',
+  complaintId: 'complaintId',
+  authorId: 'authorId',
+  authorName: 'authorName',
+  fromStaff: 'fromStaff',
+  isInternal: 'isInternal',
+  message: 'message',
+  createdAt: 'createdAt'
+} as const
+
+export type ComplaintMessageScalarFieldEnum = (typeof ComplaintMessageScalarFieldEnum)[keyof typeof ComplaintMessageScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -4495,6 +4589,7 @@ export type GlobalOmitConfig = {
   apiCredential?: Prisma.ApiCredentialOmit
   partnerCallback?: Prisma.PartnerCallbackOmit
   deviceToken?: Prisma.DeviceTokenOmit
+  complaintMessage?: Prisma.ComplaintMessageOmit
 }
 
 /* Types for Logging */

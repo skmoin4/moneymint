@@ -5,6 +5,26 @@ and what the owner must do. Update together with "Current status" in `CLAUDE.md`
 
 ---
 
+## 2026-12-01 — Step 6a: complaints workflow + remaining reports
+
+- Owner decision: build the complete system first; the Flutter developer gets everything last.
+  Step 6 split into 6a–6e (see CLAUDE.md).
+- Complaints were broken: staff saw only their **direct** children's tickets (the admin never saw
+  a retailer-under-distributor's complaint), one remark field, no notification to the user.
+  Now: ticket numbers, category, priority (pending transaction → HIGH), assignee, message thread
+  with internal notes, one open ticket per transaction, admin sees all / managers their whole
+  downline, search by ticket #/mobile/name/subject/txn, 24 h overdue highlight, user reply reopens
+  a resolved ticket, closed tickets locked, in-app notification on every reply/status change.
+  New Complaints page (support queue + ticket modal with linked transaction; "My complaints").
+- Reports (`/reports`): Account Summary (opening/credits/debits/closing + mismatch check),
+  Activation, Distributor Primary, Cashback; Reports page got the tabs. Profit report was wrong
+  (volume − commission − rent) → vendor margin + surcharge − chain payouts − cashback − referral − rent.
+- App spec: `GET /complaints/{id}`, `POST /complaints/{id}/messages`, new Complaint fields;
+  contract test 50/50; Postman regenerated.
+- Tested via API: scope (admin + MD see a distributor's retailer's ticket), duplicates, foreign
+  transaction, internal notes hidden from users, assign rules, reopen/close, notifications,
+  account summary difference 0, out-of-scope report refused. Ledger invariant held.
+
 ## 2026-11-26 — Handover package for the Flutter developer — done
 
 - `docs/app-api/APP_INTEGRATION.md`: conventions (money as decimal strings, headers, errors

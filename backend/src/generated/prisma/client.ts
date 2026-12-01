@@ -234,3 +234,8 @@ export type PartnerCallback = Prisma.PartnerCallbackModel
  * 
  */
 export type DeviceToken = Prisma.DeviceTokenModel
+/**
+ * Model ComplaintMessage
+ * 
+ */
+export type ComplaintMessage = Prisma.ComplaintMessageModel

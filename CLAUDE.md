@@ -123,16 +123,25 @@ Done (steps 1–4, plus admin redesign):
 - Handover package for the external Flutter developer: `docs/app-api/` (guide, OpenAPI spec
   contract-tested against the server, Postman); new app APIs (`/app/config`, `/app/devices`,
   `PATCH /auth/me`), `clientRef` idempotency on app payments, PIN lockout/reset, `DEV_FIXED_OTP`.
+- Step 6a — complaints as support tickets (ticket #, thread, internal notes, assign, priority,
+  admin sees all / managers their downline, user notifications) and reports (Account Summary,
+  Activation, Distributor Primary, Cashback; Profit now uses vendor margin − payouts).
 - Step 5 — `app/` Flutter reference app (analyze clean, unit tests pass; end-to-end UI run and
   APK build were not finished — the owner then decided an external developer builds the app).
 
-Next (agreed order):
-1. ~~API handover package~~ — DONE (`docs/app-api/`: APP_INTEGRATION.md, openapi.yaml,
-   Postman collection). **Whenever an app-facing API changes, update `openapi.yaml` and run
+Next (agreed order — owner, 2026-12-01: finish the whole system first; the Flutter developer
+gets everything at the very end):
+1. Step 6, in parts (build, test, commit each part):
+   - 6a complaints workflow + remaining reports — DONE.
+   - 6b real SMS (configurable gateway, DLT templates) + push notification sending (FCM).
+   - 6c KYC: Aadhaar masking, document upload/storage, eKYC vendor interface.
+   - 6d Custom API Routing (amount / circle rules choosing the vendor).
+   - 6e security + automated tests (admin 2FA, frontend role guards, backend test suite,
+     multi-instance safety for rate limits / background jobs).
+2. Step 7 — production: hosting, backups, monitoring, deployment, test server.
+3. Last — hand the Flutter developer `docs/app-api/` + test server. **Whenever an app-facing
+   API changes, update `openapi.yaml` (+ regenerate the Postman collection) and run
    `cd backend && npm run test:contract` (needs demo data + backend on :4000).**
-2. Step 6 — remaining reports (Account Summary, Activation report, etc.), admin complaints
-   workflow, real SMS (DLT).
-3. Step 7 — production: hosting, backups, monitoring, deployment.
 
 Known limitations / open items:
 - Nothing is connected to a real vendor, gateway or SMS provider yet (see `LAUNCH_CHECKLIST.md`).

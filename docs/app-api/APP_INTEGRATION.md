@@ -194,8 +194,12 @@ the distributor approves it. List with `GET /balance-requests`. A UTR can be use
 ## 10. History, complaints, other screens
 
 - History: `GET /recharge/history?page=&pageSize=&status=&type=&search=&from=&to=` — all services.
-- Complaint on a transaction: `POST /complaints {subject, description, transactionRef: <transaction id>}`;
-  list `GET /complaints` (`adminRemarks` = reply).
+- Complaints are support tickets with a conversation: raise one on a transaction with
+  `POST /complaints {subject, description, transactionRef: <transaction id>}` (one open ticket per
+  transaction — `409` otherwise), list `GET /complaints` (show `ticketNo` as "Ticket #…"), open
+  `GET /complaints/{id}` (messages from the user and support), reply `POST /complaints/{id}/messages`.
+  Replying on a RESOLVED ticket reopens it; CLOSED tickets accept no replies. The user gets an
+  in-app notification on every support reply or status change.
 - KYC: `GET /kyc/me`, submit `POST /kyc {aadhaarNumber, panNumber}`.
 - My commission rates: `GET /users/my-commission`. Referrals: `GET /users/my-referrals`.
 - Profile: `GET /auth/me` (`email`, `kycStatus`, `walletBalance`); edit email `PATCH /auth/me {email}`.
