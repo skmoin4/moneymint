@@ -46,7 +46,7 @@ Demo logins (only after `demo-data.mjs`): admin `9000000001`/`admin123`, MD `900
 Distributor `9000000003`, retailers `9000000011`–`14`, all `pass1234`.
 
 Checks before committing: `cd backend && npx tsc --noEmit` (+ `npm run test:contract` if an app API changed); `cd admin && npx tsc -b && npx oxlint && npx vite build`
-(oxlint has 4 known pre-existing warnings).
+(oxlint has 3 known pre-existing warnings).
 
 Gotchas:
 - Login/OTP routes are rate limited (10 per 15 min per IP, in memory) — restart the backend when testing hits it.
@@ -94,9 +94,12 @@ Gotchas:
 - `routes/providerCallback.ts` — vendor callbacks; `services/statusPoller.ts` — auto status checks.
 - `services/commission.ts` — differential commission chain, slabs, vendor margin, TDS.
 - `services/payments/` — gateway interface, Razorpay, mock, top-up settlement.
+- `services/sms.ts` (`sendSms(phone, purpose, vars)` — the only way to send SMS), `services/push.ts`
+  (`pushToUser`), `services/notify.ts` (in-app notification + push), `routes/messaging.ts` (admin).
 - `routes/partnerApi.ts` (`/api/v1`), `routes/apiAccess.ts`, `services/partnerCallbacks.ts` — API users.
 - `routes/adminTransactions.ts` — Transaction History / Pendings (filters, bulk action, send to API).
-- Test stand-ins: `scripts/fake-vendor.ts` (recharge vendor), `scripts/fake-razorpay.mjs`.
+- Test stand-ins: `scripts/fake-vendor.ts` (recharge vendor), `scripts/fake-razorpay.mjs`,
+  `scripts/fake-messaging.mjs` (SMS provider + FCM; setup in its header comment).
 
 Admin panel: theme tokens in `admin/src/index.css`; shared UI in `admin/src/components/ui`;
 sidebar menu (with roles) in `admin/src/components/Layout.tsx`; transaction table/modals in
@@ -126,6 +129,10 @@ Done (steps 1–4, plus admin redesign):
 - Step 6a — complaints as support tickets (ticket #, thread, internal notes, assign, priority,
   admin sees all / managers their downline, user notifications) and reports (Account Summary,
   Activation, Distributor Primary, Cashback; Profit now uses vendor margin − payouts).
+- Step 6b — real SMS + push: admin **SMS & Push** page (`/messaging`): any HTTP SMS provider
+  configured as data (Test mode = log only), editable DLT templates per purpose with DLT IDs,
+  preview/test send, SMS logs (OTP masked with a live gateway); FCM HTTP v1 push
+  (`FCM_SERVICE_ACCOUNT`) for transactions, top-ups, balance requests, complaints, broadcasts.
 - Step 5 — `app/` Flutter reference app (analyze clean, unit tests pass; end-to-end UI run and
   APK build were not finished — the owner then decided an external developer builds the app).
 
@@ -133,7 +140,7 @@ Next (agreed order — owner, 2026-12-01: finish the whole system first; the Flu
 gets everything at the very end):
 1. Step 6, in parts (build, test, commit each part):
    - 6a complaints workflow + remaining reports — DONE.
-   - 6b real SMS (configurable gateway, DLT templates) + push notification sending (FCM).
+   - 6b real SMS (configurable gateway, DLT templates) + push notification sending (FCM) — DONE.
    - 6c KYC: Aadhaar masking, document upload/storage, eKYC vendor interface.
    - 6d Custom API Routing (amount / circle rules choosing the vendor).
    - 6e security + automated tests (admin 2FA, frontend role guards, backend test suite,
@@ -144,7 +151,8 @@ gets everything at the very end):
    `cd backend && npm run test:contract` (needs demo data + backend on :4000).**
 
 Known limitations / open items:
-- Nothing is connected to a real vendor, gateway or SMS provider yet (see `LAUNCH_CHECKLIST.md`).
+- Nothing is connected to a real vendor, gateway or SMS provider yet (see `LAUNCH_CHECKLIST.md`);
+  SMS gateway runs in Test mode until the owner finishes DLT registration; push needs a Firebase key.
 - KYC stores Aadhaar/PAN as typed (no verification, no masking) — must change before launch.
 - DNS-rebinding window in the SSRF guard (resolve-then-fetch) is not closed.
 - Some admin routes have no frontend role guard (backend still enforces roles).

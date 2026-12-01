@@ -131,6 +131,7 @@ const MENU: MenuItem[] = [
     roles: MANAGERS,
     children: [
       { to: "/broadcast", label: "Broadcast / News", roles: MANAGERS },
+      { to: "/messaging", label: "SMS & Push", roles: ADMIN },
       { to: "/security", label: "Security & IP Whitelist", roles: ADMIN },
       { to: "/settings", label: "Settings", roles: ADMIN },
     ],

@@ -7,7 +7,7 @@ import { signToken } from "../utils/jwt";
 import { authenticate } from "../middleware/auth";
 import { logActivity } from "../utils/activityLog";
 import { isIpAllowedForAdmin } from "../middleware/ipWhitelist";
-import { sendSms } from "../services/smsService";
+import { sendSms } from "../services/sms";
 import { HttpError } from "../utils/httpError";
 import { generateReferralCode } from "../utils/referral";
 import { authLimiter } from "../middleware/rateLimiters";
@@ -127,6 +127,19 @@ const FIXED_OTP =
   process.env.NODE_ENV !== "production" && /^\d{6}$/.test(process.env.DEV_FIXED_OTP ?? "") ? process.env.DEV_FIXED_OTP! : null;
 if (FIXED_OTP) console.warn("DEV_FIXED_OTP is set: every OTP is", FIXED_OTP, "(development only)");
 
+/**
+ * Sends an OTP SMS. If the gateway refuses, the OTP is discarded (so the 45 s resend
+ * cooldown doesn't block an immediate retry) and the client gets a clear error instead of
+ * a "sent" that never arrives.
+ */
+async function deliverOtp(phone: string, purpose: "LOGIN_OTP" | "PASSWORD_RESET_OTP" | "PIN_RESET_OTP", otp: string, otpRequestId: string) {
+  const result = await sendSms(phone, purpose, { otp, minutes: OTP_TTL_MINUTES });
+  if (!result.ok) {
+    await prisma.otpRequest.delete({ where: { id: otpRequestId } }).catch(() => null);
+    throw new HttpError(502, "Could not send the OTP right now. Please try again in a moment.");
+  }
+}
+
 function generateOtp() {
   return FIXED_OTP ?? String(crypto.randomInt(100000, 999999));
 }
@@ -161,7 +174,7 @@ authRouter.post("/otp/request", authLimiter, async (req, res) => {
 
   const otp = generateOtp();
   const otpHash = await bcrypt.hash(otp, 10);
-  await prisma.otpRequest.create({
+  const created = await prisma.otpRequest.create({
     data: {
       phone,
       otpHash,
@@ -170,7 +183,7 @@ authRouter.post("/otp/request", authLimiter, async (req, res) => {
     },
   });
 
-  await sendSms(phone, `Your MoneyMint login OTP is ${otp}. Valid for ${OTP_TTL_MINUTES} minutes. Do not share this with anyone.`, "OTP");
+  await deliverOtp(phone, "LOGIN_OTP", otp, created.id);
 
   res.json({ sent: true, expiresInSeconds: OTP_TTL_MINUTES * 60 });
 });
@@ -253,15 +266,11 @@ authRouter.post("/password/reset-request", authLimiter, async (req, res) => {
 
   const otp = generateOtp();
   const otpHash = await bcrypt.hash(otp, 10);
-  await prisma.otpRequest.create({
+  const created = await prisma.otpRequest.create({
     data: { phone, otpHash, purpose: "PASSWORD_RESET", expiresAt: new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000) },
   });
 
-  await sendSms(
-    phone,
-    `Your MoneyMint password reset OTP is ${otp}. Valid for ${OTP_TTL_MINUTES} minutes. Do not share this with anyone.`,
-    "OTP"
-  );
+  await deliverOtp(phone, "PASSWORD_RESET_OTP", otp, created.id);
 
   res.json({ sent: true, expiresInSeconds: OTP_TTL_MINUTES * 60 });
 });
@@ -393,10 +402,10 @@ authRouter.post("/pin/reset-request", authLimiter, authenticate, async (req, res
   });
   if (recent) throw new HttpError(429, "Please wait before requesting another OTP.");
   const otp = generateOtp();
-  await prisma.otpRequest.create({
+  const created = await prisma.otpRequest.create({
     data: { phone: user.phone, otpHash: await bcrypt.hash(otp, 10), purpose: "PIN_RESET", expiresAt: new Date(Date.now() + OTP_TTL_MINUTES * 60 * 1000) },
   });
-  await sendSms(user.phone, `Your MoneyMint PIN reset OTP is ${otp}. Valid for ${OTP_TTL_MINUTES} minutes. Do not share this with anyone.`, "OTP");
+  await deliverOtp(user.phone, "PIN_RESET_OTP", otp, created.id);
   res.json({ sent: true, expiresInSeconds: OTP_TTL_MINUTES * 60 });
 });
 

@@ -577,9 +577,13 @@ model SmsLog {
   id       String  @id @default(uuid())
   toPhone  String
   message  String
-  purpose  String // OTP, TRANSACTION_ALERT, ANNOUNCEMENT, etc.
+  purpose  String // template purpose: LOGIN_OTP, TRANSACTION_SUCCESS, ANNOUNCEMENT, …
   status   String // SENT, FAILED
   provider String
+  dltTemplateId     String?
+  providerMessageId String?
+  httpStatus        Int?
+  error             String?
 
   createdAt DateTime @default(now())
 
@@ -853,4 +857,47 @@ model ComplaintMessage {
   createdAt   DateTime  @default(now())
 
   @@index([complaintId, createdAt])
+}
+
+// The SMS gateway messages go out through. MOCK = log only (development). HTTP = a real
+// provider described by httpConfig (same idea as the recharge "API Parsing Setting"), so
+// MSG91 / Fast2SMS / Kaleyra etc. are configuration, not code. One row is active.
+model SmsGateway {
+  id         String   @id @default(uuid())
+  name       String   @default("SMS gateway")
+  mode       String   @default("MOCK") // MOCK, HTTP
+  apiKey     String   @default("") // write-only from the panel
+  senderId   String   @default("") // 6-letter DLT header, e.g. MMINTS
+  entityId   String   @default("") // DLT principal entity ID
+  httpConfig Json?
+  isActive   Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+// Wording of every SMS the system sends, editable so it matches the DLT-registered text
+// exactly. {name} placeholders are filled by the code (see services/sms.ts for each purpose).
+model SmsTemplate {
+  purpose          String   @id
+  content          String
+  dltTemplateId    String?
+  vendorTemplateId String? // some providers send by their own template/flow id
+  isActive         Boolean  @default(true)
+  updatedAt        DateTime @updatedAt
+}
+
+// One row per push attempt to a user (all their devices), for the admin's push log.
+model PushLog {
+  id        String   @id @default(uuid())
+  userId    String
+  title     String
+  body      String
+  status    String // SENT, PARTIAL, FAILED, NO_DEVICE
+  devices   Int      @default(0)
+  delivered Int      @default(0)
+  error     String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+  @@index([userId])
 }

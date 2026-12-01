@@ -88,8 +88,10 @@ just two ways to authenticate the same account.
 ```
 `404` if the phone isn't a registered account (the app never lets an unknown number
 self-register — accounts are created by an admin/distributor via `POST /users`).
-`429` if requested again within 45 seconds of the last request. OTP is 6 digits,
-valid 5 minutes, max 5 verify attempts.
+`429` if requested again within 45 seconds of the last request. `502` if the SMS
+gateway refused or could not be reached — the OTP is discarded, so the user can retry
+at once. OTP is 6 digits, valid 5 minutes, max 5 verify attempts. (Same `502` on
+`/auth/password/reset-request` and `/auth/pin/reset-request`.)
 
 **`POST /auth/otp/verify`**
 ```json
@@ -420,8 +422,12 @@ needs a file-upload endpoint + storage that doesn't exist yet. Flag if needed.)*
 
 ## Notifications (in-app)
 
-- `GET /broadcast/my-notifications` — `{ "notifications": [...], "unreadCount": n }`. Poll
-  this periodically (there's no push/websocket layer yet — see Known Gaps).
+- `GET /broadcast/my-notifications` — `{ "notifications": [...], "unreadCount": n }`.
+  When the server has `FCM_SERVICE_ACCOUNT`, every notification here — and also each
+  transaction result (SUCCESS/FAILED) and wallet top-up — is sent as an FCM push to the
+  user's registered devices (`POST /app/devices`); push `data` carries
+  `type` (`TRANSACTION`, `WALLET_TOPUP`, `BALANCE_REQUEST`, `COMPLAINT`, `ANNOUNCEMENT`)
+  and ids such as `transactionId`. Refresh this list when a push arrives.
 - `POST /broadcast/my-notifications/mark-read` — marks all as read
 
 ---
@@ -613,16 +619,45 @@ Applies the same outcome to each row independently. Returns `{ done, failures: [
 chosen provider. If that provider is unreachable the row stays PENDING. With
 `background: true` it returns `202 { queued }` immediately.
 
+## SMS & Push (ADMIN) — `/messaging`
+
+Every SMS goes through `sendSms(phone, purpose, vars)` (`services/sms.ts`): the text comes
+from the editable template for that purpose (must match the DLT-registered text), the
+gateway from the saved configuration. Every attempt is logged in `SmsLog` (status
+`SENT`/`FAILED`/`SKIPPED`, provider message id, HTTP status, error). With a live gateway,
+OTPs are masked (`******`) in the log; in Test mode they stay readable for development.
+
+- `GET /messaging/sms/gateway` → `{ mode: "MOCK"|"HTTP", name, senderId, entityId, apiKeyHint, hasApiKey, httpConfig }` (the key itself is never returned).
+- `PUT /messaging/sms/gateway` — same fields + optional `apiKey` (omit/empty keeps the stored key).
+  `httpConfig`: `method` GET|POST, `url`, `contentType` JSON|FORM, `bodyTemplate`, `headers`
+  (one `Name: value` per line), `timeoutSeconds`, `mobileFormat` "10"|"91", `varsSeparator`,
+  `successField` + `successValues` (comma list; empty field = any 2xx), `messageIdField`, `errorField`.
+  Placeholders: `{apikey} {senderid} {entityid} {templateid}` (DLT id) `{vendortemplateid} {mobile}
+  {message}` (filled text) `{vars}` (values joined) `{var1}…{var9}`.
+- `GET /messaging/sms/templates` → `{ templates: [{ purpose, label, defaultContent, content, variables, dltTemplateId, vendorTemplateId, isActive }] }`.
+  Purposes: LOGIN_OTP, PASSWORD_RESET_OTP, PIN_RESET_OTP, TRANSACTION_SUCCESS, TRANSACTION_FAILED, WALLET_TOPUP, BALANCE_REQUEST_APPROVED, ANNOUNCEMENT.
+- `PUT /messaging/sms/templates/:purpose` — `{ content, dltTemplateId, vendorTemplateId, isActive }`; unknown placeholders → 400; OTP texts must contain `{otp}`.
+- `POST /messaging/sms/preview` — `{ purpose, httpConfig, senderId?, entityId? }` → the exact request with sample values (key shown as `{apikey}`).
+- `POST /messaging/sms/test` — `{ phone, purpose }` → `{ ok, error, log }` (sends with sample values).
+- `GET /messaging/sms/logs?status=&purpose=&phone=&page=` → `{ logs, total, page, pageSize }`.
+- `GET /messaging/push/status` → `{ configured, projectId, devices, usersWithDevices }`.
+- `POST /messaging/push/test` — `{ phone, title, body }` → `{ status: SENT|PARTIAL|FAILED|NO_DEVICE, devices, delivered, error? }`.
+- `GET /messaging/push/logs` → last 100 pushes with user.
+
+Push (`services/push.ts`): FCM HTTP v1 with the service account in `FCM_SERVICE_ACCOUNT`;
+tokens FCM reports as unregistered are deleted. SMS alerts on transactions follow the
+provider's "SMS alert on success/failure" switches; API-user transactions get no push.
+
+Testing: `node scripts/fake-messaging.mjs` (:4400) is a fake SMS provider + fake FCM — see
+the comment at its top for the gateway settings and the env vars to start the backend with.
+
 ## Known gaps / roadmap (not built yet, flag if the app needs them)
 
-- **No push notifications** — `/broadcast/my-notifications` is poll-based. Real-time
-  push would need FCM integration + a device-token registration endpoint.
 - **No KYC document upload** — only text fields (Aadhaar/PAN numbers) are captured.
 - **No refresh-token flow** — the JWT is long-lived (7 days) with no silent-refresh
   endpoint; the app should just re-prompt login on expiry.
-- **SMS/WhatsApp/Email are simulated** — logged to `SmsLog`/`WhatsappLog`/`EmailLog`
-  with a ~95% simulated success rate, not sent through a real gateway yet (needs a
-  real MSG91/Fast2SMS/WhatsApp Business API key from the client).
+- **WhatsApp/Email are simulated** — logged to `WhatsappLog`/`EmailLog`, not sent.
+  SMS goes through the gateway configured under Admin → SMS & Push (Test mode = log only).
 - **Static content pages are intentionally NOT a backend concern** — Privacy Policy,
   Refund Policy, T&C, User Agreement, About Us, Contact Us info, and in-app language
   switching are hardcoded in the Flutter app by design decision, not an oversight.

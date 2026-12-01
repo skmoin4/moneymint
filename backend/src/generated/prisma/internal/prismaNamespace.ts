@@ -436,7 +436,10 @@ export const ModelName = {
   ApiCredential: 'ApiCredential',
   PartnerCallback: 'PartnerCallback',
   DeviceToken: 'DeviceToken',
-  ComplaintMessage: 'ComplaintMessage'
+  ComplaintMessage: 'ComplaintMessage',
+  SmsGateway: 'SmsGateway',
+  SmsTemplate: 'SmsTemplate',
+  PushLog: 'PushLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -452,7 +455,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "wallet" | "ledgerEntry" | "apiProvider" | "providerWalletEntry" | "operator" | "operatorApiMapping" | "commissionPack" | "commissionSlab" | "commissionPayout" | "transaction" | "providerCallLog" | "fundTransfer" | "remitter" | "beneficiary" | "kycRequest" | "complaint" | "bankAccount" | "notice" | "balanceRequest" | "activityLog" | "ipWhitelistEntry" | "smsLog" | "circle" | "systemSetting" | "paymentMode" | "whatsappLog" | "emailLog" | "otpRequest" | "queuedRecharge" | "userNotification" | "operatorPrefix" | "rechargePlan" | "cashbackOffer" | "paymentOrder" | "userPaymentQr" | "apiCredential" | "partnerCallback" | "deviceToken" | "complaintMessage"
+    modelProps: "user" | "wallet" | "ledgerEntry" | "apiProvider" | "providerWalletEntry" | "operator" | "operatorApiMapping" | "commissionPack" | "commissionSlab" | "commissionPayout" | "transaction" | "providerCallLog" | "fundTransfer" | "remitter" | "beneficiary" | "kycRequest" | "complaint" | "bankAccount" | "notice" | "balanceRequest" | "activityLog" | "ipWhitelistEntry" | "smsLog" | "circle" | "systemSetting" | "paymentMode" | "whatsappLog" | "emailLog" | "otpRequest" | "queuedRecharge" | "userNotification" | "operatorPrefix" | "rechargePlan" | "cashbackOffer" | "paymentOrder" | "userPaymentQr" | "apiCredential" | "partnerCallback" | "deviceToken" | "complaintMessage" | "smsGateway" | "smsTemplate" | "pushLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3416,6 +3419,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    SmsGateway: {
+      payload: Prisma.$SmsGatewayPayload<ExtArgs>
+      fields: Prisma.SmsGatewayFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SmsGatewayFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsGatewayPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SmsGatewayFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsGatewayPayload>
+        }
+        findFirst: {
+          args: Prisma.SmsGatewayFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsGatewayPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SmsGatewayFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsGatewayPayload>
+        }
+        findMany: {
+          args: Prisma.SmsGatewayFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsGatewayPayload>[]
+        }
+        create: {
+          args: Prisma.SmsGatewayCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsGatewayPayload>
+        }
+        createMany: {
+          args: Prisma.SmsGatewayCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SmsGatewayCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsGatewayPayload>[]
+        }
+        delete: {
+          args: Prisma.SmsGatewayDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsGatewayPayload>
+        }
+        update: {
+          args: Prisma.SmsGatewayUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsGatewayPayload>
+        }
+        deleteMany: {
+          args: Prisma.SmsGatewayDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SmsGatewayUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SmsGatewayUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsGatewayPayload>[]
+        }
+        upsert: {
+          args: Prisma.SmsGatewayUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsGatewayPayload>
+        }
+        aggregate: {
+          args: Prisma.SmsGatewayAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSmsGateway>
+        }
+        groupBy: {
+          args: Prisma.SmsGatewayGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SmsGatewayGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SmsGatewayCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SmsGatewayCountAggregateOutputType> | number
+        }
+      }
+    }
+    SmsTemplate: {
+      payload: Prisma.$SmsTemplatePayload<ExtArgs>
+      fields: Prisma.SmsTemplateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SmsTemplateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsTemplatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SmsTemplateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsTemplatePayload>
+        }
+        findFirst: {
+          args: Prisma.SmsTemplateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsTemplatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SmsTemplateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsTemplatePayload>
+        }
+        findMany: {
+          args: Prisma.SmsTemplateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsTemplatePayload>[]
+        }
+        create: {
+          args: Prisma.SmsTemplateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsTemplatePayload>
+        }
+        createMany: {
+          args: Prisma.SmsTemplateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SmsTemplateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsTemplatePayload>[]
+        }
+        delete: {
+          args: Prisma.SmsTemplateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsTemplatePayload>
+        }
+        update: {
+          args: Prisma.SmsTemplateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsTemplatePayload>
+        }
+        deleteMany: {
+          args: Prisma.SmsTemplateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SmsTemplateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SmsTemplateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsTemplatePayload>[]
+        }
+        upsert: {
+          args: Prisma.SmsTemplateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SmsTemplatePayload>
+        }
+        aggregate: {
+          args: Prisma.SmsTemplateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSmsTemplate>
+        }
+        groupBy: {
+          args: Prisma.SmsTemplateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SmsTemplateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SmsTemplateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SmsTemplateCountAggregateOutputType> | number
+        }
+      }
+    }
+    PushLog: {
+      payload: Prisma.$PushLogPayload<ExtArgs>
+      fields: Prisma.PushLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PushLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PushLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushLogPayload>
+        }
+        findFirst: {
+          args: Prisma.PushLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PushLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushLogPayload>
+        }
+        findMany: {
+          args: Prisma.PushLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushLogPayload>[]
+        }
+        create: {
+          args: Prisma.PushLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushLogPayload>
+        }
+        createMany: {
+          args: Prisma.PushLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PushLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushLogPayload>[]
+        }
+        delete: {
+          args: Prisma.PushLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushLogPayload>
+        }
+        update: {
+          args: Prisma.PushLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.PushLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PushLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PushLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.PushLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PushLogPayload>
+        }
+        aggregate: {
+          args: Prisma.PushLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePushLog>
+        }
+        groupBy: {
+          args: Prisma.PushLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PushLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PushLogCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -3818,6 +4043,10 @@ export const SmsLogScalarFieldEnum = {
   purpose: 'purpose',
   status: 'status',
   provider: 'provider',
+  dltTemplateId: 'dltTemplateId',
+  providerMessageId: 'providerMessageId',
+  httpStatus: 'httpStatus',
+  error: 'error',
   createdAt: 'createdAt'
 } as const
 
@@ -4064,6 +4293,49 @@ export const ComplaintMessageScalarFieldEnum = {
 } as const
 
 export type ComplaintMessageScalarFieldEnum = (typeof ComplaintMessageScalarFieldEnum)[keyof typeof ComplaintMessageScalarFieldEnum]
+
+
+export const SmsGatewayScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  mode: 'mode',
+  apiKey: 'apiKey',
+  senderId: 'senderId',
+  entityId: 'entityId',
+  httpConfig: 'httpConfig',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SmsGatewayScalarFieldEnum = (typeof SmsGatewayScalarFieldEnum)[keyof typeof SmsGatewayScalarFieldEnum]
+
+
+export const SmsTemplateScalarFieldEnum = {
+  purpose: 'purpose',
+  content: 'content',
+  dltTemplateId: 'dltTemplateId',
+  vendorTemplateId: 'vendorTemplateId',
+  isActive: 'isActive',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SmsTemplateScalarFieldEnum = (typeof SmsTemplateScalarFieldEnum)[keyof typeof SmsTemplateScalarFieldEnum]
+
+
+export const PushLogScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  body: 'body',
+  status: 'status',
+  devices: 'devices',
+  delivered: 'delivered',
+  error: 'error',
+  createdAt: 'createdAt'
+} as const
+
+export type PushLogScalarFieldEnum = (typeof PushLogScalarFieldEnum)[keyof typeof PushLogScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -4590,6 +4862,9 @@ export type GlobalOmitConfig = {
   partnerCallback?: Prisma.PartnerCallbackOmit
   deviceToken?: Prisma.DeviceTokenOmit
   complaintMessage?: Prisma.ComplaintMessageOmit
+  smsGateway?: Prisma.SmsGatewayOmit
+  smsTemplate?: Prisma.SmsTemplateOmit
+  pushLog?: Prisma.PushLogOmit
 }
 
 /* Types for Logging */

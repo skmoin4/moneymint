@@ -1,6 +1,7 @@
 import { prisma } from "../../config/prisma";
 import { HttpError } from "../../utils/httpError";
-import { sendSms } from "../smsService";
+import { sendSms } from "../sms";
+import { pushToUser } from "../push";
 import type { GatewayPayment } from "./gateway";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
@@ -42,11 +43,8 @@ async function notify(userId: string, amount: number, charges: number, via: stri
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { phone: true } });
   if (!user) return;
   const net = round2(amount - charges);
-  await sendSms(
-    user.phone,
-    `Rs.${net} added to your MoneyMint wallet via ${via}${charges > 0 ? ` (Rs.${amount} less Rs.${charges} charges)` : ""}.`,
-    "WALLET_TOPUP"
-  ).catch(() => null);
+  void pushToUser(userId, "Money added", `Rs.${net} added to your wallet via ${via}.`, { type: "WALLET_TOPUP" });
+  await sendSms(user.phone, "WALLET_TOPUP", { amount: String(net), via }).catch(() => null);
 }
 
 /**

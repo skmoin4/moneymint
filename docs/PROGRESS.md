@@ -5,6 +5,36 @@ and what the owner must do. Update together with "Current status" in `CLAUDE.md`
 
 ---
 
+## 2026-12-01 — Step 6b: real SMS gateway (DLT) + push notifications (FCM)
+
+- Before: `sendSms()` was a simulator (random 5% failures), OTPs were "sent" even when nothing
+  went out, push tokens were stored but nothing was ever pushed.
+- SMS: one entry point `sendSms(phone, purpose, vars)`. Gateway configured in the admin panel
+  as data (URL, GET/POST, JSON/form body, headers, mobile format, success/message-id/error
+  fields; placeholders incl. DLT `{templateid}`, `{entityid}`, `{vars}`/`{var1}`…) — works with
+  MSG91/Fast2SMS/Kaleyra-style APIs without code. Test mode = log only. 8 templates
+  (3 OTPs, transaction success/failed, wallet top-up, balance request approved, announcement)
+  with editable text, DLT template ID, provider template ID, on/off; unknown placeholders
+  rejected, OTP texts must keep `{otp}`. Logs: status, provider message id, HTTP status, error;
+  OTP masked in logs with a live gateway. API key write-only.
+- OTP endpoints: if the gateway fails → `502` and the OTP is discarded (user can retry at once,
+  no fake "sent"). App spec updated (502 on 3 endpoints), guide has the push `data.type` table.
+- Push: FCM HTTP v1 via service-account JWT (`FCM_SERVICE_ACCOUNT` file/JSON/base64), token
+  cached; sent for transaction results (not API-user txns), top-ups, balance-request approval,
+  complaint updates, broadcast notifications; unregistered tokens deleted; `PushLog`.
+- Admin page **SMS & Push** (Admin menu, ADMIN only): gateway form + request preview + test
+  SMS, templates table/editor, SMS logs with filters, push status/test/recent pushes.
+- Test stand-in `backend/scripts/fake-messaging.mjs` (fake SMS provider + fake FCM OAuth/send,
+  verifies the JWT signature, `dead-` tokens → UNREGISTERED).
+- Tested (31 API checks + flows): mock/live OTP, DLT ids + entity + sender reaching the provider,
+  OTP from the SMS verifies, masked log, wrong key → 502 + OTP deleted, unreachable gateway,
+  disabled template → SKIPPED, GET/`{vars}` preview, retailer gets 403; push SENT/PARTIAL/
+  NO_DEVICE, dead token removed; recharge → SMS + push, top-up → push + SMS, balance request
+  approval → push + SMS; panel screenshots (no console errors); contract test 50/50; ledger
+  invariant held.
+- Owner to do: DLT registration (entity ID, sender ID, each template), SMS provider account,
+  Firebase project + service-account key — details in `LAUNCH_CHECKLIST.md` → Communications.
+
 ## 2026-12-01 — Step 6a: complaints workflow + remaining reports
 
 - Owner decision: build the complete system first; the Flutter developer gets everything last.

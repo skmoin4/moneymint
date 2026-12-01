@@ -1,7 +1,8 @@
 import { prisma } from "../config/prisma";
 import { HttpError } from "../utils/httpError";
 import { sendRecharge, checkStatus, ProviderDownError, type ProviderResult, type ProviderTarget } from "./providerClient";
-import { sendSms } from "./smsService";
+import { sendSms } from "./sms";
+import { pushToUser } from "./push";
 import { distributeCommission, userRate, vendorMargin } from "./commission";
 import { enqueuePartnerCallback } from "./partnerCallbacks";
 import type { Prisma } from "../generated/prisma/client";
@@ -372,20 +373,33 @@ export async function applyProviderResult(transactionId: string, result: Provide
   }
 }
 
-/** Transaction alert SMS, honouring the settling provider's success/failure alert switches. */
+/**
+ * Outcome alerts: a push to the user's phones always (API-user transactions excepted —
+ * their server gets a callback), and an SMS when the settling provider's success/failure
+ * alert switch is on.
+ */
 async function notifyOutcome(transactionId: string) {
   const txn = await prisma.transaction.findUnique({
     where: { id: transactionId },
     include: { apiProvider: true, user: { select: { phone: true } } },
   });
   if (!txn || (txn.status !== "SUCCESS" && txn.status !== "FAILED")) return;
-  const shouldAlert = txn.status === "SUCCESS" ? txn.apiProvider.smsAlertOnSuccess : txn.apiProvider.smsAlertOnFailure;
+  const service = labelFor(txn.type);
+  const ok = txn.status === "SUCCESS";
+  if (txn.source !== "API") {
+    void pushToUser(
+      txn.userId,
+      ok ? `${service} successful` : `${service} failed`,
+      ok ? `Rs.${txn.amount} for ${txn.identifier}. Ref: ${txn.providerRefId ?? "-"}` : `Rs.${txn.amount} for ${txn.identifier} — refunded to your wallet.`,
+      { type: "TRANSACTION", transactionId: txn.id, status: txn.status }
+    );
+  }
+  const shouldAlert = ok ? txn.apiProvider.smsAlertOnSuccess : txn.apiProvider.smsAlertOnFailure;
   if (!shouldAlert) return;
-  const statusText = txn.status === "SUCCESS" ? "successful" : "failed and refunded";
   await sendSms(
     txn.user.phone,
-    `${labelFor(txn.type)} of Rs.${txn.amount} for ${txn.identifier} was ${statusText}. Ref: ${txn.providerRefId ?? "-"}`,
-    "TRANSACTION_ALERT"
+    ok ? "TRANSACTION_SUCCESS" : "TRANSACTION_FAILED",
+    { service, amount: String(txn.amount), number: txn.identifier, ref: txn.providerRefId ?? "-" }
   ).catch((err) => console.error("transaction SMS failed", err));
 }
 

@@ -1,6 +1,6 @@
 import { prisma } from "../config/prisma";
 
-/** Mock WhatsApp Business API gateway — same not-fake-but-simulated pattern as smsService. */
+/** Mock WhatsApp Business API gateway — simulated until a real provider is configured. */
 export async function sendWhatsapp(toPhone: string, message: string): Promise<boolean> {
   await new Promise((resolve) => setTimeout(resolve, 150 + Math.random() * 200));
 

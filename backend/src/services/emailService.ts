@@ -1,6 +1,6 @@
 import { prisma } from "../config/prisma";
 
-/** Mock SMTP/email gateway — same not-fake-but-simulated pattern as smsService. */
+/** Mock SMTP/email gateway — simulated until a real provider is configured. */
 export async function sendEmail(toEmail: string, subject: string, message: string): Promise<boolean> {
   await new Promise((resolve) => setTimeout(resolve, 150 + Math.random() * 200));
 

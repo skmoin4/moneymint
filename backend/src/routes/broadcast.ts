@@ -4,7 +4,8 @@ import { prisma } from "../config/prisma";
 import { authenticate, authorize } from "../middleware/auth";
 import { HttpError } from "../utils/httpError";
 import { getDescendantUserIds } from "../utils/hierarchy";
-import { sendSms } from "../services/smsService";
+import { sendSms } from "../services/sms";
+import { pushToUser } from "../services/push";
 import { sendWhatsapp } from "../services/whatsappService";
 import { sendEmail } from "../services/emailService";
 
@@ -41,7 +42,7 @@ broadcastRouter.post("/sms", canBroadcast, async (req, res) => {
     throw new HttpError(400, JSON.stringify(parsed.error.flatten()));
   }
   const recipients = await resolveRecipients(req.user!.userId, parsed.data.scope, parsed.data.userId);
-  const results = await Promise.all(recipients.map((u) => sendSms(u.phone, parsed.data.message, "ANNOUNCEMENT")));
+  const results = await Promise.all(recipients.map((u) => sendSms(u.phone, "ANNOUNCEMENT", { message: parsed.data.message }).then((r) => r.ok)));
   res.json({ sent: results.filter(Boolean).length, total: recipients.length });
 });
 
@@ -84,6 +85,10 @@ broadcastRouter.post("/notification", canBroadcast, async (req, res) => {
   await prisma.userNotification.createMany({
     data: recipients.map((u) => ({ userId: u.id, message: parsed.data.message })),
   });
+  // Push in the background: a large downline shouldn't hold the request open.
+  void (async () => {
+    for (const u of recipients) await pushToUser(u.id, "MoneyMint", parsed.data.message, { type: "ANNOUNCEMENT" });
+  })();
   res.json({ sent: recipients.length });
 });
 

@@ -5,6 +5,7 @@ import { authenticate, authorize } from "../middleware/auth";
 import { HttpError } from "../utils/httpError";
 import { getDescendantUserIds } from "../utils/hierarchy";
 import { logActivity } from "../utils/activityLog";
+import { notifyUser as notify } from "../services/notify";
 import type { Prisma } from "../generated/prisma/client";
 
 // Support tickets. Users raise complaints (usually about a transaction) and talk to
@@ -32,7 +33,7 @@ const txnSummarySelect = {
 } as const;
 
 async function notifyUser(userId: string, message: string) {
-  await prisma.userNotification.create({ data: { userId, message } }).catch(() => null);
+  await notify(userId, message, { title: "Support ticket update", data: { type: "COMPLAINT" } });
 }
 
 async function authorName(userId: string) {

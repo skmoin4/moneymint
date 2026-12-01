@@ -20,8 +20,18 @@ export type SmsLogModel = runtime.Types.Result.DefaultSelection<Prisma.$SmsLogPa
 
 export type AggregateSmsLog = {
   _count: SmsLogCountAggregateOutputType | null
+  _avg: SmsLogAvgAggregateOutputType | null
+  _sum: SmsLogSumAggregateOutputType | null
   _min: SmsLogMinAggregateOutputType | null
   _max: SmsLogMaxAggregateOutputType | null
+}
+
+export type SmsLogAvgAggregateOutputType = {
+  httpStatus: number | null
+}
+
+export type SmsLogSumAggregateOutputType = {
+  httpStatus: number | null
 }
 
 export type SmsLogMinAggregateOutputType = {
@@ -31,6 +41,10 @@ export type SmsLogMinAggregateOutputType = {
   purpose: string | null
   status: string | null
   provider: string | null
+  dltTemplateId: string | null
+  providerMessageId: string | null
+  httpStatus: number | null
+  error: string | null
   createdAt: Date | null
 }
 
@@ -41,6 +55,10 @@ export type SmsLogMaxAggregateOutputType = {
   purpose: string | null
   status: string | null
   provider: string | null
+  dltTemplateId: string | null
+  providerMessageId: string | null
+  httpStatus: number | null
+  error: string | null
   createdAt: Date | null
 }
 
@@ -51,10 +69,22 @@ export type SmsLogCountAggregateOutputType = {
   purpose: number
   status: number
   provider: number
+  dltTemplateId: number
+  providerMessageId: number
+  httpStatus: number
+  error: number
   createdAt: number
   _all: number
 }
 
+
+export type SmsLogAvgAggregateInputType = {
+  httpStatus?: true
+}
+
+export type SmsLogSumAggregateInputType = {
+  httpStatus?: true
+}
 
 export type SmsLogMinAggregateInputType = {
   id?: true
@@ -63,6 +93,10 @@ export type SmsLogMinAggregateInputType = {
   purpose?: true
   status?: true
   provider?: true
+  dltTemplateId?: true
+  providerMessageId?: true
+  httpStatus?: true
+  error?: true
   createdAt?: true
 }
 
@@ -73,6 +107,10 @@ export type SmsLogMaxAggregateInputType = {
   purpose?: true
   status?: true
   provider?: true
+  dltTemplateId?: true
+  providerMessageId?: true
+  httpStatus?: true
+  error?: true
   createdAt?: true
 }
 
@@ -83,6 +121,10 @@ export type SmsLogCountAggregateInputType = {
   purpose?: true
   status?: true
   provider?: true
+  dltTemplateId?: true
+  providerMessageId?: true
+  httpStatus?: true
+  error?: true
   createdAt?: true
   _all?: true
 }
@@ -125,6 +167,18 @@ export type SmsLogAggregateArgs<ExtArgs extends runtime.Types.Extensions.Interna
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: SmsLogAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: SmsLogSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: SmsLogMinAggregateInputType
@@ -155,6 +209,8 @@ export type SmsLogGroupByArgs<ExtArgs extends runtime.Types.Extensions.InternalA
   take?: number
   skip?: number
   _count?: SmsLogCountAggregateInputType | true
+  _avg?: SmsLogAvgAggregateInputType
+  _sum?: SmsLogSumAggregateInputType
   _min?: SmsLogMinAggregateInputType
   _max?: SmsLogMaxAggregateInputType
 }
@@ -166,8 +222,14 @@ export type SmsLogGroupByOutputType = {
   purpose: string
   status: string
   provider: string
+  dltTemplateId: string | null
+  providerMessageId: string | null
+  httpStatus: number | null
+  error: string | null
   createdAt: Date
   _count: SmsLogCountAggregateOutputType | null
+  _avg: SmsLogAvgAggregateOutputType | null
+  _sum: SmsLogSumAggregateOutputType | null
   _min: SmsLogMinAggregateOutputType | null
   _max: SmsLogMaxAggregateOutputType | null
 }
@@ -197,6 +259,10 @@ export type SmsLogWhereInput = {
   purpose?: Prisma.StringFilter<"SmsLog"> | string
   status?: Prisma.StringFilter<"SmsLog"> | string
   provider?: Prisma.StringFilter<"SmsLog"> | string
+  dltTemplateId?: Prisma.StringNullableFilter<"SmsLog"> | string | null
+  providerMessageId?: Prisma.StringNullableFilter<"SmsLog"> | string | null
+  httpStatus?: Prisma.IntNullableFilter<"SmsLog"> | number | null
+  error?: Prisma.StringNullableFilter<"SmsLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"SmsLog"> | Date | string
 }
 
@@ -207,6 +273,10 @@ export type SmsLogOrderByWithRelationInput = {
   purpose?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  dltTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  httpStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  error?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -220,6 +290,10 @@ export type SmsLogWhereUniqueInput = Prisma.AtLeast<{
   purpose?: Prisma.StringFilter<"SmsLog"> | string
   status?: Prisma.StringFilter<"SmsLog"> | string
   provider?: Prisma.StringFilter<"SmsLog"> | string
+  dltTemplateId?: Prisma.StringNullableFilter<"SmsLog"> | string | null
+  providerMessageId?: Prisma.StringNullableFilter<"SmsLog"> | string | null
+  httpStatus?: Prisma.IntNullableFilter<"SmsLog"> | number | null
+  error?: Prisma.StringNullableFilter<"SmsLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"SmsLog"> | Date | string
 }, "id">
 
@@ -230,10 +304,16 @@ export type SmsLogOrderByWithAggregationInput = {
   purpose?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  dltTemplateId?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  httpStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  error?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.SmsLogCountOrderByAggregateInput
+  _avg?: Prisma.SmsLogAvgOrderByAggregateInput
   _max?: Prisma.SmsLogMaxOrderByAggregateInput
   _min?: Prisma.SmsLogMinOrderByAggregateInput
+  _sum?: Prisma.SmsLogSumOrderByAggregateInput
 }
 
 export type SmsLogScalarWhereWithAggregatesInput = {
@@ -246,6 +326,10 @@ export type SmsLogScalarWhereWithAggregatesInput = {
   purpose?: Prisma.StringWithAggregatesFilter<"SmsLog"> | string
   status?: Prisma.StringWithAggregatesFilter<"SmsLog"> | string
   provider?: Prisma.StringWithAggregatesFilter<"SmsLog"> | string
+  dltTemplateId?: Prisma.StringNullableWithAggregatesFilter<"SmsLog"> | string | null
+  providerMessageId?: Prisma.StringNullableWithAggregatesFilter<"SmsLog"> | string | null
+  httpStatus?: Prisma.IntNullableWithAggregatesFilter<"SmsLog"> | number | null
+  error?: Prisma.StringNullableWithAggregatesFilter<"SmsLog"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SmsLog"> | Date | string
 }
 
@@ -256,6 +340,10 @@ export type SmsLogCreateInput = {
   purpose: string
   status: string
   provider: string
+  dltTemplateId?: string | null
+  providerMessageId?: string | null
+  httpStatus?: number | null
+  error?: string | null
   createdAt?: Date | string
 }
 
@@ -266,6 +354,10 @@ export type SmsLogUncheckedCreateInput = {
   purpose: string
   status: string
   provider: string
+  dltTemplateId?: string | null
+  providerMessageId?: string | null
+  httpStatus?: number | null
+  error?: string | null
   createdAt?: Date | string
 }
 
@@ -276,6 +368,10 @@ export type SmsLogUpdateInput = {
   purpose?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
+  dltTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  httpStatus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -286,6 +382,10 @@ export type SmsLogUncheckedUpdateInput = {
   purpose?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
+  dltTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  httpStatus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -296,6 +396,10 @@ export type SmsLogCreateManyInput = {
   purpose: string
   status: string
   provider: string
+  dltTemplateId?: string | null
+  providerMessageId?: string | null
+  httpStatus?: number | null
+  error?: string | null
   createdAt?: Date | string
 }
 
@@ -306,6 +410,10 @@ export type SmsLogUpdateManyMutationInput = {
   purpose?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
+  dltTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  httpStatus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -316,6 +424,10 @@ export type SmsLogUncheckedUpdateManyInput = {
   purpose?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
+  dltTemplateId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  httpStatus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -326,7 +438,15 @@ export type SmsLogCountOrderByAggregateInput = {
   purpose?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  dltTemplateId?: Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrder
+  httpStatus?: Prisma.SortOrder
+  error?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type SmsLogAvgOrderByAggregateInput = {
+  httpStatus?: Prisma.SortOrder
 }
 
 export type SmsLogMaxOrderByAggregateInput = {
@@ -336,6 +456,10 @@ export type SmsLogMaxOrderByAggregateInput = {
   purpose?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  dltTemplateId?: Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrder
+  httpStatus?: Prisma.SortOrder
+  error?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -346,7 +470,15 @@ export type SmsLogMinOrderByAggregateInput = {
   purpose?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  dltTemplateId?: Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrder
+  httpStatus?: Prisma.SortOrder
+  error?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type SmsLogSumOrderByAggregateInput = {
+  httpStatus?: Prisma.SortOrder
 }
 
 
@@ -358,6 +490,10 @@ export type SmsLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   purpose?: boolean
   status?: boolean
   provider?: boolean
+  dltTemplateId?: boolean
+  providerMessageId?: boolean
+  httpStatus?: boolean
+  error?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["smsLog"]>
 
@@ -368,6 +504,10 @@ export type SmsLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extens
   purpose?: boolean
   status?: boolean
   provider?: boolean
+  dltTemplateId?: boolean
+  providerMessageId?: boolean
+  httpStatus?: boolean
+  error?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["smsLog"]>
 
@@ -378,6 +518,10 @@ export type SmsLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extens
   purpose?: boolean
   status?: boolean
   provider?: boolean
+  dltTemplateId?: boolean
+  providerMessageId?: boolean
+  httpStatus?: boolean
+  error?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["smsLog"]>
 
@@ -388,10 +532,14 @@ export type SmsLogSelectScalar = {
   purpose?: boolean
   status?: boolean
   provider?: boolean
+  dltTemplateId?: boolean
+  providerMessageId?: boolean
+  httpStatus?: boolean
+  error?: boolean
   createdAt?: boolean
 }
 
-export type SmsLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "toPhone" | "message" | "purpose" | "status" | "provider" | "createdAt", ExtArgs["result"]["smsLog"]>
+export type SmsLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "toPhone" | "message" | "purpose" | "status" | "provider" | "dltTemplateId" | "providerMessageId" | "httpStatus" | "error" | "createdAt", ExtArgs["result"]["smsLog"]>
 
 export type $SmsLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SmsLog"
@@ -403,6 +551,10 @@ export type $SmsLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     purpose: string
     status: string
     provider: string
+    dltTemplateId: string | null
+    providerMessageId: string | null
+    httpStatus: number | null
+    error: string | null
     createdAt: Date
   }, ExtArgs["result"]["smsLog"]>
   composites: {}
@@ -833,6 +985,10 @@ export interface SmsLogFieldRefs {
   readonly purpose: Prisma.FieldRef<"SmsLog", 'String'>
   readonly status: Prisma.FieldRef<"SmsLog", 'String'>
   readonly provider: Prisma.FieldRef<"SmsLog", 'String'>
+  readonly dltTemplateId: Prisma.FieldRef<"SmsLog", 'String'>
+  readonly providerMessageId: Prisma.FieldRef<"SmsLog", 'String'>
+  readonly httpStatus: Prisma.FieldRef<"SmsLog", 'Int'>
+  readonly error: Prisma.FieldRef<"SmsLog", 'String'>
   readonly createdAt: Prisma.FieldRef<"SmsLog", 'DateTime'>
 }
     

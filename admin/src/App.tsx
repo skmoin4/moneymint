@@ -28,6 +28,7 @@ import { ProviderApiSettingPage } from "./pages/ProviderApiSettingPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { PaymentModesPage } from "./pages/PaymentModesPage";
 import { BroadcastPage } from "./pages/BroadcastPage";
+import { MessagingPage } from "./pages/MessagingPage";
 import { QRechargePage } from "./pages/QRechargePage";
 import { ManualTxnPage } from "./pages/ManualTxnPage";
 import { OperatorPrefixesPage } from "./pages/OperatorPrefixesPage";
@@ -83,6 +84,7 @@ function App() {
               <Route path="/settings" element={<SettingsPage />} />
               <Route path="/payment-modes" element={<PaymentModesPage />} />
               <Route path="/broadcast" element={<BroadcastPage />} />
+              <Route path="/messaging" element={<MessagingPage />} />
               <Route path="/q-recharge" element={<QRechargePage />} />
               <Route path="/manual-txn" element={<ManualTxnPage />} />
               <Route path="/operator-prefixes" element={<OperatorPrefixesPage />} />

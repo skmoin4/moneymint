@@ -71,6 +71,8 @@ token saved?
 **OTP (primary)**
 1. `POST /auth/otp/request {phone}` — 10-digit number. `404` = not registered. A new OTP can
    be requested after 45 s (`429` before that); each OTP is valid 5 minutes, 5 tries.
+   `502` = the SMS could not be sent right now: show the message and let the user tap
+   "Resend" immediately (no 45 s wait in that case). Same on the reset-request endpoints.
 2. `POST /auth/otp/verify {phone, otp}` → `{token, user}`.
 
 **Password (secondary)**: `POST /auth/login {phone, password}` → `{token, user}`.
@@ -81,6 +83,19 @@ Store the token in secure storage (`flutter_secure_storage`), not shared prefere
 
 **After login**: `POST /app/devices {token: <FCM token>, platform: "android"|"ios", appVersion}`.
 Call again whenever FCM rotates the token.
+
+**Pushes the server sends** (FCM `notification` with title/body, plus `data`):
+
+| `data.type` | When | Other `data` keys | Suggested tap action |
+|---|---|---|---|
+| `TRANSACTION` | Recharge/bill/DMT became SUCCESS or FAILED | `transactionId`, `status` | Open that transaction |
+| `WALLET_TOPUP` | Money added (gateway / QR) | — | Wallet |
+| `BALANCE_REQUEST` | Balance request approved | `requestId` | Wallet |
+| `COMPLAINT` | Reply / status change on a ticket | — | Complaints |
+| `ANNOUNCEMENT` | Broadcast from the admin | — | Notifications |
+
+On any push, refresh `/broadcast/my-notifications` (the bell) and, for `TRANSACTION`, the
+transaction if its screen is open. Android notifications are sent with high priority.
 
 **Logout**: `DELETE /app/devices {token: <FCM token>}`, then delete the session token.
 "Log out of all devices": `POST /auth/logout-all` (every token, including this one, stops working).
@@ -208,11 +223,12 @@ the distributor approves it. List with `GET /balance-requests`. A UTR can be use
 
 ## 11. Not available yet
 
-- **Push notifications**: register FCM tokens now (section 4); the server starts sending pushes
-  once Firebase credentials are configured. Until then use `/broadcast/my-notifications`.
+- **Push notifications** are sent only once the server has Firebase credentials; use the same
+  Firebase project as the server (ask the backend team for `google-services.json`).
 - **AEPS**: endpoints exist, but real withdrawals need a certified fingerprint device (RD service)
   integration — agree the design with the backend team before building this screen.
-- **Real SMS**: OTPs are not delivered on test servers (see section 4).
+- **Real SMS**: test servers may run the SMS gateway in Test mode — OTPs are then not delivered
+  (see section 4).
 
 ## 12. Checklist before release
 

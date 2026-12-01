@@ -3,7 +3,8 @@ import { z } from "zod";
 import { prisma } from "../config/prisma";
 import { authenticate, authorize } from "../middleware/auth";
 import { HttpError } from "../utils/httpError";
-import { sendSms } from "../services/smsService";
+import { sendSms } from "../services/sms";
+import { notifyUser } from "../services/notify";
 
 export const balanceRequestsRouter = Router();
 
@@ -167,11 +168,11 @@ balanceRequestsRouter.post(
       return tx.balanceRequest.findUniqueOrThrow({ where: { id: request.id } });
     });
 
-    await sendSms(
-      request.user.phone,
-      `Your balance request of Rs.${request.amount} (UTR: ${request.utrNumber}) has been approved.`,
-      "BALANCE_REQUEST"
-    );
+    await notifyUser(request.userId, `Your balance request of Rs.${request.amount} (UTR ${request.utrNumber}) has been approved.`, {
+      title: "Balance request approved",
+      data: { type: "BALANCE_REQUEST", requestId: request.id },
+    });
+    await sendSms(request.user.phone, "BALANCE_REQUEST_APPROVED", { amount: String(request.amount), utr: request.utrNumber }).catch(() => null);
 
     res.json({ request: updated });
   }

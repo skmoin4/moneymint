@@ -119,18 +119,21 @@ Replaces the simulated `SmsLog` / `WhatsappLog` / `EmailLog` tables — every me
 is already logged, just not actually sent anywhere real yet.
 
 - ⬜ **SMS gateway (DLT-registered)** — *Launch-blocking* — MSG91, Fast2SMS, Kaleyra
-  OTP login and every transaction alert already assume this exists. Needs a DLT
-  template + sender-ID registered with TRAI first — that registration takes longer
-  than the integration itself.
-  **Credentials needed:** API Key, an approved Sender ID (6 characters), a DLT Entity
-  ID (the business's own DLT registration), and one DLT Template ID per message
-  template (OTP, transaction alert, etc. — each exact wording must be pre-registered
-  and match what the code sends). **Where it goes:** `.env`, read from `smsService.ts`
-  once its simulated `sendSms()` is replaced with a real gateway call — currently zero
-  env vars exist for this, it's fully mocked.
+  **Code is ready** (Step 6b): any HTTP provider is configured in the admin panel
+  (Admin → SMS & Push → SMS Gateway: URL, body, headers, reply fields) — no code change.
+  **Owner to do:** (1) DLT registration on an operator portal (Jio/Airtel/Vi) — Entity
+  (PE) ID + a 6-character Sender ID (header); (2) register each text from the *SMS
+  Templates* tab exactly as shown (edit the wording first if wanted) and paste each DLT
+  Template ID there; (3) account with the SMS provider → API key; (4) fill the gateway
+  form from the provider's docs, **Send test**, then switch Mode to Live. Until then the
+  gateway is in Test mode: SMS are only written to the log.
 
 - ⬜ **Push notifications** — *Needed to scale* — Firebase Cloud Messaging
-  The in-app notification bell is poll-based today — this makes it a real push.
+  **Code is ready** (Step 6b): transaction results, wallet top-ups, balance-request
+  approvals, complaint replies and broadcast notifications are pushed to the user's app
+  devices; dead tokens are removed. **Owner to do:** create a Firebase project (the same
+  one the Flutter app uses), download a service-account key and set it as
+  `FCM_SERVICE_ACCOUNT` on the server; check with Admin → SMS & Push → Push → Send test.
 
 - ⬜ **WhatsApp Business API** — *Nice-to-have* — Gupshup, Interakt, Meta Cloud API
 

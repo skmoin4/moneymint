@@ -217,3 +217,18 @@ export type DeviceToken = Prisma.DeviceTokenModel
  * 
  */
 export type ComplaintMessage = Prisma.ComplaintMessageModel
+/**
+ * Model SmsGateway
+ * 
+ */
+export type SmsGateway = Prisma.SmsGatewayModel
+/**
+ * Model SmsTemplate
+ * 
+ */
+export type SmsTemplate = Prisma.SmsTemplateModel
+/**
+ * Model PushLog
+ * 
+ */
+export type PushLog = Prisma.PushLogModel

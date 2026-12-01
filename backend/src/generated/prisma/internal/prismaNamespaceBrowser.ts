@@ -90,7 +90,10 @@ export const ModelName = {
   ApiCredential: 'ApiCredential',
   PartnerCallback: 'PartnerCallback',
   DeviceToken: 'DeviceToken',
-  ComplaintMessage: 'ComplaintMessage'
+  ComplaintMessage: 'ComplaintMessage',
+  SmsGateway: 'SmsGateway',
+  SmsTemplate: 'SmsTemplate',
+  PushLog: 'PushLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -472,6 +475,10 @@ export const SmsLogScalarFieldEnum = {
   purpose: 'purpose',
   status: 'status',
   provider: 'provider',
+  dltTemplateId: 'dltTemplateId',
+  providerMessageId: 'providerMessageId',
+  httpStatus: 'httpStatus',
+  error: 'error',
   createdAt: 'createdAt'
 } as const
 
@@ -718,6 +725,49 @@ export const ComplaintMessageScalarFieldEnum = {
 } as const
 
 export type ComplaintMessageScalarFieldEnum = (typeof ComplaintMessageScalarFieldEnum)[keyof typeof ComplaintMessageScalarFieldEnum]
+
+
+export const SmsGatewayScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  mode: 'mode',
+  apiKey: 'apiKey',
+  senderId: 'senderId',
+  entityId: 'entityId',
+  httpConfig: 'httpConfig',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SmsGatewayScalarFieldEnum = (typeof SmsGatewayScalarFieldEnum)[keyof typeof SmsGatewayScalarFieldEnum]
+
+
+export const SmsTemplateScalarFieldEnum = {
+  purpose: 'purpose',
+  content: 'content',
+  dltTemplateId: 'dltTemplateId',
+  vendorTemplateId: 'vendorTemplateId',
+  isActive: 'isActive',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SmsTemplateScalarFieldEnum = (typeof SmsTemplateScalarFieldEnum)[keyof typeof SmsTemplateScalarFieldEnum]
+
+
+export const PushLogScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  title: 'title',
+  body: 'body',
+  status: 'status',
+  devices: 'devices',
+  delivered: 'delivered',
+  error: 'error',
+  createdAt: 'createdAt'
+} as const
+
+export type PushLogScalarFieldEnum = (typeof PushLogScalarFieldEnum)[keyof typeof PushLogScalarFieldEnum]
 
 
 export const SortOrder = {

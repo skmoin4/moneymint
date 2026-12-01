@@ -64,6 +64,7 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "404": { description: Number not registered (accounts are created by a distributor), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "429": { description: Asked again too soon, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "502": { description: "SMS could not be sent (gateway refused or unreachable); the OTP was discarded, retry at once", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 
   /auth/otp/verify:
     post:
@@ -122,6 +123,7 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/OtpSent" }
         "429": { $ref: "#/components/responses/Error" }
+        "502": { description: "SMS could not be sent; retry at once", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 
   /auth/password/reset:
     post:
@@ -271,6 +273,7 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/OtpSent" }
         "429": { $ref: "#/components/responses/Error" }
+        "502": { description: "SMS could not be sent; retry at once", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 
   /auth/pin/reset:
     post:

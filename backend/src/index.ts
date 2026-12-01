@@ -35,6 +35,7 @@ import { partnerApiRouter } from "./routes/partnerApi";
 import { apiAccessRouter } from "./routes/apiAccess";
 import { appMetaRouter } from "./routes/appMeta";
 import { reportsRouter } from "./routes/reports";
+import { messagingRouter } from "./routes/messaging";
 import { startPartnerCallbackWorker } from "./services/partnerCallbacks";
 import { providerCallbackRouter } from "./routes/providerCallback";
 import { startStatusPoller } from "./services/statusPoller";
@@ -109,6 +110,7 @@ app.use("/admin/payments", adminPaymentsRouter);
 app.use("/api-access", apiAccessRouter);
 app.use("/app", appMetaRouter);
 app.use("/reports", reportsRouter);
+app.use("/messaging", messagingRouter);
 
 app.use(errorHandler);
 
