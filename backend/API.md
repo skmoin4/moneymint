@@ -268,8 +268,8 @@ to build those separate menu tiles.
 Best-guess operator as soon as enough digits are typed (e.g. showing the Jio logo
 while the user is still typing the mobile number) — matched by longest known prefix.
 ```json
-{ "operator": { "id": "uuid", "name": "Jio", "code": "JIO", "type": "PREPAID" } }
-// or { "operator": null } if nothing matches
+{ "operator": { "id": "uuid", "name": "Jio", "code": "JIO", "type": "PREPAID" }, "circle": { "code": "DEL", "name": "Delhi NCR" } }
+// or { "operator": null, "circle": null } if nothing matches (circle is null when the series has no circle set)
 ```
 **This is a heuristic, not authoritative** — numbers can be ported between operators
 (MNP), so the app should let the user confirm/override the detected operator rather
@@ -560,6 +560,30 @@ Endpoints (`/commission-slabs`, managers read, ADMIN writes):
 `GET /distribution-report?from=&to=` (per-user gross/TDS/net; ADMIN also gets the platform
 margin) · `GET /payouts/:transactionId`.
 Any user: `GET /users/my-commission`. Vendor margin: `PATCH /operators/mappings/:id { vendorCommissionType, vendorCommissionValue }`.
+
+## Custom API routing ("API Routing") — ADMIN, `/routing-rules`
+
+Chooses which vendors (API providers) a recharge/bill/DMT transaction goes to, in which order
+(`services/routing.ts`, called from `processProviderTransaction` — so app, panel, queue and
+partner API traffic are all routed; AEPS is not). Rules are checked by `priority` (lowest
+first); the first active rule whose conditions all match wins; empty condition = any:
+`operatorId` (or `operatorType` when no operator), `circleId` (from the number series —
+`OperatorPrefix.circleId`, longest prefix, mobile types only), `minAmount`/`maxAmount`,
+`amountList` ("149,199,299"), `userId` (or `userPhone` when saving), `source` APP|WEB|API,
+`timeFrom`/`timeTo` (HH:MM India time, may cross midnight). Action: `providerIds` (1–5, in order)
+and `exclusive` (true = only these; false = then the operator's normal API 1→5 list).
+
+A rule's vendor is used only where it has an active operator↔API mapping (its operator code and
+margin live there); saving a rule for one operator with an unmapped vendor is refused, and a
+generic rule none of whose vendors serve the operator is skipped. Failover rules are unchanged
+(next vendor only when the previous provably did not get the request). Transactions record
+`routingRuleId` and `circleCode`; `GET /admin/transactions/:id/logs` returns `routing`.
+
+- `GET /routing-rules` (with operator/circle/user/provider names, `matchCount`, `lastMatchedAt`)
+- `POST /routing-rules`, `PUT /routing-rules/:id` — body as above; `PATCH /routing-rules/:id {isActive}`; `DELETE /routing-rules/:id`
+- `POST /routing-rules/preview` — `{operatorCode, number, amount, userPhone?, source?, time?}` →
+  `{operator, circle, rule, chain:[{order, provider, operatorCode, willSkip}], checked:[{name, priority, result}]}` — nothing is sent.
+- Number series: `POST /operators/prefixes {prefix, operatorId, circleId?}`, `PATCH /operators/prefixes/:id {circleId}`.
 
 ## Vendor integration (API Parsing Setting) — ADMIN
 

@@ -14,10 +14,17 @@ interface Operator {
   code: string;
 }
 
+interface Circle {
+  id: string;
+  name: string;
+  code: string;
+}
+
 interface Prefix {
   id: string;
   prefix: string;
   operator: Operator;
+  circle: Circle | null;
 }
 
 export function OperatorPrefixesPage() {
@@ -26,13 +33,16 @@ export function OperatorPrefixesPage() {
   const [loading, setLoading] = useState(true);
   const [prefix, setPrefix] = useState("");
   const [operatorId, setOperatorId] = useState("");
+  const [circleId, setCircleId] = useState("");
+  const [circles, setCircles] = useState<Circle[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
 
   function load() {
     setLoading(true);
-    Promise.all([api.get("/operators/prefixes"), api.get("/operators")]).then(([pRes, oRes]) => {
+    Promise.all([api.get("/operators/prefixes"), api.get("/operators"), api.get("/circles")]).then(([pRes, oRes, cRes]) => {
       setPrefixes(pRes.data.prefixes);
+      setCircles(cRes.data.circles);
       setOperators(oRes.data.operators);
       setOperatorId((prev) => prev || oRes.data.operators[0]?.id || "");
       setLoading(false);
@@ -47,7 +57,7 @@ export function OperatorPrefixesPage() {
     if (!operatorId) return;
     setSubmitting(true);
     try {
-      await api.post("/operators/prefixes", { prefix: prefix.trim(), operatorId });
+      await api.post("/operators/prefixes", { prefix: prefix.trim(), operatorId, circleId: circleId || null });
       setPrefix("");
       load();
     } catch (err: any) {
@@ -55,6 +65,11 @@ export function OperatorPrefixesPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function setCircle(id: string, value: string) {
+    await api.patch(`/operators/prefixes/${id}`, { circleId: value || null });
+    load();
   }
 
   async function remove(id: string) {
@@ -66,7 +81,7 @@ export function OperatorPrefixesPage() {
     <div>
       <PageHeader
         title="Operator Prefix Detection"
-        subtitle="Digit prefixes used to auto-detect an operator from a mobile number in the app. Heuristic only — numbers can be ported."
+        subtitle="Number series: detect the operator (and circle, for circle-wise API routing) from a mobile number. Heuristic only — numbers can be ported."
       />
 
       <div className="grid gap-6 lg:grid-cols-[360px_1fr]">
@@ -96,6 +111,16 @@ export function OperatorPrefixesPage() {
                 ))}
               </select>
             </FormField>
+            <FormField label="Circle (optional)" hint="Used by circle-wise API routing">
+              <select value={circleId} onChange={(e) => setCircleId(e.target.value)} className={inputClasses}>
+                <option value="">— none —</option>
+                {circles.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name} ({c.code})
+                  </option>
+                ))}
+              </select>
+            </FormField>
             {error && <div className="rounded-lg bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">{error}</div>}
             <Button type="submit" loading={submitting}>
               {submitting ? "Adding..." : "Add Prefix"}
@@ -113,6 +138,7 @@ export function OperatorPrefixesPage() {
               <THead>
                 <Th>Prefix</Th>
                 <Th>Operator</Th>
+                <Th>Circle</Th>
                 <Th />
               </THead>
               <tbody>
@@ -122,6 +148,21 @@ export function OperatorPrefixesPage() {
                     <Td>
                       {p.operator.name}{" "}
                       <span className="text-ink-400">({p.operator.code})</span>
+                    </Td>
+                    <Td>
+                      <select
+                        value={p.circle?.id ?? ""}
+                        onChange={(e) => setCircle(p.id, e.target.value)}
+                        className="rounded-[2px] border border-[#e5e6e7] bg-white px-2 py-1 text-[12.5px]"
+                        aria-label={`Circle for ${p.prefix}`}
+                      >
+                        <option value="">— none —</option>
+                        {circles.map((c) => (
+                          <option key={c.id} value={c.id}>
+                            {c.name}
+                          </option>
+                        ))}
+                      </select>
                     </Td>
                     <Td className="text-right">
                       <button onClick={() => remove(p.id)} className="text-ink-400 hover:text-rose-600">

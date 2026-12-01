@@ -5,6 +5,30 @@ and what the owner must do. Update together with "Current status" in `CLAUDE.md`
 
 ---
 
+## 2026-12-02 — Step 6d: Custom API Routing
+
+- Before: every operator had one fixed API 1→5 order; no way to send by amount, circle, user or time.
+- Rules (`RoutingRule`, admin page **API → API Routing**): conditions operator (or operator type),
+  circle, amount range, exact amounts, one user, source (app/web/API), time window in IST
+  (can cross midnight); action = up to 5 APIs in order, "only these" or followed by the normal
+  list. Lowest priority number wins; disabled rules ignored; usage counter + last used.
+- Safety: a rule only uses a vendor that is mapped (active) to the operator — that mapping
+  holds the vendor's operator code and margin, so commission/float stay correct; saving an
+  operator rule with an unmapped vendor is refused; a generic rule whose vendors can't serve
+  the operator is skipped. Failover rules unchanged; "only these" fails + refunds rather than
+  sending elsewhere. Operator/circle deletion removes their rules (no silent widening).
+- Circle detection: number series (Operator Series page) now has a circle; `/operators/detect`
+  returns `circle` (additive app API change; spec + Postman updated). Transactions store
+  `routingRuleId` + `circleCode`; the admin transaction response modal shows "Route: rule …".
+- "Test routing" panel: which rule matches, vendor order, why each rule did/didn't match.
+- Tested (36 API checks): default chain, range, exact list beating range by priority, circle
+  rule, user rule, disabled rule, non-exclusive fallback when the routed API is off, exclusive
+  → FAILED with nothing sent and wallet refunded, unmapped vendor refused/skipped, time window
+  (02:30 vs 12:00 IST), source=API, validation, counters; browser run (create rule, test
+  routing, series circle). Contract test 50/50; ledger invariant held.
+- Owner to do: load real number series with circles before relying on circle rules (see
+  `LAUNCH_CHECKLIST.md` → Routing data).
+
 ## 2026-12-02 — Step 6c: KYC (documents, Aadhaar protection, eKYC)
 
 - Before: Aadhaar/PAN stored as typed and returned in full; no documents; a manager saw only

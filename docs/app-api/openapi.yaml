@@ -586,6 +586,14 @@ paths:
                 type: object
                 properties:
                   operator: { oneOf: [{ $ref: "#/components/schemas/Operator" }, { type: "null" }] }
+                  circle:
+                    description: Telecom circle of the number series, when known (e.g. to pre-select the circle for plans)
+                    oneOf:
+                      - type: object
+                        properties:
+                          code: { type: string, example: DEL }
+                          name: { type: string, example: Delhi NCR }
+                      - type: "null"
 
   /plans:
     get:

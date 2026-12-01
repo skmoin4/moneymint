@@ -12,6 +12,7 @@ import { DmtPage } from "./pages/DmtPage";
 import { AepsPage } from "./pages/AepsPage";
 import { KycPage } from "./pages/KycPage";
 import { MyKycPage } from "./pages/MyKycPage";
+import { RoutingPage } from "./pages/RoutingPage";
 import { ComplaintsPage } from "./pages/ComplaintsPage";
 import { UsersPage } from "./pages/UsersPage";
 import { TransferPage } from "./pages/TransferPage";
@@ -59,6 +60,7 @@ function App() {
               <Route path="/aeps" element={<AepsPage />} />
               <Route path="/kyc" element={<KycPage />} />
               <Route path="/my-kyc" element={<MyKycPage />} />
+              <Route path="/api-routing" element={<RoutingPage />} />
               <Route path="/complaints" element={<ComplaintsPage />} />
               <Route path="/transactions" element={<TransactionsPage />} />
               <Route path="/ledger" element={<LedgerPage />} />

@@ -118,11 +118,11 @@ model User {
   // Consumer-app transaction PIN — a second factor confirming money-movement actions,
   // distinct from the login credential. Opt-in: enforced only when pinEnabled is true.
   transactionPinHash String?
-  pinEnabled         Boolean @default(false)
+  pinEnabled         Boolean   @default(false)
   // Wrong-PIN lockout: 5 failures lock PIN-protected actions for 15 minutes.
   pinFailedAttempts  Int       @default(0)
   pinLockedUntil     DateTime?
-  tokenVersion       Int     @default(0) // bumped on "Logout All Devices" to invalidate every previously issued JWT
+  tokenVersion       Int       @default(0) // bumped on "Logout All Devices" to invalidate every previously issued JWT
 
   // Referral program: whoever referred this user earns a reward whenever this user
   // transacts successfully (see settleTransaction). referralCode is this user's own
@@ -140,11 +140,11 @@ model User {
   paymentOrders PaymentOrder[]
 
   commissionPackId String?
-  commissionPack    CommissionPack? @relation(fields: [commissionPackId], references: [id])
+  commissionPack   CommissionPack? @relation(fields: [commissionPackId], references: [id])
 
   transactions      Transaction[]
-  sentTransfers     FundTransfer[]  @relation("TransferFrom")
-  receivedTransfers FundTransfer[]  @relation("TransferTo")
+  sentTransfers     FundTransfer[]     @relation("TransferFrom")
+  receivedTransfers FundTransfer[]     @relation("TransferTo")
   remitters         Remitter[]
   kycRequests       KycRequest[]
   complaints        Complaint[]
@@ -253,32 +253,33 @@ model Operator {
   type     String // PREPAID, POSTPAID, DTH, ELECTRICITY, etc.
   isActive Boolean @default(true)
 
-  apiMappings      OperatorApiMapping[]
-  commissionSlabs  CommissionSlab[]
-  transactions     Transaction[]
-  prefixes         OperatorPrefix[]
-  plans            RechargePlan[]
-  cashbackOffers   CashbackOffer[]
+  apiMappings     OperatorApiMapping[]
+  commissionSlabs CommissionSlab[]
+  transactions    Transaction[]
+  prefixes        OperatorPrefix[]
+  routingRules    RoutingRule[]
+  plans           RechargePlan[]
+  cashbackOffers  CashbackOffer[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
 model OperatorApiMapping {
-  id            String      @id @default(uuid())
-  operatorId    String
-  operator      Operator    @relation(fields: [operatorId], references: [id])
-  apiProviderId String
-  apiProvider   ApiProvider @relation(fields: [apiProviderId], references: [id])
-  priority      Int // 1 = primary, 2 = fallback, etc.
-  isActive      Boolean     @default(true)
+  id                    String          @id @default(uuid())
+  operatorId            String
+  operator              Operator        @relation(fields: [operatorId], references: [id])
+  apiProviderId         String
+  apiProvider           ApiProvider     @relation(fields: [apiProviderId], references: [id])
+  priority              Int // 1 = primary, 2 = fallback, etc.
+  isActive              Boolean         @default(true)
   // What this vendor pays the platform for this operator (e.g. 3.2% on Jio). The vendor
   // debits its float by amount − margin, and it is the top of the commission chain.
   vendorCommissionType  CommissionType?
   vendorCommissionValue Decimal?        @db.Decimal(8, 2)
   // This vendor's own code for the operator (vendors rarely agree: Jio may be "JIO", "RJ"
   // or "11"). Sent as {opcode}; falls back to Operator.code when empty.
-  providerOperatorCode String?
+  providerOperatorCode  String?
 
   @@unique([operatorId, priority])
   @@index([apiProviderId])
@@ -342,31 +343,31 @@ model CommissionPayout {
 }
 
 model Transaction {
-  id            String            @id @default(uuid())
+  id            String      @id @default(uuid())
   userId        String
-  user          User              @relation(fields: [userId], references: [id])
+  user          User        @relation(fields: [userId], references: [id])
   operatorId    String
-  operator      Operator          @relation(fields: [operatorId], references: [id])
+  operator      Operator    @relation(fields: [operatorId], references: [id])
   apiProviderId String
-  apiProvider   ApiProvider       @relation(fields: [apiProviderId], references: [id])
+  apiProvider   ApiProvider @relation(fields: [apiProviderId], references: [id])
 
-  type           TransactionType @default(RECHARGE)
-  identifier     String // mobile number for RECHARGE, consumer/account number for BBPS
-  amount         Decimal @db.Decimal(14, 2)
-  commission     Decimal @default(0) @db.Decimal(14, 2)
+  type             TransactionType @default(RECHARGE)
+  identifier       String // mobile number for RECHARGE, consumer/account number for BBPS
+  amount           Decimal         @db.Decimal(14, 2)
+  commission       Decimal         @default(0) @db.Decimal(14, 2)
   // Charged to the user on top of amount (deduction = amount + surcharge).
-  surcharge      Decimal @default(0) @db.Decimal(14, 2)
+  surcharge        Decimal         @default(0) @db.Decimal(14, 2)
   // Margin the vendor gave the platform on this transaction (set on success).
-  vendorCommission Decimal @default(0) @db.Decimal(14, 2)
-  deduction      Decimal @db.Decimal(14, 2)
+  vendorCommission Decimal         @default(0) @db.Decimal(14, 2)
+  deduction        Decimal         @db.Decimal(14, 2)
 
-  status        TransactionStatus @default(PENDING)
-  providerRefId String?
-  apiResponse   Json?
+  status            TransactionStatus @default(PENDING)
+  providerRefId     String?
+  apiResponse       Json?
   // Where the request came from: APP (retailer mobile app), WEB (admin/retailer web
   // panel), API (an API user's server), MANUAL (admin "Add Transaction"), QUEUE
   // (a scheduled Q-Recharge). Shown as the "Source" column in Transaction History.
-  source        String            @default("APP")
+  source            String            @default("APP")
   // The vendor's own id for this transaction (distinct from the operator ref above);
   // used to match callbacks and run status checks.
   vendorRefId       String?
@@ -374,50 +375,53 @@ model Transaction {
   // API users' own reference for this request; unique per user so a retried request
   // can never recharge twice.
   clientRef         String?
-  statusCheckCount  Int       @default(0)
+  // Which custom routing rule chose the vendors (null = the operator's normal API chain).
+  routingRuleId     String?
+  circleCode        String?
+  statusCheckCount  Int               @default(0)
   lastStatusCheckAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  @@unique([userId, clientRef])
   @@index([userId])
   @@index([status])
   @@index([identifier])
   @@index([createdAt])
   @@index([vendorRefId])
-  @@unique([userId, clientRef])
 }
 
 // Every request we send to a vendor and every callback a vendor sends us, with secrets
 // masked. This is the first place to look when a vendor disputes a transaction.
 model ProviderCallLog {
-  id             String   @id @default(uuid())
-  apiProviderId  String
-  transactionId  String?
-  kind           String // REQUEST, STATUS_CHECK, CALLBACK
-  method         String?
-  url            String?
-  requestBody    String?
-  httpStatus     Int?
-  responseBody   String?
-  parsedStatus   String? // SUCCESS, FAILED, PENDING, ERROR
-  durationMs     Int?
-  createdAt      DateTime @default(now())
+  id            String   @id @default(uuid())
+  apiProviderId String
+  transactionId String?
+  kind          String // REQUEST, STATUS_CHECK, CALLBACK
+  method        String?
+  url           String?
+  requestBody   String?
+  httpStatus    Int?
+  responseBody  String?
+  parsedStatus  String? // SUCCESS, FAILED, PENDING, ERROR
+  durationMs    Int?
+  createdAt     DateTime @default(now())
 
   @@index([transactionId])
   @@index([apiProviderId, createdAt])
 }
 
 model FundTransfer {
-  id          String              @id @default(uuid())
+  id          String             @id @default(uuid())
   fromUserId  String
-  fromUser    User                @relation("TransferFrom", fields: [fromUserId], references: [id])
+  fromUser    User               @relation("TransferFrom", fields: [fromUserId], references: [id])
   toUserId    String
-  toUser      User                @relation("TransferTo", fields: [toUserId], references: [id])
-  amount      Decimal             @db.Decimal(14, 2)
+  toUser      User               @relation("TransferTo", fields: [toUserId], references: [id])
+  amount      Decimal            @db.Decimal(14, 2)
   paymentMode String
   utrNumber   String?
-  status      FundTransferStatus  @default(PENDING)
+  status      FundTransferStatus @default(PENDING)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -427,12 +431,12 @@ model FundTransfer {
 }
 
 model Remitter {
-  id          String   @id @default(uuid())
-  userId      String // retailer who registered this remitter
-  user        User     @relation(fields: [userId], references: [id])
-  name        String
+  id           String  @id @default(uuid())
+  userId       String // retailer who registered this remitter
+  user         User    @relation(fields: [userId], references: [id])
+  name         String
   mobileNumber String  @unique
-  isVerified  Boolean  @default(false)
+  isVerified   Boolean @default(false)
 
   beneficiaries Beneficiary[]
 
@@ -457,32 +461,32 @@ model Beneficiary {
 }
 
 model KycRequest {
-  id               String     @id @default(uuid())
+  id               String    @id @default(uuid())
   userId           String
-  user             User       @relation(fields: [userId], references: [id])
+  user             User      @relation(fields: [userId], references: [id])
   // Legacy plaintext column: never written any more; emptied by the startup backfill.
   aadhaarNumber    String?
   // Aadhaar is never stored readable (UIDAI rules): last 4 for display, AES-256-GCM
   // ciphertext for server-side use (eKYC), keyed HMAC to spot the same Aadhaar on two accounts.
-  aadhaarLast4     String     @default("")
+  aadhaarLast4     String    @default("")
   aadhaarEncrypted String?
   aadhaarHash      String?
   panNumber        String
-  fullName         String     @default("")
-  dateOfBirth      DateTime?  @db.Date
-  address          String     @default("")
-  pincode          String     @default("")
+  fullName         String    @default("")
+  dateOfBirth      DateTime? @db.Date
+  address          String    @default("")
+  pincode          String    @default("")
   shopName         String?
-  status           KycStatus  @default(PENDING)
+  status           KycStatus @default(PENDING)
   remarks          String?
   reviewedById     String?
   reviewedAt       DateTime?
-  autoApproved     Boolean    @default(false)
+  autoApproved     Boolean   @default(false)
   // eKYC results (null = not checked).
   panVerified      Boolean?
   panName          String?
   panNameScore     Int?
-  aadhaarVerified  Boolean    @default(false)
+  aadhaarVerified  Boolean   @default(false)
   aadhaarName      String?
   aadhaarNameScore Int?
   ekycData         Json? // name/dob/gender/address returned by the Aadhaar OTP eKYC (no Aadhaar number)
@@ -520,18 +524,18 @@ model KycDocument {
 
 // One Aadhaar OTP eKYC attempt (vendor reference + result). Holds no readable Aadhaar.
 model EkycSession {
-  id           String   @id @default(uuid())
+  id           String    @id @default(uuid())
   userId       String
   vendorRefId  String
   aadhaarLast4 String
   aadhaarHash  String
-  status       String   @default("OTP_SENT") // OTP_SENT, VERIFIED, FAILED
-  attempts     Int      @default(0)
+  status       String    @default("OTP_SENT") // OTP_SENT, VERIFIED, FAILED
+  attempts     Int       @default(0)
   result       Json?
   error        String?
   expiresAt    DateTime
   usedAt       DateTime?
-  createdAt    DateTime @default(now())
+  createdAt    DateTime  @default(now())
 
   @@index([userId])
 }
@@ -550,20 +554,20 @@ model EkycConfig {
 }
 
 model Complaint {
-  id          String          @id @default(uuid())
+  id             String          @id @default(uuid())
   // Short number users can quote on the phone ("ticket #1042").
-  ticketNo    Int             @unique @default(autoincrement())
-  userId      String
-  user        User            @relation(fields: [userId], references: [id])
-  subject     String
-  description String
-  status      ComplaintStatus @default(OPEN)
-  category    String          @default("OTHER") // TRANSACTION, WALLET, ACCOUNT, OTHER
-  priority    String          @default("NORMAL") // LOW, NORMAL, HIGH
-  assignedToId String?
-  adminRemarks String? // latest public reply (kept for older clients)
+  ticketNo       Int             @unique @default(autoincrement())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id])
+  subject        String
+  description    String
+  status         ComplaintStatus @default(OPEN)
+  category       String          @default("OTHER") // TRANSACTION, WALLET, ACCOUNT, OTHER
+  priority       String          @default("NORMAL") // LOW, NORMAL, HIGH
+  assignedToId   String?
+  adminRemarks   String? // latest public reply (kept for older clients)
   transactionRef String?
-  resolvedAt  DateTime?
+  resolvedAt     DateTime?
 
   messages ComplaintMessage[]
 
@@ -576,13 +580,13 @@ model Complaint {
 }
 
 model BankAccount {
-  id            String   @id @default(uuid())
+  id            String  @id @default(uuid())
   accountName   String
   accountNumber String
   ifsc          String
   bankName      String
   upiId         String?
-  isActive      Boolean  @default(true)
+  isActive      Boolean @default(true)
   // Whose account this is. null = the company's own account (shown to users whose
   // parent is the admin); otherwise a Master Distributor's / Distributor's account,
   // shown to their direct downline for balance requests.
@@ -604,14 +608,14 @@ model Notice {
 }
 
 model BalanceRequest {
-  id         String               @id @default(uuid())
-  userId     String
-  user       User                 @relation(fields: [userId], references: [id])
-  amount     Decimal              @db.Decimal(14, 2)
-  utrNumber  String
-  status     BalanceRequestStatus @default(PENDING)
-  remarks    String?
-  qrSettled  Boolean              @default(false)
+  id            String               @id @default(uuid())
+  userId        String
+  user          User                 @relation(fields: [userId], references: [id])
+  amount        Decimal              @db.Decimal(14, 2)
+  utrNumber     String
+  status        BalanceRequestStatus @default(PENDING)
+  remarks       String?
+  qrSettled     Boolean              @default(false)
   bankAccountId String? // the account the money was deposited into
   paymentMode   String? // NEFT / IMPS / UPI / CASH …
   depositedAt   DateTime?
@@ -626,7 +630,7 @@ model BalanceRequest {
 }
 
 model ActivityLog {
-  id        String   @id @default(uuid())
+  id        String  @id @default(uuid())
   userId    String?
   action    String
   ipAddress String?
@@ -641,21 +645,21 @@ model ActivityLog {
 }
 
 model IpWhitelistEntry {
-  id          String   @id @default(uuid())
-  ipAddress   String   @unique
+  id          String  @id @default(uuid())
+  ipAddress   String  @unique
   description String?
-  isActive    Boolean  @default(true)
+  isActive    Boolean @default(true)
 
   createdAt DateTime @default(now())
 }
 
 model SmsLog {
-  id       String  @id @default(uuid())
-  toPhone  String
-  message  String
-  purpose  String // template purpose: LOGIN_OTP, TRANSACTION_SUCCESS, ANNOUNCEMENT, …
-  status   String // SENT, FAILED
-  provider String
+  id                String  @id @default(uuid())
+  toPhone           String
+  message           String
+  purpose           String // template purpose: LOGIN_OTP, TRANSACTION_SUCCESS, ANNOUNCEMENT, …
+  status            String // SENT, FAILED
+  provider          String
   dltTemplateId     String?
   providerMessageId String?
   httpStatus        Int?
@@ -673,6 +677,9 @@ model Circle {
   code     String  @unique
   state    String
   isActive Boolean @default(true)
+
+  prefixes     OperatorPrefix[]
+  routingRules RoutingRule[]
 
   createdAt DateTime @default(now())
 }
@@ -777,6 +784,9 @@ model OperatorPrefix {
   prefix     String   @unique // digits only, e.g. "981", "70"
   operatorId String
   operator   Operator @relation(fields: [operatorId], references: [id])
+  // Telecom circle of this number series (optional) — used by circle-wise API routing.
+  circleId   String?
+  circle     Circle?  @relation(fields: [circleId], references: [id])
 
   createdAt DateTime @default(now())
 
@@ -812,7 +822,7 @@ model CashbackOffer {
   operator    Operator? @relation(fields: [operatorId], references: [id])
   minAmount   Decimal   @default(0) @db.Decimal(14, 2)
   percent     Decimal   @db.Decimal(5, 2)
-  maxCashback Decimal? @db.Decimal(14, 2)
+  maxCashback Decimal?  @db.Decimal(14, 2)
   validFrom   DateTime?
   validTo     DateTime?
   isActive    Boolean   @default(true)
@@ -829,20 +839,20 @@ model CashbackOffer {
 // never by the client claiming success, since that would let anyone credit their own
 // wallet for free.
 model PaymentOrder {
-  id               String @id @default(uuid())
+  id               String    @id @default(uuid())
   userId           String
-  user             User   @relation(fields: [userId], references: [id])
-  amount           Decimal @db.Decimal(14, 2)
-  gatewayOrderId   String  @unique
+  user             User      @relation(fields: [userId], references: [id])
+  amount           Decimal   @db.Decimal(14, 2)
+  gatewayOrderId   String    @unique
   gatewayPaymentId String?
-  provider         String  @default("MOCK_GATEWAY")
-  status           String  @default("PENDING") // PENDING, PAID, FAILED
+  provider         String    @default("MOCK_GATEWAY")
+  status           String    @default("PENDING") // PENDING, PAID, FAILED
   // GATEWAY = user paid through checkout; QR = money arrived on the user's static UPI QR
   // (for QR rows gatewayOrderId holds the gateway's payment id, which keeps them unique).
-  channel          String  @default("GATEWAY")
+  channel          String    @default("GATEWAY")
   method           String? // upi, card, netbanking, wallet…
-  charges          Decimal @default(0) @db.Decimal(14, 2)
-  netAmount        Decimal? @db.Decimal(14, 2)
+  charges          Decimal   @default(0) @db.Decimal(14, 2)
+  netAmount        Decimal?  @db.Decimal(14, 2)
   failureReason    String?
   paidAt           DateTime?
 
@@ -887,19 +897,19 @@ model ApiCredential {
 // Outcome notifications to API users' callback URLs, retried with backoff until the
 // partner answers 2xx.
 model PartnerCallback {
-  id            String    @id @default(uuid())
-  userId        String
-  transactionId String
-  url           String
-  method        String
-  payload       String
-  status        String    @default("PENDING") // PENDING, SENT, FAILED
-  attempts      Int       @default(0)
+  id             String    @id @default(uuid())
+  userId         String
+  transactionId  String
+  url            String
+  method         String
+  payload        String
+  status         String    @default("PENDING") // PENDING, SENT, FAILED
+  attempts       Int       @default(0)
   lastHttpStatus Int?
-  lastError     String?
-  nextAttemptAt DateTime  @default(now())
-  sentAt        DateTime?
-  createdAt     DateTime  @default(now())
+  lastError      String?
+  nextAttemptAt  DateTime  @default(now())
+  sentAt         DateTime?
+  createdAt      DateTime  @default(now())
 
   @@index([status, nextAttemptAt])
   @@index([userId, createdAt])
@@ -976,4 +986,34 @@ model PushLog {
 
   @@index([createdAt])
   @@index([userId])
+}
+
+// Custom API routing: the first active rule (lowest priority number) whose conditions all match
+// a transaction decides which vendors (API providers) are tried, in order. Empty condition =
+// "any". A rule only applies when at least one of its vendors is mapped to the operator.
+model RoutingRule {
+  id            String    @id @default(uuid())
+  name          String
+  priority      Int // lower = checked first
+  isActive      Boolean   @default(true)
+  operatorId    String?
+  operator      Operator? @relation(fields: [operatorId], references: [id], onDelete: Cascade)
+  operatorType  String? // PREPAID, DTH, ... (when no single operator is chosen)
+  circleId      String?
+  circle        Circle?   @relation(fields: [circleId], references: [id], onDelete: Cascade)
+  minAmount     Decimal?  @db.Decimal(14, 2)
+  maxAmount     Decimal?  @db.Decimal(14, 2)
+  amountList    String? // exact amounts, e.g. "149,199,299"
+  userId        String? // one retailer / API user
+  source        String? // APP, WEB, API
+  timeFrom      String? // "HH:MM" India time; window may cross midnight
+  timeTo        String?
+  providerIds   String[] // vendors to try, in order
+  exclusive     Boolean   @default(false) // true = only these vendors; false = then the operator's normal API chain
+  matchCount    Int       @default(0)
+  lastMatchedAt DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([isActive, priority])
 }

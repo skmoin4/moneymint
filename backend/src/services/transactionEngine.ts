@@ -1,5 +1,6 @@
 import { prisma } from "../config/prisma";
 import { assertKycAllowed } from "./kyc/kyc";
+import { detectCircle, recordRuleHit, resolveRoute } from "./routing";
 import { HttpError } from "../utils/httpError";
 import { sendRecharge, checkStatus, ProviderDownError, type ProviderResult, type ProviderTarget } from "./providerClient";
 import { sendSms } from "./sms";
@@ -189,14 +190,14 @@ export async function processProviderTransaction({
     throw new HttpError(503, "This operator is currently disabled");
   }
 
-  const mappings = await prisma.operatorApiMapping.findMany({
-    where: { operatorId: operator.id, isActive: true },
-    orderBy: { priority: "asc" },
-    include: { apiProvider: true },
-  });
+  // Which vendors, in which order: a matching custom routing rule, else the operator's API 1→5.
+  const circle = await detectCircle(identifier, operator.type);
+  const route = await resolveRoute({ userId, operator, amount, circleId: circle?.id ?? null, source });
+  const mappings = route.chain;
   if (mappings.length === 0) {
     throw new HttpError(503, "No active API provider configured for this operator");
   }
+  if (route.rule) recordRuleHit(route.rule.id);
 
   // A negative own-rate means this user's pack charges a surcharge (typical for DMT/BBPS):
   // it is taken together with the amount and refunded with it if the transaction fails.
@@ -222,6 +223,8 @@ export async function processProviderTransaction({
         status: "PENDING",
         source,
         clientRef,
+        routingRuleId: route.rule?.id ?? null,
+        circleCode: circle?.code ?? null,
       },
     });
 

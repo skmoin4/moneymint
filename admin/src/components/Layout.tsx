@@ -73,6 +73,7 @@ const MENU: MenuItem[] = [
       { to: "/api-document", label: "API Document", roles: ALL, apiUsersOnly: true },
       { to: "/api-users", label: "API Users", roles: ADMIN },
       { to: "/providers", label: "Add API / APIs", roles: ADMIN },
+      { to: "/api-routing", label: "API Routing", roles: ADMIN },
       { to: "/provider-api-setting", label: "Provider API Setting", roles: ADMIN },
       { to: "/api-parsing-setting", label: "API Parsing Setting", roles: ADMIN },
       { to: "/operators", label: "Operators", roles: ADMIN },

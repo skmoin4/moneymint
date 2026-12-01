@@ -120,7 +120,8 @@ Optional second factor the user turns on in settings.
 
 1. `GET /operators?activeOnly=1` once; group by `type`: `PREPAID`, `DTH`, `FASTAG`, `OTT`.
    (`ELECTRICITY`, `GAS`, … are bill payment; `DMT`, `AEPS` are internal.)
-2. Mobile: after 4+ digits, debounce ~300 ms and call `GET /operators/detect?mobileNumber=…`.
+2. Mobile: after 4+ digits, debounce ~300 ms and call `GET /operators/detect?mobileNumber=…`. It may also return
+   `circle` (code/name) — use it to pre-select the circle for plans.
    It's a best guess (numbers port) — preselect it, let the user change it.
 3. Plans: `GET /plans?operatorCode=JIO` → group by `category` (tabs). Tapping a plan fills the amount.
    An empty list is normal for some operators — the user types the amount.

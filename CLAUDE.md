@@ -87,8 +87,8 @@ Gotchas:
 
 ## Key code map (backend/src)
 
-- `services/transactionEngine.ts` — recharge/BBPS/DMT pipeline: debit (+surcharge), dispatch to
-  API 1→5, `applyProviderResult`, `settleTransaction`, refunds, status checks, send-to-API.
+- `services/transactionEngine.ts` — recharge/BBPS/DMT pipeline: debit (+surcharge), route
+  (`services/routing.ts`: custom rules, else API 1→5), dispatch, `applyProviderResult`, `settleTransaction`, refunds, status checks, send-to-API.
 - `services/providerClient.ts` + `providerConfig.ts` — vendor integration: MOCK simulator or HTTP
   vendor described by config ("API Parsing Setting"); call logs in `ProviderCallLog`.
 - `routes/providerCallback.ts` — vendor callbacks; `services/statusPoller.ts` — auto status checks.
@@ -141,6 +141,10 @@ Done (steps 1–4, plus admin redesign):
   Aadhaar/PAN warnings and partial re-upload on reject, optional "KYC required for services"
   (`403 KYC_REQUIRED`), eKYC vendor interface (PAN check + Aadhaar OTP; OFF/MOCK/HTTP, auto-approve);
   "My KYC" page for MD/Distributor/Retailer; AEPS no longer stores the customer's Aadhaar.
+- Step 6d — Custom API Routing (`/api-routing`, `services/routing.ts`): rules by operator/type,
+  circle (number series now has a circle), amount range / exact amounts, user, source, IST time
+  window → ordered vendors, "only these" or then the normal list; preview/test tool; hit
+  counters; transactions record `routingRuleId` + `circleCode`.
 - Step 5 — `app/` Flutter reference app (analyze clean, unit tests pass; end-to-end UI run and
   APK build were not finished — the owner then decided an external developer builds the app).
 
@@ -150,7 +154,7 @@ gets everything at the very end):
    - 6a complaints workflow + remaining reports — DONE.
    - 6b real SMS (configurable gateway, DLT templates) + push notification sending (FCM) — DONE.
    - 6c KYC: Aadhaar masking, document upload/storage, eKYC vendor interface — DONE.
-   - 6d Custom API Routing (amount / circle rules choosing the vendor).
+   - 6d Custom API Routing (amount / circle rules choosing the vendor) — DONE.
    - 6e security + automated tests (admin 2FA, frontend role guards, backend test suite,
      multi-instance safety for rate limits / background jobs).
 2. Step 7 — production: hosting, backups, monitoring, deployment, test server.

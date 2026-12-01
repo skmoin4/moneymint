@@ -96,7 +96,8 @@ export const ModelName = {
   ComplaintMessage: 'ComplaintMessage',
   SmsGateway: 'SmsGateway',
   SmsTemplate: 'SmsTemplate',
-  PushLog: 'PushLog'
+  PushLog: 'PushLog',
+  RoutingRule: 'RoutingRule'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -297,6 +298,8 @@ export const TransactionScalarFieldEnum = {
   vendorRefId: 'vendorRefId',
   statusMessage: 'statusMessage',
   clientRef: 'clientRef',
+  routingRuleId: 'routingRuleId',
+  circleCode: 'circleCode',
   statusCheckCount: 'statusCheckCount',
   lastStatusCheckAt: 'lastStatusCheckAt',
   createdAt: 'createdAt',
@@ -657,6 +660,7 @@ export const OperatorPrefixScalarFieldEnum = {
   id: 'id',
   prefix: 'prefix',
   operatorId: 'operatorId',
+  circleId: 'circleId',
   createdAt: 'createdAt'
 } as const
 
@@ -838,6 +842,32 @@ export const PushLogScalarFieldEnum = {
 } as const
 
 export type PushLogScalarFieldEnum = (typeof PushLogScalarFieldEnum)[keyof typeof PushLogScalarFieldEnum]
+
+
+export const RoutingRuleScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  priority: 'priority',
+  isActive: 'isActive',
+  operatorId: 'operatorId',
+  operatorType: 'operatorType',
+  circleId: 'circleId',
+  minAmount: 'minAmount',
+  maxAmount: 'maxAmount',
+  amountList: 'amountList',
+  userId: 'userId',
+  source: 'source',
+  timeFrom: 'timeFrom',
+  timeTo: 'timeTo',
+  providerIds: 'providerIds',
+  exclusive: 'exclusive',
+  matchCount: 'matchCount',
+  lastMatchedAt: 'lastMatchedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RoutingRuleScalarFieldEnum = (typeof RoutingRuleScalarFieldEnum)[keyof typeof RoutingRuleScalarFieldEnum]
 
 
 export const SortOrder = {

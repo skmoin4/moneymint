@@ -1,4 +1,5 @@
 import { Router } from "express";
+import { clearPrefixCache } from "../services/routing";
 import { z } from "zod";
 import { prisma } from "../config/prisma";
 import { authenticate, authorize } from "../middleware/auth";
@@ -32,24 +33,25 @@ operatorsRouter.get("/detect", async (req, res) => {
   if (mobileNumber.length < 2) {
     return res.json({ operator: null });
   }
-  const prefixes = await prisma.operatorPrefix.findMany({ include: { operator: true } });
+  const prefixes = await prisma.operatorPrefix.findMany({ include: { operator: true, circle: { select: { code: true, name: true } } } });
   let best: (typeof prefixes)[number] | null = null;
   for (const p of prefixes) {
     if (mobileNumber.startsWith(p.prefix) && (!best || p.prefix.length > best.prefix.length)) {
       best = p;
     }
   }
-  res.json({ operator: best?.operator ?? null });
+  res.json({ operator: best?.operator ?? null, circle: best?.circle ?? null });
 });
 
 const upsertPrefixSchema = z.object({
   prefix: z.string().regex(/^\d{1,6}$/, "Prefix must be 1-6 digits"),
   operatorId: z.string().uuid(),
+  circleId: z.string().uuid().nullable().optional(),
 });
 
 operatorsRouter.get("/prefixes", authorize("ADMIN"), async (_req, res) => {
   const prefixes = await prisma.operatorPrefix.findMany({
-    include: { operator: true },
+    include: { operator: true, circle: true },
     orderBy: { prefix: "asc" },
   });
   res.json({ prefixes });
@@ -64,12 +66,26 @@ operatorsRouter.post("/prefixes", authorize("ADMIN"), async (req, res) => {
   if (existing) {
     throw new HttpError(409, "This prefix is already mapped to an operator");
   }
-  const prefix = await prisma.operatorPrefix.create({ data: parsed.data, include: { operator: true } });
+  const prefix = await prisma.operatorPrefix.create({ data: parsed.data, include: { operator: true, circle: true } });
+  clearPrefixCache();
   res.status(201).json({ prefix });
+});
+
+// Set / change the circle of a number series (used by circle-wise API routing).
+operatorsRouter.patch("/prefixes/:id", authorize("ADMIN"), async (req, res) => {
+  const parsed = z.object({ circleId: z.string().uuid().nullable() }).safeParse(req.body);
+  if (!parsed.success) throw new HttpError(400, "circleId (or null) is required");
+  const prefix = await prisma.operatorPrefix
+    .update({ where: { id: String(req.params.id) }, data: { circleId: parsed.data.circleId }, include: { operator: true, circle: true } })
+    .catch(() => null);
+  if (!prefix) throw new HttpError(404, "Prefix not found");
+  clearPrefixCache();
+  res.json({ prefix });
 });
 
 operatorsRouter.delete("/prefixes/:id", authorize("ADMIN"), async (req, res) => {
   await prisma.operatorPrefix.delete({ where: { id: String(req.params.id) } }).catch(() => null);
+  clearPrefixCache();
   res.status(204).send();
 });
 

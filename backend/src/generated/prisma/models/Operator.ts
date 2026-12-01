@@ -202,6 +202,7 @@ export type OperatorWhereInput = {
   commissionSlabs?: Prisma.CommissionSlabListRelationFilter
   transactions?: Prisma.TransactionListRelationFilter
   prefixes?: Prisma.OperatorPrefixListRelationFilter
+  routingRules?: Prisma.RoutingRuleListRelationFilter
   plans?: Prisma.RechargePlanListRelationFilter
   cashbackOffers?: Prisma.CashbackOfferListRelationFilter
 }
@@ -218,6 +219,7 @@ export type OperatorOrderByWithRelationInput = {
   commissionSlabs?: Prisma.CommissionSlabOrderByRelationAggregateInput
   transactions?: Prisma.TransactionOrderByRelationAggregateInput
   prefixes?: Prisma.OperatorPrefixOrderByRelationAggregateInput
+  routingRules?: Prisma.RoutingRuleOrderByRelationAggregateInput
   plans?: Prisma.RechargePlanOrderByRelationAggregateInput
   cashbackOffers?: Prisma.CashbackOfferOrderByRelationAggregateInput
 }
@@ -237,6 +239,7 @@ export type OperatorWhereUniqueInput = Prisma.AtLeast<{
   commissionSlabs?: Prisma.CommissionSlabListRelationFilter
   transactions?: Prisma.TransactionListRelationFilter
   prefixes?: Prisma.OperatorPrefixListRelationFilter
+  routingRules?: Prisma.RoutingRuleListRelationFilter
   plans?: Prisma.RechargePlanListRelationFilter
   cashbackOffers?: Prisma.CashbackOfferListRelationFilter
 }, "id" | "code">
@@ -279,6 +282,7 @@ export type OperatorCreateInput = {
   commissionSlabs?: Prisma.CommissionSlabCreateNestedManyWithoutOperatorInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutOperatorInput
   prefixes?: Prisma.OperatorPrefixCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleCreateNestedManyWithoutOperatorInput
   plans?: Prisma.RechargePlanCreateNestedManyWithoutOperatorInput
   cashbackOffers?: Prisma.CashbackOfferCreateNestedManyWithoutOperatorInput
 }
@@ -295,6 +299,7 @@ export type OperatorUncheckedCreateInput = {
   commissionSlabs?: Prisma.CommissionSlabUncheckedCreateNestedManyWithoutOperatorInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutOperatorInput
   prefixes?: Prisma.OperatorPrefixUncheckedCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleUncheckedCreateNestedManyWithoutOperatorInput
   plans?: Prisma.RechargePlanUncheckedCreateNestedManyWithoutOperatorInput
   cashbackOffers?: Prisma.CashbackOfferUncheckedCreateNestedManyWithoutOperatorInput
 }
@@ -311,6 +316,7 @@ export type OperatorUpdateInput = {
   commissionSlabs?: Prisma.CommissionSlabUpdateManyWithoutOperatorNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutOperatorNestedInput
   prefixes?: Prisma.OperatorPrefixUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUpdateManyWithoutOperatorNestedInput
   plans?: Prisma.RechargePlanUpdateManyWithoutOperatorNestedInput
   cashbackOffers?: Prisma.CashbackOfferUpdateManyWithoutOperatorNestedInput
 }
@@ -327,6 +333,7 @@ export type OperatorUncheckedUpdateInput = {
   commissionSlabs?: Prisma.CommissionSlabUncheckedUpdateManyWithoutOperatorNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutOperatorNestedInput
   prefixes?: Prisma.OperatorPrefixUncheckedUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUncheckedUpdateManyWithoutOperatorNestedInput
   plans?: Prisma.RechargePlanUncheckedUpdateManyWithoutOperatorNestedInput
   cashbackOffers?: Prisma.CashbackOfferUncheckedUpdateManyWithoutOperatorNestedInput
 }
@@ -487,6 +494,22 @@ export type OperatorUpdateOneWithoutCashbackOffersNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.OperatorUpdateToOneWithWhereWithoutCashbackOffersInput, Prisma.OperatorUpdateWithoutCashbackOffersInput>, Prisma.OperatorUncheckedUpdateWithoutCashbackOffersInput>
 }
 
+export type OperatorCreateNestedOneWithoutRoutingRulesInput = {
+  create?: Prisma.XOR<Prisma.OperatorCreateWithoutRoutingRulesInput, Prisma.OperatorUncheckedCreateWithoutRoutingRulesInput>
+  connectOrCreate?: Prisma.OperatorCreateOrConnectWithoutRoutingRulesInput
+  connect?: Prisma.OperatorWhereUniqueInput
+}
+
+export type OperatorUpdateOneWithoutRoutingRulesNestedInput = {
+  create?: Prisma.XOR<Prisma.OperatorCreateWithoutRoutingRulesInput, Prisma.OperatorUncheckedCreateWithoutRoutingRulesInput>
+  connectOrCreate?: Prisma.OperatorCreateOrConnectWithoutRoutingRulesInput
+  upsert?: Prisma.OperatorUpsertWithoutRoutingRulesInput
+  disconnect?: Prisma.OperatorWhereInput | boolean
+  delete?: Prisma.OperatorWhereInput | boolean
+  connect?: Prisma.OperatorWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.OperatorUpdateToOneWithWhereWithoutRoutingRulesInput, Prisma.OperatorUpdateWithoutRoutingRulesInput>, Prisma.OperatorUncheckedUpdateWithoutRoutingRulesInput>
+}
+
 export type OperatorCreateWithoutApiMappingsInput = {
   id?: string
   name: string
@@ -498,6 +521,7 @@ export type OperatorCreateWithoutApiMappingsInput = {
   commissionSlabs?: Prisma.CommissionSlabCreateNestedManyWithoutOperatorInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutOperatorInput
   prefixes?: Prisma.OperatorPrefixCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleCreateNestedManyWithoutOperatorInput
   plans?: Prisma.RechargePlanCreateNestedManyWithoutOperatorInput
   cashbackOffers?: Prisma.CashbackOfferCreateNestedManyWithoutOperatorInput
 }
@@ -513,6 +537,7 @@ export type OperatorUncheckedCreateWithoutApiMappingsInput = {
   commissionSlabs?: Prisma.CommissionSlabUncheckedCreateNestedManyWithoutOperatorInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutOperatorInput
   prefixes?: Prisma.OperatorPrefixUncheckedCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleUncheckedCreateNestedManyWithoutOperatorInput
   plans?: Prisma.RechargePlanUncheckedCreateNestedManyWithoutOperatorInput
   cashbackOffers?: Prisma.CashbackOfferUncheckedCreateNestedManyWithoutOperatorInput
 }
@@ -544,6 +569,7 @@ export type OperatorUpdateWithoutApiMappingsInput = {
   commissionSlabs?: Prisma.CommissionSlabUpdateManyWithoutOperatorNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutOperatorNestedInput
   prefixes?: Prisma.OperatorPrefixUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUpdateManyWithoutOperatorNestedInput
   plans?: Prisma.RechargePlanUpdateManyWithoutOperatorNestedInput
   cashbackOffers?: Prisma.CashbackOfferUpdateManyWithoutOperatorNestedInput
 }
@@ -559,6 +585,7 @@ export type OperatorUncheckedUpdateWithoutApiMappingsInput = {
   commissionSlabs?: Prisma.CommissionSlabUncheckedUpdateManyWithoutOperatorNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutOperatorNestedInput
   prefixes?: Prisma.OperatorPrefixUncheckedUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUncheckedUpdateManyWithoutOperatorNestedInput
   plans?: Prisma.RechargePlanUncheckedUpdateManyWithoutOperatorNestedInput
   cashbackOffers?: Prisma.CashbackOfferUncheckedUpdateManyWithoutOperatorNestedInput
 }
@@ -574,6 +601,7 @@ export type OperatorCreateWithoutCommissionSlabsInput = {
   apiMappings?: Prisma.OperatorApiMappingCreateNestedManyWithoutOperatorInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutOperatorInput
   prefixes?: Prisma.OperatorPrefixCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleCreateNestedManyWithoutOperatorInput
   plans?: Prisma.RechargePlanCreateNestedManyWithoutOperatorInput
   cashbackOffers?: Prisma.CashbackOfferCreateNestedManyWithoutOperatorInput
 }
@@ -589,6 +617,7 @@ export type OperatorUncheckedCreateWithoutCommissionSlabsInput = {
   apiMappings?: Prisma.OperatorApiMappingUncheckedCreateNestedManyWithoutOperatorInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutOperatorInput
   prefixes?: Prisma.OperatorPrefixUncheckedCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleUncheckedCreateNestedManyWithoutOperatorInput
   plans?: Prisma.RechargePlanUncheckedCreateNestedManyWithoutOperatorInput
   cashbackOffers?: Prisma.CashbackOfferUncheckedCreateNestedManyWithoutOperatorInput
 }
@@ -620,6 +649,7 @@ export type OperatorUpdateWithoutCommissionSlabsInput = {
   apiMappings?: Prisma.OperatorApiMappingUpdateManyWithoutOperatorNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutOperatorNestedInput
   prefixes?: Prisma.OperatorPrefixUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUpdateManyWithoutOperatorNestedInput
   plans?: Prisma.RechargePlanUpdateManyWithoutOperatorNestedInput
   cashbackOffers?: Prisma.CashbackOfferUpdateManyWithoutOperatorNestedInput
 }
@@ -635,6 +665,7 @@ export type OperatorUncheckedUpdateWithoutCommissionSlabsInput = {
   apiMappings?: Prisma.OperatorApiMappingUncheckedUpdateManyWithoutOperatorNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutOperatorNestedInput
   prefixes?: Prisma.OperatorPrefixUncheckedUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUncheckedUpdateManyWithoutOperatorNestedInput
   plans?: Prisma.RechargePlanUncheckedUpdateManyWithoutOperatorNestedInput
   cashbackOffers?: Prisma.CashbackOfferUncheckedUpdateManyWithoutOperatorNestedInput
 }
@@ -650,6 +681,7 @@ export type OperatorCreateWithoutTransactionsInput = {
   apiMappings?: Prisma.OperatorApiMappingCreateNestedManyWithoutOperatorInput
   commissionSlabs?: Prisma.CommissionSlabCreateNestedManyWithoutOperatorInput
   prefixes?: Prisma.OperatorPrefixCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleCreateNestedManyWithoutOperatorInput
   plans?: Prisma.RechargePlanCreateNestedManyWithoutOperatorInput
   cashbackOffers?: Prisma.CashbackOfferCreateNestedManyWithoutOperatorInput
 }
@@ -665,6 +697,7 @@ export type OperatorUncheckedCreateWithoutTransactionsInput = {
   apiMappings?: Prisma.OperatorApiMappingUncheckedCreateNestedManyWithoutOperatorInput
   commissionSlabs?: Prisma.CommissionSlabUncheckedCreateNestedManyWithoutOperatorInput
   prefixes?: Prisma.OperatorPrefixUncheckedCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleUncheckedCreateNestedManyWithoutOperatorInput
   plans?: Prisma.RechargePlanUncheckedCreateNestedManyWithoutOperatorInput
   cashbackOffers?: Prisma.CashbackOfferUncheckedCreateNestedManyWithoutOperatorInput
 }
@@ -696,6 +729,7 @@ export type OperatorUpdateWithoutTransactionsInput = {
   apiMappings?: Prisma.OperatorApiMappingUpdateManyWithoutOperatorNestedInput
   commissionSlabs?: Prisma.CommissionSlabUpdateManyWithoutOperatorNestedInput
   prefixes?: Prisma.OperatorPrefixUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUpdateManyWithoutOperatorNestedInput
   plans?: Prisma.RechargePlanUpdateManyWithoutOperatorNestedInput
   cashbackOffers?: Prisma.CashbackOfferUpdateManyWithoutOperatorNestedInput
 }
@@ -711,6 +745,7 @@ export type OperatorUncheckedUpdateWithoutTransactionsInput = {
   apiMappings?: Prisma.OperatorApiMappingUncheckedUpdateManyWithoutOperatorNestedInput
   commissionSlabs?: Prisma.CommissionSlabUncheckedUpdateManyWithoutOperatorNestedInput
   prefixes?: Prisma.OperatorPrefixUncheckedUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUncheckedUpdateManyWithoutOperatorNestedInput
   plans?: Prisma.RechargePlanUncheckedUpdateManyWithoutOperatorNestedInput
   cashbackOffers?: Prisma.CashbackOfferUncheckedUpdateManyWithoutOperatorNestedInput
 }
@@ -726,6 +761,7 @@ export type OperatorCreateWithoutPrefixesInput = {
   apiMappings?: Prisma.OperatorApiMappingCreateNestedManyWithoutOperatorInput
   commissionSlabs?: Prisma.CommissionSlabCreateNestedManyWithoutOperatorInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleCreateNestedManyWithoutOperatorInput
   plans?: Prisma.RechargePlanCreateNestedManyWithoutOperatorInput
   cashbackOffers?: Prisma.CashbackOfferCreateNestedManyWithoutOperatorInput
 }
@@ -741,6 +777,7 @@ export type OperatorUncheckedCreateWithoutPrefixesInput = {
   apiMappings?: Prisma.OperatorApiMappingUncheckedCreateNestedManyWithoutOperatorInput
   commissionSlabs?: Prisma.CommissionSlabUncheckedCreateNestedManyWithoutOperatorInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleUncheckedCreateNestedManyWithoutOperatorInput
   plans?: Prisma.RechargePlanUncheckedCreateNestedManyWithoutOperatorInput
   cashbackOffers?: Prisma.CashbackOfferUncheckedCreateNestedManyWithoutOperatorInput
 }
@@ -772,6 +809,7 @@ export type OperatorUpdateWithoutPrefixesInput = {
   apiMappings?: Prisma.OperatorApiMappingUpdateManyWithoutOperatorNestedInput
   commissionSlabs?: Prisma.CommissionSlabUpdateManyWithoutOperatorNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUpdateManyWithoutOperatorNestedInput
   plans?: Prisma.RechargePlanUpdateManyWithoutOperatorNestedInput
   cashbackOffers?: Prisma.CashbackOfferUpdateManyWithoutOperatorNestedInput
 }
@@ -787,6 +825,7 @@ export type OperatorUncheckedUpdateWithoutPrefixesInput = {
   apiMappings?: Prisma.OperatorApiMappingUncheckedUpdateManyWithoutOperatorNestedInput
   commissionSlabs?: Prisma.CommissionSlabUncheckedUpdateManyWithoutOperatorNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUncheckedUpdateManyWithoutOperatorNestedInput
   plans?: Prisma.RechargePlanUncheckedUpdateManyWithoutOperatorNestedInput
   cashbackOffers?: Prisma.CashbackOfferUncheckedUpdateManyWithoutOperatorNestedInput
 }
@@ -803,6 +842,7 @@ export type OperatorCreateWithoutPlansInput = {
   commissionSlabs?: Prisma.CommissionSlabCreateNestedManyWithoutOperatorInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutOperatorInput
   prefixes?: Prisma.OperatorPrefixCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleCreateNestedManyWithoutOperatorInput
   cashbackOffers?: Prisma.CashbackOfferCreateNestedManyWithoutOperatorInput
 }
 
@@ -818,6 +858,7 @@ export type OperatorUncheckedCreateWithoutPlansInput = {
   commissionSlabs?: Prisma.CommissionSlabUncheckedCreateNestedManyWithoutOperatorInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutOperatorInput
   prefixes?: Prisma.OperatorPrefixUncheckedCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleUncheckedCreateNestedManyWithoutOperatorInput
   cashbackOffers?: Prisma.CashbackOfferUncheckedCreateNestedManyWithoutOperatorInput
 }
 
@@ -849,6 +890,7 @@ export type OperatorUpdateWithoutPlansInput = {
   commissionSlabs?: Prisma.CommissionSlabUpdateManyWithoutOperatorNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutOperatorNestedInput
   prefixes?: Prisma.OperatorPrefixUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUpdateManyWithoutOperatorNestedInput
   cashbackOffers?: Prisma.CashbackOfferUpdateManyWithoutOperatorNestedInput
 }
 
@@ -864,6 +906,7 @@ export type OperatorUncheckedUpdateWithoutPlansInput = {
   commissionSlabs?: Prisma.CommissionSlabUncheckedUpdateManyWithoutOperatorNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutOperatorNestedInput
   prefixes?: Prisma.OperatorPrefixUncheckedUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUncheckedUpdateManyWithoutOperatorNestedInput
   cashbackOffers?: Prisma.CashbackOfferUncheckedUpdateManyWithoutOperatorNestedInput
 }
 
@@ -879,6 +922,7 @@ export type OperatorCreateWithoutCashbackOffersInput = {
   commissionSlabs?: Prisma.CommissionSlabCreateNestedManyWithoutOperatorInput
   transactions?: Prisma.TransactionCreateNestedManyWithoutOperatorInput
   prefixes?: Prisma.OperatorPrefixCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleCreateNestedManyWithoutOperatorInput
   plans?: Prisma.RechargePlanCreateNestedManyWithoutOperatorInput
 }
 
@@ -894,6 +938,7 @@ export type OperatorUncheckedCreateWithoutCashbackOffersInput = {
   commissionSlabs?: Prisma.CommissionSlabUncheckedCreateNestedManyWithoutOperatorInput
   transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutOperatorInput
   prefixes?: Prisma.OperatorPrefixUncheckedCreateNestedManyWithoutOperatorInput
+  routingRules?: Prisma.RoutingRuleUncheckedCreateNestedManyWithoutOperatorInput
   plans?: Prisma.RechargePlanUncheckedCreateNestedManyWithoutOperatorInput
 }
 
@@ -925,6 +970,7 @@ export type OperatorUpdateWithoutCashbackOffersInput = {
   commissionSlabs?: Prisma.CommissionSlabUpdateManyWithoutOperatorNestedInput
   transactions?: Prisma.TransactionUpdateManyWithoutOperatorNestedInput
   prefixes?: Prisma.OperatorPrefixUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUpdateManyWithoutOperatorNestedInput
   plans?: Prisma.RechargePlanUpdateManyWithoutOperatorNestedInput
 }
 
@@ -940,7 +986,88 @@ export type OperatorUncheckedUpdateWithoutCashbackOffersInput = {
   commissionSlabs?: Prisma.CommissionSlabUncheckedUpdateManyWithoutOperatorNestedInput
   transactions?: Prisma.TransactionUncheckedUpdateManyWithoutOperatorNestedInput
   prefixes?: Prisma.OperatorPrefixUncheckedUpdateManyWithoutOperatorNestedInput
+  routingRules?: Prisma.RoutingRuleUncheckedUpdateManyWithoutOperatorNestedInput
   plans?: Prisma.RechargePlanUncheckedUpdateManyWithoutOperatorNestedInput
+}
+
+export type OperatorCreateWithoutRoutingRulesInput = {
+  id?: string
+  name: string
+  code: string
+  type: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  apiMappings?: Prisma.OperatorApiMappingCreateNestedManyWithoutOperatorInput
+  commissionSlabs?: Prisma.CommissionSlabCreateNestedManyWithoutOperatorInput
+  transactions?: Prisma.TransactionCreateNestedManyWithoutOperatorInput
+  prefixes?: Prisma.OperatorPrefixCreateNestedManyWithoutOperatorInput
+  plans?: Prisma.RechargePlanCreateNestedManyWithoutOperatorInput
+  cashbackOffers?: Prisma.CashbackOfferCreateNestedManyWithoutOperatorInput
+}
+
+export type OperatorUncheckedCreateWithoutRoutingRulesInput = {
+  id?: string
+  name: string
+  code: string
+  type: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  apiMappings?: Prisma.OperatorApiMappingUncheckedCreateNestedManyWithoutOperatorInput
+  commissionSlabs?: Prisma.CommissionSlabUncheckedCreateNestedManyWithoutOperatorInput
+  transactions?: Prisma.TransactionUncheckedCreateNestedManyWithoutOperatorInput
+  prefixes?: Prisma.OperatorPrefixUncheckedCreateNestedManyWithoutOperatorInput
+  plans?: Prisma.RechargePlanUncheckedCreateNestedManyWithoutOperatorInput
+  cashbackOffers?: Prisma.CashbackOfferUncheckedCreateNestedManyWithoutOperatorInput
+}
+
+export type OperatorCreateOrConnectWithoutRoutingRulesInput = {
+  where: Prisma.OperatorWhereUniqueInput
+  create: Prisma.XOR<Prisma.OperatorCreateWithoutRoutingRulesInput, Prisma.OperatorUncheckedCreateWithoutRoutingRulesInput>
+}
+
+export type OperatorUpsertWithoutRoutingRulesInput = {
+  update: Prisma.XOR<Prisma.OperatorUpdateWithoutRoutingRulesInput, Prisma.OperatorUncheckedUpdateWithoutRoutingRulesInput>
+  create: Prisma.XOR<Prisma.OperatorCreateWithoutRoutingRulesInput, Prisma.OperatorUncheckedCreateWithoutRoutingRulesInput>
+  where?: Prisma.OperatorWhereInput
+}
+
+export type OperatorUpdateToOneWithWhereWithoutRoutingRulesInput = {
+  where?: Prisma.OperatorWhereInput
+  data: Prisma.XOR<Prisma.OperatorUpdateWithoutRoutingRulesInput, Prisma.OperatorUncheckedUpdateWithoutRoutingRulesInput>
+}
+
+export type OperatorUpdateWithoutRoutingRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  apiMappings?: Prisma.OperatorApiMappingUpdateManyWithoutOperatorNestedInput
+  commissionSlabs?: Prisma.CommissionSlabUpdateManyWithoutOperatorNestedInput
+  transactions?: Prisma.TransactionUpdateManyWithoutOperatorNestedInput
+  prefixes?: Prisma.OperatorPrefixUpdateManyWithoutOperatorNestedInput
+  plans?: Prisma.RechargePlanUpdateManyWithoutOperatorNestedInput
+  cashbackOffers?: Prisma.CashbackOfferUpdateManyWithoutOperatorNestedInput
+}
+
+export type OperatorUncheckedUpdateWithoutRoutingRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  type?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  apiMappings?: Prisma.OperatorApiMappingUncheckedUpdateManyWithoutOperatorNestedInput
+  commissionSlabs?: Prisma.CommissionSlabUncheckedUpdateManyWithoutOperatorNestedInput
+  transactions?: Prisma.TransactionUncheckedUpdateManyWithoutOperatorNestedInput
+  prefixes?: Prisma.OperatorPrefixUncheckedUpdateManyWithoutOperatorNestedInput
+  plans?: Prisma.RechargePlanUncheckedUpdateManyWithoutOperatorNestedInput
+  cashbackOffers?: Prisma.CashbackOfferUncheckedUpdateManyWithoutOperatorNestedInput
 }
 
 
@@ -953,6 +1080,7 @@ export type OperatorCountOutputType = {
   commissionSlabs: number
   transactions: number
   prefixes: number
+  routingRules: number
   plans: number
   cashbackOffers: number
 }
@@ -962,6 +1090,7 @@ export type OperatorCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensio
   commissionSlabs?: boolean | OperatorCountOutputTypeCountCommissionSlabsArgs
   transactions?: boolean | OperatorCountOutputTypeCountTransactionsArgs
   prefixes?: boolean | OperatorCountOutputTypeCountPrefixesArgs
+  routingRules?: boolean | OperatorCountOutputTypeCountRoutingRulesArgs
   plans?: boolean | OperatorCountOutputTypeCountPlansArgs
   cashbackOffers?: boolean | OperatorCountOutputTypeCountCashbackOffersArgs
 }
@@ -1007,6 +1136,13 @@ export type OperatorCountOutputTypeCountPrefixesArgs<ExtArgs extends runtime.Typ
 /**
  * OperatorCountOutputType without action
  */
+export type OperatorCountOutputTypeCountRoutingRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RoutingRuleWhereInput
+}
+
+/**
+ * OperatorCountOutputType without action
+ */
 export type OperatorCountOutputTypeCountPlansArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.RechargePlanWhereInput
 }
@@ -1031,6 +1167,7 @@ export type OperatorSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   commissionSlabs?: boolean | Prisma.Operator$commissionSlabsArgs<ExtArgs>
   transactions?: boolean | Prisma.Operator$transactionsArgs<ExtArgs>
   prefixes?: boolean | Prisma.Operator$prefixesArgs<ExtArgs>
+  routingRules?: boolean | Prisma.Operator$routingRulesArgs<ExtArgs>
   plans?: boolean | Prisma.Operator$plansArgs<ExtArgs>
   cashbackOffers?: boolean | Prisma.Operator$cashbackOffersArgs<ExtArgs>
   _count?: boolean | Prisma.OperatorCountOutputTypeDefaultArgs<ExtArgs>
@@ -1072,6 +1209,7 @@ export type OperatorInclude<ExtArgs extends runtime.Types.Extensions.InternalArg
   commissionSlabs?: boolean | Prisma.Operator$commissionSlabsArgs<ExtArgs>
   transactions?: boolean | Prisma.Operator$transactionsArgs<ExtArgs>
   prefixes?: boolean | Prisma.Operator$prefixesArgs<ExtArgs>
+  routingRules?: boolean | Prisma.Operator$routingRulesArgs<ExtArgs>
   plans?: boolean | Prisma.Operator$plansArgs<ExtArgs>
   cashbackOffers?: boolean | Prisma.Operator$cashbackOffersArgs<ExtArgs>
   _count?: boolean | Prisma.OperatorCountOutputTypeDefaultArgs<ExtArgs>
@@ -1086,6 +1224,7 @@ export type $OperatorPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     commissionSlabs: Prisma.$CommissionSlabPayload<ExtArgs>[]
     transactions: Prisma.$TransactionPayload<ExtArgs>[]
     prefixes: Prisma.$OperatorPrefixPayload<ExtArgs>[]
+    routingRules: Prisma.$RoutingRulePayload<ExtArgs>[]
     plans: Prisma.$RechargePlanPayload<ExtArgs>[]
     cashbackOffers: Prisma.$CashbackOfferPayload<ExtArgs>[]
   }
@@ -1495,6 +1634,7 @@ export interface Prisma__OperatorClient<T, Null = never, ExtArgs extends runtime
   commissionSlabs<T extends Prisma.Operator$commissionSlabsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Operator$commissionSlabsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CommissionSlabPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   transactions<T extends Prisma.Operator$transactionsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Operator$transactionsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$TransactionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   prefixes<T extends Prisma.Operator$prefixesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Operator$prefixesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OperatorPrefixPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  routingRules<T extends Prisma.Operator$routingRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Operator$routingRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoutingRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   plans<T extends Prisma.Operator$plansArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Operator$plansArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RechargePlanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   cashbackOffers<T extends Prisma.Operator$cashbackOffersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Operator$cashbackOffersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CashbackOfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2019,6 +2159,30 @@ export type Operator$prefixesArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   distinct?: Prisma.OperatorPrefixScalarFieldEnum | Prisma.OperatorPrefixScalarFieldEnum[]
+}
+
+/**
+ * Operator.routingRules
+ */
+export type Operator$routingRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RoutingRule
+   */
+  select?: Prisma.RoutingRuleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RoutingRule
+   */
+  omit?: Prisma.RoutingRuleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RoutingRuleInclude<ExtArgs> | null
+  where?: Prisma.RoutingRuleWhereInput
+  orderBy?: Prisma.RoutingRuleOrderByWithRelationInput | Prisma.RoutingRuleOrderByWithRelationInput[]
+  cursor?: Prisma.RoutingRuleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RoutingRuleScalarFieldEnum | Prisma.RoutingRuleScalarFieldEnum[]
 }
 
 /**

@@ -28,6 +28,7 @@ export type OperatorPrefixMinAggregateOutputType = {
   id: string | null
   prefix: string | null
   operatorId: string | null
+  circleId: string | null
   createdAt: Date | null
 }
 
@@ -35,6 +36,7 @@ export type OperatorPrefixMaxAggregateOutputType = {
   id: string | null
   prefix: string | null
   operatorId: string | null
+  circleId: string | null
   createdAt: Date | null
 }
 
@@ -42,6 +44,7 @@ export type OperatorPrefixCountAggregateOutputType = {
   id: number
   prefix: number
   operatorId: number
+  circleId: number
   createdAt: number
   _all: number
 }
@@ -51,6 +54,7 @@ export type OperatorPrefixMinAggregateInputType = {
   id?: true
   prefix?: true
   operatorId?: true
+  circleId?: true
   createdAt?: true
 }
 
@@ -58,6 +62,7 @@ export type OperatorPrefixMaxAggregateInputType = {
   id?: true
   prefix?: true
   operatorId?: true
+  circleId?: true
   createdAt?: true
 }
 
@@ -65,6 +70,7 @@ export type OperatorPrefixCountAggregateInputType = {
   id?: true
   prefix?: true
   operatorId?: true
+  circleId?: true
   createdAt?: true
   _all?: true
 }
@@ -145,6 +151,7 @@ export type OperatorPrefixGroupByOutputType = {
   id: string
   prefix: string
   operatorId: string
+  circleId: string | null
   createdAt: Date
   _count: OperatorPrefixCountAggregateOutputType | null
   _min: OperatorPrefixMinAggregateOutputType | null
@@ -173,16 +180,20 @@ export type OperatorPrefixWhereInput = {
   id?: Prisma.StringFilter<"OperatorPrefix"> | string
   prefix?: Prisma.StringFilter<"OperatorPrefix"> | string
   operatorId?: Prisma.StringFilter<"OperatorPrefix"> | string
+  circleId?: Prisma.StringNullableFilter<"OperatorPrefix"> | string | null
   createdAt?: Prisma.DateTimeFilter<"OperatorPrefix"> | Date | string
   operator?: Prisma.XOR<Prisma.OperatorScalarRelationFilter, Prisma.OperatorWhereInput>
+  circle?: Prisma.XOR<Prisma.CircleNullableScalarRelationFilter, Prisma.CircleWhereInput> | null
 }
 
 export type OperatorPrefixOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   prefix?: Prisma.SortOrder
   operatorId?: Prisma.SortOrder
+  circleId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   operator?: Prisma.OperatorOrderByWithRelationInput
+  circle?: Prisma.CircleOrderByWithRelationInput
 }
 
 export type OperatorPrefixWhereUniqueInput = Prisma.AtLeast<{
@@ -192,14 +203,17 @@ export type OperatorPrefixWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.OperatorPrefixWhereInput[]
   NOT?: Prisma.OperatorPrefixWhereInput | Prisma.OperatorPrefixWhereInput[]
   operatorId?: Prisma.StringFilter<"OperatorPrefix"> | string
+  circleId?: Prisma.StringNullableFilter<"OperatorPrefix"> | string | null
   createdAt?: Prisma.DateTimeFilter<"OperatorPrefix"> | Date | string
   operator?: Prisma.XOR<Prisma.OperatorScalarRelationFilter, Prisma.OperatorWhereInput>
+  circle?: Prisma.XOR<Prisma.CircleNullableScalarRelationFilter, Prisma.CircleWhereInput> | null
 }, "id" | "prefix">
 
 export type OperatorPrefixOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   prefix?: Prisma.SortOrder
   operatorId?: Prisma.SortOrder
+  circleId?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.OperatorPrefixCountOrderByAggregateInput
   _max?: Prisma.OperatorPrefixMaxOrderByAggregateInput
@@ -213,6 +227,7 @@ export type OperatorPrefixScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"OperatorPrefix"> | string
   prefix?: Prisma.StringWithAggregatesFilter<"OperatorPrefix"> | string
   operatorId?: Prisma.StringWithAggregatesFilter<"OperatorPrefix"> | string
+  circleId?: Prisma.StringNullableWithAggregatesFilter<"OperatorPrefix"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"OperatorPrefix"> | Date | string
 }
 
@@ -221,12 +236,14 @@ export type OperatorPrefixCreateInput = {
   prefix: string
   createdAt?: Date | string
   operator: Prisma.OperatorCreateNestedOneWithoutPrefixesInput
+  circle?: Prisma.CircleCreateNestedOneWithoutPrefixesInput
 }
 
 export type OperatorPrefixUncheckedCreateInput = {
   id?: string
   prefix: string
   operatorId: string
+  circleId?: string | null
   createdAt?: Date | string
 }
 
@@ -235,12 +252,14 @@ export type OperatorPrefixUpdateInput = {
   prefix?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   operator?: Prisma.OperatorUpdateOneRequiredWithoutPrefixesNestedInput
+  circle?: Prisma.CircleUpdateOneWithoutPrefixesNestedInput
 }
 
 export type OperatorPrefixUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   prefix?: Prisma.StringFieldUpdateOperationsInput | string
   operatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  circleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -248,6 +267,7 @@ export type OperatorPrefixCreateManyInput = {
   id?: string
   prefix: string
   operatorId: string
+  circleId?: string | null
   createdAt?: Date | string
 }
 
@@ -261,6 +281,7 @@ export type OperatorPrefixUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   prefix?: Prisma.StringFieldUpdateOperationsInput | string
   operatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  circleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -278,6 +299,7 @@ export type OperatorPrefixCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   prefix?: Prisma.SortOrder
   operatorId?: Prisma.SortOrder
+  circleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -285,6 +307,7 @@ export type OperatorPrefixMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   prefix?: Prisma.SortOrder
   operatorId?: Prisma.SortOrder
+  circleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -292,6 +315,7 @@ export type OperatorPrefixMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   prefix?: Prisma.SortOrder
   operatorId?: Prisma.SortOrder
+  circleId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -337,15 +361,59 @@ export type OperatorPrefixUncheckedUpdateManyWithoutOperatorNestedInput = {
   deleteMany?: Prisma.OperatorPrefixScalarWhereInput | Prisma.OperatorPrefixScalarWhereInput[]
 }
 
+export type OperatorPrefixCreateNestedManyWithoutCircleInput = {
+  create?: Prisma.XOR<Prisma.OperatorPrefixCreateWithoutCircleInput, Prisma.OperatorPrefixUncheckedCreateWithoutCircleInput> | Prisma.OperatorPrefixCreateWithoutCircleInput[] | Prisma.OperatorPrefixUncheckedCreateWithoutCircleInput[]
+  connectOrCreate?: Prisma.OperatorPrefixCreateOrConnectWithoutCircleInput | Prisma.OperatorPrefixCreateOrConnectWithoutCircleInput[]
+  createMany?: Prisma.OperatorPrefixCreateManyCircleInputEnvelope
+  connect?: Prisma.OperatorPrefixWhereUniqueInput | Prisma.OperatorPrefixWhereUniqueInput[]
+}
+
+export type OperatorPrefixUncheckedCreateNestedManyWithoutCircleInput = {
+  create?: Prisma.XOR<Prisma.OperatorPrefixCreateWithoutCircleInput, Prisma.OperatorPrefixUncheckedCreateWithoutCircleInput> | Prisma.OperatorPrefixCreateWithoutCircleInput[] | Prisma.OperatorPrefixUncheckedCreateWithoutCircleInput[]
+  connectOrCreate?: Prisma.OperatorPrefixCreateOrConnectWithoutCircleInput | Prisma.OperatorPrefixCreateOrConnectWithoutCircleInput[]
+  createMany?: Prisma.OperatorPrefixCreateManyCircleInputEnvelope
+  connect?: Prisma.OperatorPrefixWhereUniqueInput | Prisma.OperatorPrefixWhereUniqueInput[]
+}
+
+export type OperatorPrefixUpdateManyWithoutCircleNestedInput = {
+  create?: Prisma.XOR<Prisma.OperatorPrefixCreateWithoutCircleInput, Prisma.OperatorPrefixUncheckedCreateWithoutCircleInput> | Prisma.OperatorPrefixCreateWithoutCircleInput[] | Prisma.OperatorPrefixUncheckedCreateWithoutCircleInput[]
+  connectOrCreate?: Prisma.OperatorPrefixCreateOrConnectWithoutCircleInput | Prisma.OperatorPrefixCreateOrConnectWithoutCircleInput[]
+  upsert?: Prisma.OperatorPrefixUpsertWithWhereUniqueWithoutCircleInput | Prisma.OperatorPrefixUpsertWithWhereUniqueWithoutCircleInput[]
+  createMany?: Prisma.OperatorPrefixCreateManyCircleInputEnvelope
+  set?: Prisma.OperatorPrefixWhereUniqueInput | Prisma.OperatorPrefixWhereUniqueInput[]
+  disconnect?: Prisma.OperatorPrefixWhereUniqueInput | Prisma.OperatorPrefixWhereUniqueInput[]
+  delete?: Prisma.OperatorPrefixWhereUniqueInput | Prisma.OperatorPrefixWhereUniqueInput[]
+  connect?: Prisma.OperatorPrefixWhereUniqueInput | Prisma.OperatorPrefixWhereUniqueInput[]
+  update?: Prisma.OperatorPrefixUpdateWithWhereUniqueWithoutCircleInput | Prisma.OperatorPrefixUpdateWithWhereUniqueWithoutCircleInput[]
+  updateMany?: Prisma.OperatorPrefixUpdateManyWithWhereWithoutCircleInput | Prisma.OperatorPrefixUpdateManyWithWhereWithoutCircleInput[]
+  deleteMany?: Prisma.OperatorPrefixScalarWhereInput | Prisma.OperatorPrefixScalarWhereInput[]
+}
+
+export type OperatorPrefixUncheckedUpdateManyWithoutCircleNestedInput = {
+  create?: Prisma.XOR<Prisma.OperatorPrefixCreateWithoutCircleInput, Prisma.OperatorPrefixUncheckedCreateWithoutCircleInput> | Prisma.OperatorPrefixCreateWithoutCircleInput[] | Prisma.OperatorPrefixUncheckedCreateWithoutCircleInput[]
+  connectOrCreate?: Prisma.OperatorPrefixCreateOrConnectWithoutCircleInput | Prisma.OperatorPrefixCreateOrConnectWithoutCircleInput[]
+  upsert?: Prisma.OperatorPrefixUpsertWithWhereUniqueWithoutCircleInput | Prisma.OperatorPrefixUpsertWithWhereUniqueWithoutCircleInput[]
+  createMany?: Prisma.OperatorPrefixCreateManyCircleInputEnvelope
+  set?: Prisma.OperatorPrefixWhereUniqueInput | Prisma.OperatorPrefixWhereUniqueInput[]
+  disconnect?: Prisma.OperatorPrefixWhereUniqueInput | Prisma.OperatorPrefixWhereUniqueInput[]
+  delete?: Prisma.OperatorPrefixWhereUniqueInput | Prisma.OperatorPrefixWhereUniqueInput[]
+  connect?: Prisma.OperatorPrefixWhereUniqueInput | Prisma.OperatorPrefixWhereUniqueInput[]
+  update?: Prisma.OperatorPrefixUpdateWithWhereUniqueWithoutCircleInput | Prisma.OperatorPrefixUpdateWithWhereUniqueWithoutCircleInput[]
+  updateMany?: Prisma.OperatorPrefixUpdateManyWithWhereWithoutCircleInput | Prisma.OperatorPrefixUpdateManyWithWhereWithoutCircleInput[]
+  deleteMany?: Prisma.OperatorPrefixScalarWhereInput | Prisma.OperatorPrefixScalarWhereInput[]
+}
+
 export type OperatorPrefixCreateWithoutOperatorInput = {
   id?: string
   prefix: string
   createdAt?: Date | string
+  circle?: Prisma.CircleCreateNestedOneWithoutPrefixesInput
 }
 
 export type OperatorPrefixUncheckedCreateWithoutOperatorInput = {
   id?: string
   prefix: string
+  circleId?: string | null
   createdAt?: Date | string
 }
 
@@ -382,12 +450,54 @@ export type OperatorPrefixScalarWhereInput = {
   id?: Prisma.StringFilter<"OperatorPrefix"> | string
   prefix?: Prisma.StringFilter<"OperatorPrefix"> | string
   operatorId?: Prisma.StringFilter<"OperatorPrefix"> | string
+  circleId?: Prisma.StringNullableFilter<"OperatorPrefix"> | string | null
   createdAt?: Prisma.DateTimeFilter<"OperatorPrefix"> | Date | string
+}
+
+export type OperatorPrefixCreateWithoutCircleInput = {
+  id?: string
+  prefix: string
+  createdAt?: Date | string
+  operator: Prisma.OperatorCreateNestedOneWithoutPrefixesInput
+}
+
+export type OperatorPrefixUncheckedCreateWithoutCircleInput = {
+  id?: string
+  prefix: string
+  operatorId: string
+  createdAt?: Date | string
+}
+
+export type OperatorPrefixCreateOrConnectWithoutCircleInput = {
+  where: Prisma.OperatorPrefixWhereUniqueInput
+  create: Prisma.XOR<Prisma.OperatorPrefixCreateWithoutCircleInput, Prisma.OperatorPrefixUncheckedCreateWithoutCircleInput>
+}
+
+export type OperatorPrefixCreateManyCircleInputEnvelope = {
+  data: Prisma.OperatorPrefixCreateManyCircleInput | Prisma.OperatorPrefixCreateManyCircleInput[]
+  skipDuplicates?: boolean
+}
+
+export type OperatorPrefixUpsertWithWhereUniqueWithoutCircleInput = {
+  where: Prisma.OperatorPrefixWhereUniqueInput
+  update: Prisma.XOR<Prisma.OperatorPrefixUpdateWithoutCircleInput, Prisma.OperatorPrefixUncheckedUpdateWithoutCircleInput>
+  create: Prisma.XOR<Prisma.OperatorPrefixCreateWithoutCircleInput, Prisma.OperatorPrefixUncheckedCreateWithoutCircleInput>
+}
+
+export type OperatorPrefixUpdateWithWhereUniqueWithoutCircleInput = {
+  where: Prisma.OperatorPrefixWhereUniqueInput
+  data: Prisma.XOR<Prisma.OperatorPrefixUpdateWithoutCircleInput, Prisma.OperatorPrefixUncheckedUpdateWithoutCircleInput>
+}
+
+export type OperatorPrefixUpdateManyWithWhereWithoutCircleInput = {
+  where: Prisma.OperatorPrefixScalarWhereInput
+  data: Prisma.XOR<Prisma.OperatorPrefixUpdateManyMutationInput, Prisma.OperatorPrefixUncheckedUpdateManyWithoutCircleInput>
 }
 
 export type OperatorPrefixCreateManyOperatorInput = {
   id?: string
   prefix: string
+  circleId?: string | null
   createdAt?: Date | string
 }
 
@@ -395,17 +505,48 @@ export type OperatorPrefixUpdateWithoutOperatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   prefix?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  circle?: Prisma.CircleUpdateOneWithoutPrefixesNestedInput
 }
 
 export type OperatorPrefixUncheckedUpdateWithoutOperatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   prefix?: Prisma.StringFieldUpdateOperationsInput | string
+  circleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type OperatorPrefixUncheckedUpdateManyWithoutOperatorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   prefix?: Prisma.StringFieldUpdateOperationsInput | string
+  circleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OperatorPrefixCreateManyCircleInput = {
+  id?: string
+  prefix: string
+  operatorId: string
+  createdAt?: Date | string
+}
+
+export type OperatorPrefixUpdateWithoutCircleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  prefix?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  operator?: Prisma.OperatorUpdateOneRequiredWithoutPrefixesNestedInput
+}
+
+export type OperatorPrefixUncheckedUpdateWithoutCircleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  prefix?: Prisma.StringFieldUpdateOperationsInput | string
+  operatorId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type OperatorPrefixUncheckedUpdateManyWithoutCircleInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  prefix?: Prisma.StringFieldUpdateOperationsInput | string
+  operatorId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -415,53 +556,65 @@ export type OperatorPrefixSelect<ExtArgs extends runtime.Types.Extensions.Intern
   id?: boolean
   prefix?: boolean
   operatorId?: boolean
+  circleId?: boolean
   createdAt?: boolean
   operator?: boolean | Prisma.OperatorDefaultArgs<ExtArgs>
+  circle?: boolean | Prisma.OperatorPrefix$circleArgs<ExtArgs>
 }, ExtArgs["result"]["operatorPrefix"]>
 
 export type OperatorPrefixSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   prefix?: boolean
   operatorId?: boolean
+  circleId?: boolean
   createdAt?: boolean
   operator?: boolean | Prisma.OperatorDefaultArgs<ExtArgs>
+  circle?: boolean | Prisma.OperatorPrefix$circleArgs<ExtArgs>
 }, ExtArgs["result"]["operatorPrefix"]>
 
 export type OperatorPrefixSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   prefix?: boolean
   operatorId?: boolean
+  circleId?: boolean
   createdAt?: boolean
   operator?: boolean | Prisma.OperatorDefaultArgs<ExtArgs>
+  circle?: boolean | Prisma.OperatorPrefix$circleArgs<ExtArgs>
 }, ExtArgs["result"]["operatorPrefix"]>
 
 export type OperatorPrefixSelectScalar = {
   id?: boolean
   prefix?: boolean
   operatorId?: boolean
+  circleId?: boolean
   createdAt?: boolean
 }
 
-export type OperatorPrefixOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "prefix" | "operatorId" | "createdAt", ExtArgs["result"]["operatorPrefix"]>
+export type OperatorPrefixOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "prefix" | "operatorId" | "circleId" | "createdAt", ExtArgs["result"]["operatorPrefix"]>
 export type OperatorPrefixInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   operator?: boolean | Prisma.OperatorDefaultArgs<ExtArgs>
+  circle?: boolean | Prisma.OperatorPrefix$circleArgs<ExtArgs>
 }
 export type OperatorPrefixIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   operator?: boolean | Prisma.OperatorDefaultArgs<ExtArgs>
+  circle?: boolean | Prisma.OperatorPrefix$circleArgs<ExtArgs>
 }
 export type OperatorPrefixIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   operator?: boolean | Prisma.OperatorDefaultArgs<ExtArgs>
+  circle?: boolean | Prisma.OperatorPrefix$circleArgs<ExtArgs>
 }
 
 export type $OperatorPrefixPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "OperatorPrefix"
   objects: {
     operator: Prisma.$OperatorPayload<ExtArgs>
+    circle: Prisma.$CirclePayload<ExtArgs> | null
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     prefix: string
     operatorId: string
+    circleId: string | null
     createdAt: Date
   }, ExtArgs["result"]["operatorPrefix"]>
   composites: {}
@@ -858,6 +1011,7 @@ readonly fields: OperatorPrefixFieldRefs;
 export interface Prisma__OperatorPrefixClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   operator<T extends Prisma.OperatorDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OperatorDefaultArgs<ExtArgs>>): Prisma.Prisma__OperatorClient<runtime.Types.Result.GetResult<Prisma.$OperatorPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  circle<T extends Prisma.OperatorPrefix$circleArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.OperatorPrefix$circleArgs<ExtArgs>>): Prisma.Prisma__CircleClient<runtime.Types.Result.GetResult<Prisma.$CirclePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -890,6 +1044,7 @@ export interface OperatorPrefixFieldRefs {
   readonly id: Prisma.FieldRef<"OperatorPrefix", 'String'>
   readonly prefix: Prisma.FieldRef<"OperatorPrefix", 'String'>
   readonly operatorId: Prisma.FieldRef<"OperatorPrefix", 'String'>
+  readonly circleId: Prisma.FieldRef<"OperatorPrefix", 'String'>
   readonly createdAt: Prisma.FieldRef<"OperatorPrefix", 'DateTime'>
 }
     
@@ -1289,6 +1444,25 @@ export type OperatorPrefixDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many OperatorPrefixes to delete.
    */
   limit?: number
+}
+
+/**
+ * OperatorPrefix.circle
+ */
+export type OperatorPrefix$circleArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Circle
+   */
+  select?: Prisma.CircleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Circle
+   */
+  omit?: Prisma.CircleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CircleInclude<ExtArgs> | null
+  where?: Prisma.CircleWhereInput
 }
 
 /**

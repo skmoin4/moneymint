@@ -166,14 +166,28 @@ interface CallLog {
 
 export function TxnResponseModal({ txn, onClose, showLogs }: { txn: AdminTxn; onClose: () => void; showLogs?: boolean }) {
   const [logs, setLogs] = useState<CallLog[] | null>(null);
+  const [routing, setRouting] = useState<{ rule: { name: string; priority: number | null } | null; circleCode: string | null } | null>(null);
   useEffect(() => {
-    if (showLogs) api.get(`/admin/transactions/${txn.id}/logs`).then((res) => setLogs(res.data.logs)).catch(() => setLogs([]));
+    if (showLogs)
+      api
+        .get(`/admin/transactions/${txn.id}/logs`)
+        .then((res) => {
+          setLogs(res.data.logs);
+          setRouting(res.data.routing ?? null);
+        })
+        .catch(() => setLogs([]));
   }, [txn.id, showLogs]);
   return (
     <Modal title={`Response — ${txn.identifier}`} onClose={onClose} wide>
       <div className="mb-3 text-[12.5px] text-ink-500">
         Op Txn: <span className="font-mono text-ink-800">{txn.providerRefId ?? "—"}</span> · Vendor txn:{" "}
         <span className="font-mono text-ink-800">{txn.vendorRefId ?? "—"}</span> · API: <span className="text-ink-800">{txn.apiProvider.name}</span>
+        {routing && (
+          <div className="mt-1">
+            Route: <span className="text-ink-800">{routing.rule ? `rule “${routing.rule.name}”${routing.rule.priority !== null ? ` (#${routing.rule.priority})` : ""}` : "operator's normal API list"}</span>
+            {routing.circleCode && <> · Circle: <span className="text-ink-800">{routing.circleCode}</span></>}
+          </div>
+        )}
         {txn.statusMessage && <div className="mt-1">Message: <span className="text-ink-800">{txn.statusMessage}</span></div>}
       </div>
       <pre className="overflow-x-auto rounded-sm border border-ink-200 bg-ink-50 p-3 text-[12px] text-ink-800">

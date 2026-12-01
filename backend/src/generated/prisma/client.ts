@@ -269,3 +269,8 @@ export type SmsTemplate = Prisma.SmsTemplateModel
  * 
  */
 export type PushLog = Prisma.PushLogModel
+/**
+ * Model RoutingRule
+ * 
+ */
+export type RoutingRule = Prisma.RoutingRuleModel

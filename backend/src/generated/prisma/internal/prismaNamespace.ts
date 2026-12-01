@@ -442,7 +442,8 @@ export const ModelName = {
   ComplaintMessage: 'ComplaintMessage',
   SmsGateway: 'SmsGateway',
   SmsTemplate: 'SmsTemplate',
-  PushLog: 'PushLog'
+  PushLog: 'PushLog',
+  RoutingRule: 'RoutingRule'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -458,7 +459,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "wallet" | "ledgerEntry" | "apiProvider" | "providerWalletEntry" | "operator" | "operatorApiMapping" | "commissionPack" | "commissionSlab" | "commissionPayout" | "transaction" | "providerCallLog" | "fundTransfer" | "remitter" | "beneficiary" | "kycRequest" | "kycDocument" | "ekycSession" | "ekycConfig" | "complaint" | "bankAccount" | "notice" | "balanceRequest" | "activityLog" | "ipWhitelistEntry" | "smsLog" | "circle" | "systemSetting" | "paymentMode" | "whatsappLog" | "emailLog" | "otpRequest" | "queuedRecharge" | "userNotification" | "operatorPrefix" | "rechargePlan" | "cashbackOffer" | "paymentOrder" | "userPaymentQr" | "apiCredential" | "partnerCallback" | "deviceToken" | "complaintMessage" | "smsGateway" | "smsTemplate" | "pushLog"
+    modelProps: "user" | "wallet" | "ledgerEntry" | "apiProvider" | "providerWalletEntry" | "operator" | "operatorApiMapping" | "commissionPack" | "commissionSlab" | "commissionPayout" | "transaction" | "providerCallLog" | "fundTransfer" | "remitter" | "beneficiary" | "kycRequest" | "kycDocument" | "ekycSession" | "ekycConfig" | "complaint" | "bankAccount" | "notice" | "balanceRequest" | "activityLog" | "ipWhitelistEntry" | "smsLog" | "circle" | "systemSetting" | "paymentMode" | "whatsappLog" | "emailLog" | "otpRequest" | "queuedRecharge" | "userNotification" | "operatorPrefix" | "rechargePlan" | "cashbackOffer" | "paymentOrder" | "userPaymentQr" | "apiCredential" | "partnerCallback" | "deviceToken" | "complaintMessage" | "smsGateway" | "smsTemplate" | "pushLog" | "routingRule"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -3866,6 +3867,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    RoutingRule: {
+      payload: Prisma.$RoutingRulePayload<ExtArgs>
+      fields: Prisma.RoutingRuleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.RoutingRuleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoutingRulePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.RoutingRuleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoutingRulePayload>
+        }
+        findFirst: {
+          args: Prisma.RoutingRuleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoutingRulePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.RoutingRuleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoutingRulePayload>
+        }
+        findMany: {
+          args: Prisma.RoutingRuleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoutingRulePayload>[]
+        }
+        create: {
+          args: Prisma.RoutingRuleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoutingRulePayload>
+        }
+        createMany: {
+          args: Prisma.RoutingRuleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.RoutingRuleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoutingRulePayload>[]
+        }
+        delete: {
+          args: Prisma.RoutingRuleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoutingRulePayload>
+        }
+        update: {
+          args: Prisma.RoutingRuleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoutingRulePayload>
+        }
+        deleteMany: {
+          args: Prisma.RoutingRuleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.RoutingRuleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.RoutingRuleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoutingRulePayload>[]
+        }
+        upsert: {
+          args: Prisma.RoutingRuleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$RoutingRulePayload>
+        }
+        aggregate: {
+          args: Prisma.RoutingRuleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateRoutingRule>
+        }
+        groupBy: {
+          args: Prisma.RoutingRuleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RoutingRuleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.RoutingRuleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.RoutingRuleCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -4087,6 +4162,8 @@ export const TransactionScalarFieldEnum = {
   vendorRefId: 'vendorRefId',
   statusMessage: 'statusMessage',
   clientRef: 'clientRef',
+  routingRuleId: 'routingRuleId',
+  circleCode: 'circleCode',
   statusCheckCount: 'statusCheckCount',
   lastStatusCheckAt: 'lastStatusCheckAt',
   createdAt: 'createdAt',
@@ -4447,6 +4524,7 @@ export const OperatorPrefixScalarFieldEnum = {
   id: 'id',
   prefix: 'prefix',
   operatorId: 'operatorId',
+  circleId: 'circleId',
   createdAt: 'createdAt'
 } as const
 
@@ -4628,6 +4706,32 @@ export const PushLogScalarFieldEnum = {
 } as const
 
 export type PushLogScalarFieldEnum = (typeof PushLogScalarFieldEnum)[keyof typeof PushLogScalarFieldEnum]
+
+
+export const RoutingRuleScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  priority: 'priority',
+  isActive: 'isActive',
+  operatorId: 'operatorId',
+  operatorType: 'operatorType',
+  circleId: 'circleId',
+  minAmount: 'minAmount',
+  maxAmount: 'maxAmount',
+  amountList: 'amountList',
+  userId: 'userId',
+  source: 'source',
+  timeFrom: 'timeFrom',
+  timeTo: 'timeTo',
+  providerIds: 'providerIds',
+  exclusive: 'exclusive',
+  matchCount: 'matchCount',
+  lastMatchedAt: 'lastMatchedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type RoutingRuleScalarFieldEnum = (typeof RoutingRuleScalarFieldEnum)[keyof typeof RoutingRuleScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -5160,6 +5264,7 @@ export type GlobalOmitConfig = {
   smsGateway?: Prisma.SmsGatewayOmit
   smsTemplate?: Prisma.SmsTemplateOmit
   pushLog?: Prisma.PushLogOmit
+  routingRule?: Prisma.RoutingRuleOmit
 }
 
 /* Types for Logging */

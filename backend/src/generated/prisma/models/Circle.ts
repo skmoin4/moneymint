@@ -190,6 +190,8 @@ export type CircleWhereInput = {
   state?: Prisma.StringFilter<"Circle"> | string
   isActive?: Prisma.BoolFilter<"Circle"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Circle"> | Date | string
+  prefixes?: Prisma.OperatorPrefixListRelationFilter
+  routingRules?: Prisma.RoutingRuleListRelationFilter
 }
 
 export type CircleOrderByWithRelationInput = {
@@ -199,6 +201,8 @@ export type CircleOrderByWithRelationInput = {
   state?: Prisma.SortOrder
   isActive?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+  prefixes?: Prisma.OperatorPrefixOrderByRelationAggregateInput
+  routingRules?: Prisma.RoutingRuleOrderByRelationAggregateInput
 }
 
 export type CircleWhereUniqueInput = Prisma.AtLeast<{
@@ -211,6 +215,8 @@ export type CircleWhereUniqueInput = Prisma.AtLeast<{
   state?: Prisma.StringFilter<"Circle"> | string
   isActive?: Prisma.BoolFilter<"Circle"> | boolean
   createdAt?: Prisma.DateTimeFilter<"Circle"> | Date | string
+  prefixes?: Prisma.OperatorPrefixListRelationFilter
+  routingRules?: Prisma.RoutingRuleListRelationFilter
 }, "id" | "code">
 
 export type CircleOrderByWithAggregationInput = {
@@ -244,6 +250,8 @@ export type CircleCreateInput = {
   state: string
   isActive?: boolean
   createdAt?: Date | string
+  prefixes?: Prisma.OperatorPrefixCreateNestedManyWithoutCircleInput
+  routingRules?: Prisma.RoutingRuleCreateNestedManyWithoutCircleInput
 }
 
 export type CircleUncheckedCreateInput = {
@@ -253,6 +261,8 @@ export type CircleUncheckedCreateInput = {
   state: string
   isActive?: boolean
   createdAt?: Date | string
+  prefixes?: Prisma.OperatorPrefixUncheckedCreateNestedManyWithoutCircleInput
+  routingRules?: Prisma.RoutingRuleUncheckedCreateNestedManyWithoutCircleInput
 }
 
 export type CircleUpdateInput = {
@@ -262,6 +272,8 @@ export type CircleUpdateInput = {
   state?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  prefixes?: Prisma.OperatorPrefixUpdateManyWithoutCircleNestedInput
+  routingRules?: Prisma.RoutingRuleUpdateManyWithoutCircleNestedInput
 }
 
 export type CircleUncheckedUpdateInput = {
@@ -271,6 +283,8 @@ export type CircleUncheckedUpdateInput = {
   state?: Prisma.StringFieldUpdateOperationsInput | string
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  prefixes?: Prisma.OperatorPrefixUncheckedUpdateManyWithoutCircleNestedInput
+  routingRules?: Prisma.RoutingRuleUncheckedUpdateManyWithoutCircleNestedInput
 }
 
 export type CircleCreateManyInput = {
@@ -327,6 +341,193 @@ export type CircleMinOrderByAggregateInput = {
   createdAt?: Prisma.SortOrder
 }
 
+export type CircleNullableScalarRelationFilter = {
+  is?: Prisma.CircleWhereInput | null
+  isNot?: Prisma.CircleWhereInput | null
+}
+
+export type CircleCreateNestedOneWithoutPrefixesInput = {
+  create?: Prisma.XOR<Prisma.CircleCreateWithoutPrefixesInput, Prisma.CircleUncheckedCreateWithoutPrefixesInput>
+  connectOrCreate?: Prisma.CircleCreateOrConnectWithoutPrefixesInput
+  connect?: Prisma.CircleWhereUniqueInput
+}
+
+export type CircleUpdateOneWithoutPrefixesNestedInput = {
+  create?: Prisma.XOR<Prisma.CircleCreateWithoutPrefixesInput, Prisma.CircleUncheckedCreateWithoutPrefixesInput>
+  connectOrCreate?: Prisma.CircleCreateOrConnectWithoutPrefixesInput
+  upsert?: Prisma.CircleUpsertWithoutPrefixesInput
+  disconnect?: Prisma.CircleWhereInput | boolean
+  delete?: Prisma.CircleWhereInput | boolean
+  connect?: Prisma.CircleWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CircleUpdateToOneWithWhereWithoutPrefixesInput, Prisma.CircleUpdateWithoutPrefixesInput>, Prisma.CircleUncheckedUpdateWithoutPrefixesInput>
+}
+
+export type CircleCreateNestedOneWithoutRoutingRulesInput = {
+  create?: Prisma.XOR<Prisma.CircleCreateWithoutRoutingRulesInput, Prisma.CircleUncheckedCreateWithoutRoutingRulesInput>
+  connectOrCreate?: Prisma.CircleCreateOrConnectWithoutRoutingRulesInput
+  connect?: Prisma.CircleWhereUniqueInput
+}
+
+export type CircleUpdateOneWithoutRoutingRulesNestedInput = {
+  create?: Prisma.XOR<Prisma.CircleCreateWithoutRoutingRulesInput, Prisma.CircleUncheckedCreateWithoutRoutingRulesInput>
+  connectOrCreate?: Prisma.CircleCreateOrConnectWithoutRoutingRulesInput
+  upsert?: Prisma.CircleUpsertWithoutRoutingRulesInput
+  disconnect?: Prisma.CircleWhereInput | boolean
+  delete?: Prisma.CircleWhereInput | boolean
+  connect?: Prisma.CircleWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CircleUpdateToOneWithWhereWithoutRoutingRulesInput, Prisma.CircleUpdateWithoutRoutingRulesInput>, Prisma.CircleUncheckedUpdateWithoutRoutingRulesInput>
+}
+
+export type CircleCreateWithoutPrefixesInput = {
+  id?: string
+  name: string
+  code: string
+  state: string
+  isActive?: boolean
+  createdAt?: Date | string
+  routingRules?: Prisma.RoutingRuleCreateNestedManyWithoutCircleInput
+}
+
+export type CircleUncheckedCreateWithoutPrefixesInput = {
+  id?: string
+  name: string
+  code: string
+  state: string
+  isActive?: boolean
+  createdAt?: Date | string
+  routingRules?: Prisma.RoutingRuleUncheckedCreateNestedManyWithoutCircleInput
+}
+
+export type CircleCreateOrConnectWithoutPrefixesInput = {
+  where: Prisma.CircleWhereUniqueInput
+  create: Prisma.XOR<Prisma.CircleCreateWithoutPrefixesInput, Prisma.CircleUncheckedCreateWithoutPrefixesInput>
+}
+
+export type CircleUpsertWithoutPrefixesInput = {
+  update: Prisma.XOR<Prisma.CircleUpdateWithoutPrefixesInput, Prisma.CircleUncheckedUpdateWithoutPrefixesInput>
+  create: Prisma.XOR<Prisma.CircleCreateWithoutPrefixesInput, Prisma.CircleUncheckedCreateWithoutPrefixesInput>
+  where?: Prisma.CircleWhereInput
+}
+
+export type CircleUpdateToOneWithWhereWithoutPrefixesInput = {
+  where?: Prisma.CircleWhereInput
+  data: Prisma.XOR<Prisma.CircleUpdateWithoutPrefixesInput, Prisma.CircleUncheckedUpdateWithoutPrefixesInput>
+}
+
+export type CircleUpdateWithoutPrefixesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  routingRules?: Prisma.RoutingRuleUpdateManyWithoutCircleNestedInput
+}
+
+export type CircleUncheckedUpdateWithoutPrefixesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  routingRules?: Prisma.RoutingRuleUncheckedUpdateManyWithoutCircleNestedInput
+}
+
+export type CircleCreateWithoutRoutingRulesInput = {
+  id?: string
+  name: string
+  code: string
+  state: string
+  isActive?: boolean
+  createdAt?: Date | string
+  prefixes?: Prisma.OperatorPrefixCreateNestedManyWithoutCircleInput
+}
+
+export type CircleUncheckedCreateWithoutRoutingRulesInput = {
+  id?: string
+  name: string
+  code: string
+  state: string
+  isActive?: boolean
+  createdAt?: Date | string
+  prefixes?: Prisma.OperatorPrefixUncheckedCreateNestedManyWithoutCircleInput
+}
+
+export type CircleCreateOrConnectWithoutRoutingRulesInput = {
+  where: Prisma.CircleWhereUniqueInput
+  create: Prisma.XOR<Prisma.CircleCreateWithoutRoutingRulesInput, Prisma.CircleUncheckedCreateWithoutRoutingRulesInput>
+}
+
+export type CircleUpsertWithoutRoutingRulesInput = {
+  update: Prisma.XOR<Prisma.CircleUpdateWithoutRoutingRulesInput, Prisma.CircleUncheckedUpdateWithoutRoutingRulesInput>
+  create: Prisma.XOR<Prisma.CircleCreateWithoutRoutingRulesInput, Prisma.CircleUncheckedCreateWithoutRoutingRulesInput>
+  where?: Prisma.CircleWhereInput
+}
+
+export type CircleUpdateToOneWithWhereWithoutRoutingRulesInput = {
+  where?: Prisma.CircleWhereInput
+  data: Prisma.XOR<Prisma.CircleUpdateWithoutRoutingRulesInput, Prisma.CircleUncheckedUpdateWithoutRoutingRulesInput>
+}
+
+export type CircleUpdateWithoutRoutingRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  prefixes?: Prisma.OperatorPrefixUpdateManyWithoutCircleNestedInput
+}
+
+export type CircleUncheckedUpdateWithoutRoutingRulesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  code?: Prisma.StringFieldUpdateOperationsInput | string
+  state?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  prefixes?: Prisma.OperatorPrefixUncheckedUpdateManyWithoutCircleNestedInput
+}
+
+
+/**
+ * Count Type CircleCountOutputType
+ */
+
+export type CircleCountOutputType = {
+  prefixes: number
+  routingRules: number
+}
+
+export type CircleCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  prefixes?: boolean | CircleCountOutputTypeCountPrefixesArgs
+  routingRules?: boolean | CircleCountOutputTypeCountRoutingRulesArgs
+}
+
+/**
+ * CircleCountOutputType without action
+ */
+export type CircleCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CircleCountOutputType
+   */
+  select?: Prisma.CircleCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * CircleCountOutputType without action
+ */
+export type CircleCountOutputTypeCountPrefixesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OperatorPrefixWhereInput
+}
+
+/**
+ * CircleCountOutputType without action
+ */
+export type CircleCountOutputTypeCountRoutingRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RoutingRuleWhereInput
+}
 
 
 export type CircleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -336,6 +537,9 @@ export type CircleSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   state?: boolean
   isActive?: boolean
   createdAt?: boolean
+  prefixes?: boolean | Prisma.Circle$prefixesArgs<ExtArgs>
+  routingRules?: boolean | Prisma.Circle$routingRulesArgs<ExtArgs>
+  _count?: boolean | Prisma.CircleCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["circle"]>
 
 export type CircleSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -366,10 +570,20 @@ export type CircleSelectScalar = {
 }
 
 export type CircleOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "code" | "state" | "isActive" | "createdAt", ExtArgs["result"]["circle"]>
+export type CircleInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  prefixes?: boolean | Prisma.Circle$prefixesArgs<ExtArgs>
+  routingRules?: boolean | Prisma.Circle$routingRulesArgs<ExtArgs>
+  _count?: boolean | Prisma.CircleCountOutputTypeDefaultArgs<ExtArgs>
+}
+export type CircleIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type CircleIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
 
 export type $CirclePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Circle"
-  objects: {}
+  objects: {
+    prefixes: Prisma.$OperatorPrefixPayload<ExtArgs>[]
+    routingRules: Prisma.$RoutingRulePayload<ExtArgs>[]
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     name: string
@@ -771,6 +985,8 @@ readonly fields: CircleFieldRefs;
  */
 export interface Prisma__CircleClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  prefixes<T extends Prisma.Circle$prefixesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Circle$prefixesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OperatorPrefixPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  routingRules<T extends Prisma.Circle$routingRulesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Circle$routingRulesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RoutingRulePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -823,6 +1039,10 @@ export type CircleFindUniqueArgs<ExtArgs extends runtime.Types.Extensions.Intern
    */
   omit?: Prisma.CircleOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CircleInclude<ExtArgs> | null
+  /**
    * Filter, which Circle to fetch.
    */
   where: Prisma.CircleWhereUniqueInput
@@ -841,6 +1061,10 @@ export type CircleFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Extensions
    */
   omit?: Prisma.CircleOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CircleInclude<ExtArgs> | null
+  /**
    * Filter, which Circle to fetch.
    */
   where: Prisma.CircleWhereUniqueInput
@@ -858,6 +1082,10 @@ export type CircleFindFirstArgs<ExtArgs extends runtime.Types.Extensions.Interna
    * Omit specific fields from the Circle
    */
   omit?: Prisma.CircleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CircleInclude<ExtArgs> | null
   /**
    * Filter, which Circle to fetch.
    */
@@ -907,6 +1135,10 @@ export type CircleFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Extensions.
    */
   omit?: Prisma.CircleOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CircleInclude<ExtArgs> | null
+  /**
    * Filter, which Circle to fetch.
    */
   where?: Prisma.CircleWhereInput
@@ -954,6 +1186,10 @@ export type CircleFindManyArgs<ExtArgs extends runtime.Types.Extensions.Internal
    * Omit specific fields from the Circle
    */
   omit?: Prisma.CircleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CircleInclude<ExtArgs> | null
   /**
    * Filter, which Circles to fetch.
    */
@@ -1003,6 +1239,10 @@ export type CircleCreateArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   omit?: Prisma.CircleOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CircleInclude<ExtArgs> | null
+  /**
    * The data needed to create a Circle.
    */
   data: Prisma.XOR<Prisma.CircleCreateInput, Prisma.CircleUncheckedCreateInput>
@@ -1050,6 +1290,10 @@ export type CircleUpdateArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    * Omit specific fields from the Circle
    */
   omit?: Prisma.CircleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CircleInclude<ExtArgs> | null
   /**
    * The data needed to update a Circle.
    */
@@ -1117,6 +1361,10 @@ export type CircleUpsertArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   omit?: Prisma.CircleOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CircleInclude<ExtArgs> | null
+  /**
    * The filter to search for the Circle to update in case it exists.
    */
   where: Prisma.CircleWhereUniqueInput
@@ -1143,6 +1391,10 @@ export type CircleDeleteArgs<ExtArgs extends runtime.Types.Extensions.InternalAr
    */
   omit?: Prisma.CircleOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CircleInclude<ExtArgs> | null
+  /**
    * Filter which Circle to delete.
    */
   where: Prisma.CircleWhereUniqueInput
@@ -1163,6 +1415,54 @@ export type CircleDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Intern
 }
 
 /**
+ * Circle.prefixes
+ */
+export type Circle$prefixesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OperatorPrefix
+   */
+  select?: Prisma.OperatorPrefixSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OperatorPrefix
+   */
+  omit?: Prisma.OperatorPrefixOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OperatorPrefixInclude<ExtArgs> | null
+  where?: Prisma.OperatorPrefixWhereInput
+  orderBy?: Prisma.OperatorPrefixOrderByWithRelationInput | Prisma.OperatorPrefixOrderByWithRelationInput[]
+  cursor?: Prisma.OperatorPrefixWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OperatorPrefixScalarFieldEnum | Prisma.OperatorPrefixScalarFieldEnum[]
+}
+
+/**
+ * Circle.routingRules
+ */
+export type Circle$routingRulesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RoutingRule
+   */
+  select?: Prisma.RoutingRuleSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RoutingRule
+   */
+  omit?: Prisma.RoutingRuleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RoutingRuleInclude<ExtArgs> | null
+  where?: Prisma.RoutingRuleWhereInput
+  orderBy?: Prisma.RoutingRuleOrderByWithRelationInput | Prisma.RoutingRuleOrderByWithRelationInput[]
+  cursor?: Prisma.RoutingRuleWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RoutingRuleScalarFieldEnum | Prisma.RoutingRuleScalarFieldEnum[]
+}
+
+/**
  * Circle without action
  */
 export type CircleDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1174,4 +1474,8 @@ export type CircleDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalA
    * Omit specific fields from the Circle
    */
   omit?: Prisma.CircleOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CircleInclude<ExtArgs> | null
 }

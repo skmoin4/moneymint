@@ -93,6 +93,14 @@ auto-approve). What is left is the vendor account:
   server — include the folder in backups. With several servers, move to object storage
   (planned in Step 7).
 
+## Routing data
+
+- ⬜ **Number series with circles** — *Needed for circle-wise routing* — the panel's
+  Operator Series page now takes a circle per prefix (Step 6d). Load the real series
+  (operator + circle per 4–5 digit prefix, from the vendor or a published list) before using
+  circle rules in API Routing; ported numbers keep their old series, so a vendor "operator
+  lookup / MNP" API is more accurate if the vendor offers one.
+
 ## Payments & money movement
 
 - 🟡 **Payment gateway for wallet top-up + UPI QR** — *Needed to scale* — Razorpay (built), Cashfree Payments, PayU

@@ -62,6 +62,8 @@ export type TransactionMinAggregateOutputType = {
   vendorRefId: string | null
   statusMessage: string | null
   clientRef: string | null
+  routingRuleId: string | null
+  circleCode: string | null
   statusCheckCount: number | null
   lastStatusCheckAt: Date | null
   createdAt: Date | null
@@ -86,6 +88,8 @@ export type TransactionMaxAggregateOutputType = {
   vendorRefId: string | null
   statusMessage: string | null
   clientRef: string | null
+  routingRuleId: string | null
+  circleCode: string | null
   statusCheckCount: number | null
   lastStatusCheckAt: Date | null
   createdAt: Date | null
@@ -111,6 +115,8 @@ export type TransactionCountAggregateOutputType = {
   vendorRefId: number
   statusMessage: number
   clientRef: number
+  routingRuleId: number
+  circleCode: number
   statusCheckCount: number
   lastStatusCheckAt: number
   createdAt: number
@@ -155,6 +161,8 @@ export type TransactionMinAggregateInputType = {
   vendorRefId?: true
   statusMessage?: true
   clientRef?: true
+  routingRuleId?: true
+  circleCode?: true
   statusCheckCount?: true
   lastStatusCheckAt?: true
   createdAt?: true
@@ -179,6 +187,8 @@ export type TransactionMaxAggregateInputType = {
   vendorRefId?: true
   statusMessage?: true
   clientRef?: true
+  routingRuleId?: true
+  circleCode?: true
   statusCheckCount?: true
   lastStatusCheckAt?: true
   createdAt?: true
@@ -204,6 +214,8 @@ export type TransactionCountAggregateInputType = {
   vendorRefId?: true
   statusMessage?: true
   clientRef?: true
+  routingRuleId?: true
+  circleCode?: true
   statusCheckCount?: true
   lastStatusCheckAt?: true
   createdAt?: true
@@ -316,6 +328,8 @@ export type TransactionGroupByOutputType = {
   vendorRefId: string | null
   statusMessage: string | null
   clientRef: string | null
+  routingRuleId: string | null
+  circleCode: string | null
   statusCheckCount: number
   lastStatusCheckAt: Date | null
   createdAt: Date
@@ -364,6 +378,8 @@ export type TransactionWhereInput = {
   vendorRefId?: Prisma.StringNullableFilter<"Transaction"> | string | null
   statusMessage?: Prisma.StringNullableFilter<"Transaction"> | string | null
   clientRef?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  routingRuleId?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  circleCode?: Prisma.StringNullableFilter<"Transaction"> | string | null
   statusCheckCount?: Prisma.IntFilter<"Transaction"> | number
   lastStatusCheckAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
@@ -392,6 +408,8 @@ export type TransactionOrderByWithRelationInput = {
   vendorRefId?: Prisma.SortOrderInput | Prisma.SortOrder
   statusMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   clientRef?: Prisma.SortOrderInput | Prisma.SortOrder
+  routingRuleId?: Prisma.SortOrderInput | Prisma.SortOrder
+  circleCode?: Prisma.SortOrderInput | Prisma.SortOrder
   statusCheckCount?: Prisma.SortOrder
   lastStatusCheckAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -424,6 +442,8 @@ export type TransactionWhereUniqueInput = Prisma.AtLeast<{
   vendorRefId?: Prisma.StringNullableFilter<"Transaction"> | string | null
   statusMessage?: Prisma.StringNullableFilter<"Transaction"> | string | null
   clientRef?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  routingRuleId?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  circleCode?: Prisma.StringNullableFilter<"Transaction"> | string | null
   statusCheckCount?: Prisma.IntFilter<"Transaction"> | number
   lastStatusCheckAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
@@ -452,6 +472,8 @@ export type TransactionOrderByWithAggregationInput = {
   vendorRefId?: Prisma.SortOrderInput | Prisma.SortOrder
   statusMessage?: Prisma.SortOrderInput | Prisma.SortOrder
   clientRef?: Prisma.SortOrderInput | Prisma.SortOrder
+  routingRuleId?: Prisma.SortOrderInput | Prisma.SortOrder
+  circleCode?: Prisma.SortOrderInput | Prisma.SortOrder
   statusCheckCount?: Prisma.SortOrder
   lastStatusCheckAt?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -485,6 +507,8 @@ export type TransactionScalarWhereWithAggregatesInput = {
   vendorRefId?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
   statusMessage?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
   clientRef?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
+  routingRuleId?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
+  circleCode?: Prisma.StringNullableWithAggregatesFilter<"Transaction"> | string | null
   statusCheckCount?: Prisma.IntWithAggregatesFilter<"Transaction"> | number
   lastStatusCheckAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Transaction"> | Date | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Transaction"> | Date | string
@@ -507,6 +531,8 @@ export type TransactionCreateInput = {
   vendorRefId?: string | null
   statusMessage?: string | null
   clientRef?: string | null
+  routingRuleId?: string | null
+  circleCode?: string | null
   statusCheckCount?: number
   lastStatusCheckAt?: Date | string | null
   createdAt?: Date | string
@@ -535,6 +561,8 @@ export type TransactionUncheckedCreateInput = {
   vendorRefId?: string | null
   statusMessage?: string | null
   clientRef?: string | null
+  routingRuleId?: string | null
+  circleCode?: string | null
   statusCheckCount?: number
   lastStatusCheckAt?: Date | string | null
   createdAt?: Date | string
@@ -557,6 +585,8 @@ export type TransactionUpdateInput = {
   vendorRefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  routingRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  circleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusCheckCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastStatusCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -585,6 +615,8 @@ export type TransactionUncheckedUpdateInput = {
   vendorRefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  routingRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  circleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusCheckCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastStatusCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -610,6 +642,8 @@ export type TransactionCreateManyInput = {
   vendorRefId?: string | null
   statusMessage?: string | null
   clientRef?: string | null
+  routingRuleId?: string | null
+  circleCode?: string | null
   statusCheckCount?: number
   lastStatusCheckAt?: Date | string | null
   createdAt?: Date | string
@@ -632,6 +666,8 @@ export type TransactionUpdateManyMutationInput = {
   vendorRefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  routingRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  circleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusCheckCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastStatusCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -657,6 +693,8 @@ export type TransactionUncheckedUpdateManyInput = {
   vendorRefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  routingRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  circleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusCheckCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastStatusCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -697,6 +735,8 @@ export type TransactionCountOrderByAggregateInput = {
   vendorRefId?: Prisma.SortOrder
   statusMessage?: Prisma.SortOrder
   clientRef?: Prisma.SortOrder
+  routingRuleId?: Prisma.SortOrder
+  circleCode?: Prisma.SortOrder
   statusCheckCount?: Prisma.SortOrder
   lastStatusCheckAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -730,6 +770,8 @@ export type TransactionMaxOrderByAggregateInput = {
   vendorRefId?: Prisma.SortOrder
   statusMessage?: Prisma.SortOrder
   clientRef?: Prisma.SortOrder
+  routingRuleId?: Prisma.SortOrder
+  circleCode?: Prisma.SortOrder
   statusCheckCount?: Prisma.SortOrder
   lastStatusCheckAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -754,6 +796,8 @@ export type TransactionMinOrderByAggregateInput = {
   vendorRefId?: Prisma.SortOrder
   statusMessage?: Prisma.SortOrder
   clientRef?: Prisma.SortOrder
+  routingRuleId?: Prisma.SortOrder
+  circleCode?: Prisma.SortOrder
   statusCheckCount?: Prisma.SortOrder
   lastStatusCheckAt?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
@@ -919,6 +963,8 @@ export type TransactionCreateWithoutUserInput = {
   vendorRefId?: string | null
   statusMessage?: string | null
   clientRef?: string | null
+  routingRuleId?: string | null
+  circleCode?: string | null
   statusCheckCount?: number
   lastStatusCheckAt?: Date | string | null
   createdAt?: Date | string
@@ -945,6 +991,8 @@ export type TransactionUncheckedCreateWithoutUserInput = {
   vendorRefId?: string | null
   statusMessage?: string | null
   clientRef?: string | null
+  routingRuleId?: string | null
+  circleCode?: string | null
   statusCheckCount?: number
   lastStatusCheckAt?: Date | string | null
   createdAt?: Date | string
@@ -999,6 +1047,8 @@ export type TransactionScalarWhereInput = {
   vendorRefId?: Prisma.StringNullableFilter<"Transaction"> | string | null
   statusMessage?: Prisma.StringNullableFilter<"Transaction"> | string | null
   clientRef?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  routingRuleId?: Prisma.StringNullableFilter<"Transaction"> | string | null
+  circleCode?: Prisma.StringNullableFilter<"Transaction"> | string | null
   statusCheckCount?: Prisma.IntFilter<"Transaction"> | number
   lastStatusCheckAt?: Prisma.DateTimeNullableFilter<"Transaction"> | Date | string | null
   createdAt?: Prisma.DateTimeFilter<"Transaction"> | Date | string
@@ -1021,6 +1071,8 @@ export type TransactionCreateWithoutApiProviderInput = {
   vendorRefId?: string | null
   statusMessage?: string | null
   clientRef?: string | null
+  routingRuleId?: string | null
+  circleCode?: string | null
   statusCheckCount?: number
   lastStatusCheckAt?: Date | string | null
   createdAt?: Date | string
@@ -1047,6 +1099,8 @@ export type TransactionUncheckedCreateWithoutApiProviderInput = {
   vendorRefId?: string | null
   statusMessage?: string | null
   clientRef?: string | null
+  routingRuleId?: string | null
+  circleCode?: string | null
   statusCheckCount?: number
   lastStatusCheckAt?: Date | string | null
   createdAt?: Date | string
@@ -1095,6 +1149,8 @@ export type TransactionCreateWithoutOperatorInput = {
   vendorRefId?: string | null
   statusMessage?: string | null
   clientRef?: string | null
+  routingRuleId?: string | null
+  circleCode?: string | null
   statusCheckCount?: number
   lastStatusCheckAt?: Date | string | null
   createdAt?: Date | string
@@ -1121,6 +1177,8 @@ export type TransactionUncheckedCreateWithoutOperatorInput = {
   vendorRefId?: string | null
   statusMessage?: string | null
   clientRef?: string | null
+  routingRuleId?: string | null
+  circleCode?: string | null
   statusCheckCount?: number
   lastStatusCheckAt?: Date | string | null
   createdAt?: Date | string
@@ -1171,6 +1229,8 @@ export type TransactionCreateManyUserInput = {
   vendorRefId?: string | null
   statusMessage?: string | null
   clientRef?: string | null
+  routingRuleId?: string | null
+  circleCode?: string | null
   statusCheckCount?: number
   lastStatusCheckAt?: Date | string | null
   createdAt?: Date | string
@@ -1193,6 +1253,8 @@ export type TransactionUpdateWithoutUserInput = {
   vendorRefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  routingRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  circleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusCheckCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastStatusCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1219,6 +1281,8 @@ export type TransactionUncheckedUpdateWithoutUserInput = {
   vendorRefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  routingRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  circleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusCheckCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastStatusCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1243,6 +1307,8 @@ export type TransactionUncheckedUpdateManyWithoutUserInput = {
   vendorRefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  routingRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  circleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusCheckCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastStatusCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1267,6 +1333,8 @@ export type TransactionCreateManyApiProviderInput = {
   vendorRefId?: string | null
   statusMessage?: string | null
   clientRef?: string | null
+  routingRuleId?: string | null
+  circleCode?: string | null
   statusCheckCount?: number
   lastStatusCheckAt?: Date | string | null
   createdAt?: Date | string
@@ -1289,6 +1357,8 @@ export type TransactionUpdateWithoutApiProviderInput = {
   vendorRefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  routingRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  circleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusCheckCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastStatusCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1315,6 +1385,8 @@ export type TransactionUncheckedUpdateWithoutApiProviderInput = {
   vendorRefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  routingRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  circleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusCheckCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastStatusCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1339,6 +1411,8 @@ export type TransactionUncheckedUpdateManyWithoutApiProviderInput = {
   vendorRefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  routingRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  circleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusCheckCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastStatusCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1363,6 +1437,8 @@ export type TransactionCreateManyOperatorInput = {
   vendorRefId?: string | null
   statusMessage?: string | null
   clientRef?: string | null
+  routingRuleId?: string | null
+  circleCode?: string | null
   statusCheckCount?: number
   lastStatusCheckAt?: Date | string | null
   createdAt?: Date | string
@@ -1385,6 +1461,8 @@ export type TransactionUpdateWithoutOperatorInput = {
   vendorRefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  routingRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  circleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusCheckCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastStatusCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1411,6 +1489,8 @@ export type TransactionUncheckedUpdateWithoutOperatorInput = {
   vendorRefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  routingRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  circleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusCheckCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastStatusCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1435,6 +1515,8 @@ export type TransactionUncheckedUpdateManyWithoutOperatorInput = {
   vendorRefId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusMessage?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   clientRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  routingRuleId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  circleCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   statusCheckCount?: Prisma.IntFieldUpdateOperationsInput | number
   lastStatusCheckAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1462,6 +1544,8 @@ export type TransactionSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   vendorRefId?: boolean
   statusMessage?: boolean
   clientRef?: boolean
+  routingRuleId?: boolean
+  circleCode?: boolean
   statusCheckCount?: boolean
   lastStatusCheckAt?: boolean
   createdAt?: boolean
@@ -1490,6 +1574,8 @@ export type TransactionSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   vendorRefId?: boolean
   statusMessage?: boolean
   clientRef?: boolean
+  routingRuleId?: boolean
+  circleCode?: boolean
   statusCheckCount?: boolean
   lastStatusCheckAt?: boolean
   createdAt?: boolean
@@ -1518,6 +1604,8 @@ export type TransactionSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   vendorRefId?: boolean
   statusMessage?: boolean
   clientRef?: boolean
+  routingRuleId?: boolean
+  circleCode?: boolean
   statusCheckCount?: boolean
   lastStatusCheckAt?: boolean
   createdAt?: boolean
@@ -1546,13 +1634,15 @@ export type TransactionSelectScalar = {
   vendorRefId?: boolean
   statusMessage?: boolean
   clientRef?: boolean
+  routingRuleId?: boolean
+  circleCode?: boolean
   statusCheckCount?: boolean
   lastStatusCheckAt?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "operatorId" | "apiProviderId" | "type" | "identifier" | "amount" | "commission" | "surcharge" | "vendorCommission" | "deduction" | "status" | "providerRefId" | "apiResponse" | "source" | "vendorRefId" | "statusMessage" | "clientRef" | "statusCheckCount" | "lastStatusCheckAt" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
+export type TransactionOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "operatorId" | "apiProviderId" | "type" | "identifier" | "amount" | "commission" | "surcharge" | "vendorCommission" | "deduction" | "status" | "providerRefId" | "apiResponse" | "source" | "vendorRefId" | "statusMessage" | "clientRef" | "routingRuleId" | "circleCode" | "statusCheckCount" | "lastStatusCheckAt" | "createdAt" | "updatedAt", ExtArgs["result"]["transaction"]>
 export type TransactionInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
   operator?: boolean | Prisma.OperatorDefaultArgs<ExtArgs>
@@ -1595,6 +1685,8 @@ export type $TransactionPayload<ExtArgs extends runtime.Types.Extensions.Interna
     vendorRefId: string | null
     statusMessage: string | null
     clientRef: string | null
+    routingRuleId: string | null
+    circleCode: string | null
     statusCheckCount: number
     lastStatusCheckAt: Date | null
     createdAt: Date
@@ -2043,6 +2135,8 @@ export interface TransactionFieldRefs {
   readonly vendorRefId: Prisma.FieldRef<"Transaction", 'String'>
   readonly statusMessage: Prisma.FieldRef<"Transaction", 'String'>
   readonly clientRef: Prisma.FieldRef<"Transaction", 'String'>
+  readonly routingRuleId: Prisma.FieldRef<"Transaction", 'String'>
+  readonly circleCode: Prisma.FieldRef<"Transaction", 'String'>
   readonly statusCheckCount: Prisma.FieldRef<"Transaction", 'Int'>
   readonly lastStatusCheckAt: Prisma.FieldRef<"Transaction", 'DateTime'>
   readonly createdAt: Prisma.FieldRef<"Transaction", 'DateTime'>

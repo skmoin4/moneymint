@@ -220,11 +220,15 @@ adminTransactionsRouter.post("/:id/check-status", async (req, res) => {
 // Every request/status-check/callback exchanged with vendors for this transaction
 // (credentials masked). ADMIN only: it exposes vendor endpoints.
 adminTransactionsRouter.get("/:id/logs", authorize("ADMIN"), async (req, res) => {
-  const logs = await prisma.providerCallLog.findMany({
-    where: { transactionId: String(req.params.id) },
-    orderBy: { createdAt: "asc" },
-  });
-  res.json({ logs });
+  const [logs, txn] = await Promise.all([
+    prisma.providerCallLog.findMany({ where: { transactionId: String(req.params.id) }, orderBy: { createdAt: "asc" } }),
+    prisma.transaction.findUnique({ where: { id: String(req.params.id) }, select: { routingRuleId: true, circleCode: true } }),
+  ]);
+  const rule = txn?.routingRuleId
+    ? await prisma.routingRule.findUnique({ where: { id: txn.routingRuleId }, select: { name: true, priority: true } })
+    : null;
+  // How the vendor was chosen: a custom routing rule (possibly since deleted) or the normal API list.
+  res.json({ logs, routing: { rule: txn?.routingRuleId ? (rule ?? { name: "(deleted rule)", priority: null }) : null, circleCode: txn?.circleCode ?? null } });
 });
 
 const actionSchema = z.object({
