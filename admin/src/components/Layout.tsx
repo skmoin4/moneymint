@@ -18,6 +18,7 @@ import {
   Clock,
   LogOut,
   History,
+  ShieldCheck,
   type LucideIcon,
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
@@ -30,6 +31,7 @@ type Role = "ADMIN" | "MASTER_DISTRIBUTOR" | "DISTRIBUTOR" | "RETAILER";
 const ALL: Role[] = ["ADMIN", "MASTER_DISTRIBUTOR", "DISTRIBUTOR", "RETAILER"];
 const MANAGERS: Role[] = ["ADMIN", "MASTER_DISTRIBUTOR", "DISTRIBUTOR"];
 const ADMIN: Role[] = ["ADMIN"];
+const NON_ADMIN: Role[] = ["MASTER_DISTRIBUTOR", "DISTRIBUTOR", "RETAILER"];
 
 interface SubItem {
   to: string;
@@ -49,6 +51,7 @@ interface MenuItem {
 // Sidebar menu, grouped the way operators of recharge portals expect to find things.
 const MENU: MenuItem[] = [
   { label: "Dashboard", icon: LayoutDashboard, to: "/", roles: ALL },
+  { label: "My KYC", icon: ShieldCheck, to: "/my-kyc", roles: NON_ADMIN },
   { label: "Insights", icon: Globe, to: "/reports", roles: MANAGERS },
   {
     label: "Commission",
@@ -84,7 +87,7 @@ const MENU: MenuItem[] = [
     roles: MANAGERS,
     children: [
       { to: "/users", label: "Users List", roles: MANAGERS },
-      { to: "/kyc", label: "KYC Update Requests", roles: MANAGERS },
+      { to: "/kyc", label: "KYC Requests", roles: MANAGERS },
     ],
   },
   {

@@ -120,6 +120,21 @@ export type Beneficiary = Prisma.BeneficiaryModel
  */
 export type KycRequest = Prisma.KycRequestModel
 /**
+ * Model KycDocument
+ * 
+ */
+export type KycDocument = Prisma.KycDocumentModel
+/**
+ * Model EkycSession
+ * 
+ */
+export type EkycSession = Prisma.EkycSessionModel
+/**
+ * Model EkycConfig
+ * 
+ */
+export type EkycConfig = Prisma.EkycConfigModel
+/**
  * Model Complaint
  * 
  */

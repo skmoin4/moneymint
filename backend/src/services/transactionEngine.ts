@@ -1,4 +1,5 @@
 import { prisma } from "../config/prisma";
+import { assertKycAllowed } from "./kyc/kyc";
 import { HttpError } from "../utils/httpError";
 import { sendRecharge, checkStatus, ProviderDownError, type ProviderResult, type ProviderTarget } from "./providerClient";
 import { sendSms } from "./sms";
@@ -174,6 +175,7 @@ export async function processProviderTransaction({
   source = "APP",
   clientRef,
 }: ProcessTransactionInput) {
+  if (source !== "MANUAL") await assertKycAllowed(userId);
   const stopSetting = await prisma.systemSetting.findUnique({ where: { key: "stopAllApiUsers" } });
   if (stopSetting?.value === "true") {
     throw new HttpError(503, "All API transactions are temporarily stopped by the administrator");

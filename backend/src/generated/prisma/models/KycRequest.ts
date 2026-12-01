@@ -20,18 +20,47 @@ export type KycRequestModel = runtime.Types.Result.DefaultSelection<Prisma.$KycR
 
 export type AggregateKycRequest = {
   _count: KycRequestCountAggregateOutputType | null
+  _avg: KycRequestAvgAggregateOutputType | null
+  _sum: KycRequestSumAggregateOutputType | null
   _min: KycRequestMinAggregateOutputType | null
   _max: KycRequestMaxAggregateOutputType | null
+}
+
+export type KycRequestAvgAggregateOutputType = {
+  panNameScore: number | null
+  aadhaarNameScore: number | null
+}
+
+export type KycRequestSumAggregateOutputType = {
+  panNameScore: number | null
+  aadhaarNameScore: number | null
 }
 
 export type KycRequestMinAggregateOutputType = {
   id: string | null
   userId: string | null
   aadhaarNumber: string | null
+  aadhaarLast4: string | null
+  aadhaarEncrypted: string | null
+  aadhaarHash: string | null
   panNumber: string | null
+  fullName: string | null
+  dateOfBirth: Date | null
+  address: string | null
+  pincode: string | null
+  shopName: string | null
   status: $Enums.KycStatus | null
   remarks: string | null
   reviewedById: string | null
+  reviewedAt: Date | null
+  autoApproved: boolean | null
+  panVerified: boolean | null
+  panName: string | null
+  panNameScore: number | null
+  aadhaarVerified: boolean | null
+  aadhaarName: string | null
+  aadhaarNameScore: number | null
+  verificationNote: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -40,10 +69,27 @@ export type KycRequestMaxAggregateOutputType = {
   id: string | null
   userId: string | null
   aadhaarNumber: string | null
+  aadhaarLast4: string | null
+  aadhaarEncrypted: string | null
+  aadhaarHash: string | null
   panNumber: string | null
+  fullName: string | null
+  dateOfBirth: Date | null
+  address: string | null
+  pincode: string | null
+  shopName: string | null
   status: $Enums.KycStatus | null
   remarks: string | null
   reviewedById: string | null
+  reviewedAt: Date | null
+  autoApproved: boolean | null
+  panVerified: boolean | null
+  panName: string | null
+  panNameScore: number | null
+  aadhaarVerified: boolean | null
+  aadhaarName: string | null
+  aadhaarNameScore: number | null
+  verificationNote: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,24 +98,69 @@ export type KycRequestCountAggregateOutputType = {
   id: number
   userId: number
   aadhaarNumber: number
+  aadhaarLast4: number
+  aadhaarEncrypted: number
+  aadhaarHash: number
   panNumber: number
+  fullName: number
+  dateOfBirth: number
+  address: number
+  pincode: number
+  shopName: number
   status: number
   remarks: number
   reviewedById: number
+  reviewedAt: number
+  autoApproved: number
+  panVerified: number
+  panName: number
+  panNameScore: number
+  aadhaarVerified: number
+  aadhaarName: number
+  aadhaarNameScore: number
+  ekycData: number
+  verificationNote: number
   createdAt: number
   updatedAt: number
   _all: number
 }
 
 
+export type KycRequestAvgAggregateInputType = {
+  panNameScore?: true
+  aadhaarNameScore?: true
+}
+
+export type KycRequestSumAggregateInputType = {
+  panNameScore?: true
+  aadhaarNameScore?: true
+}
+
 export type KycRequestMinAggregateInputType = {
   id?: true
   userId?: true
   aadhaarNumber?: true
+  aadhaarLast4?: true
+  aadhaarEncrypted?: true
+  aadhaarHash?: true
   panNumber?: true
+  fullName?: true
+  dateOfBirth?: true
+  address?: true
+  pincode?: true
+  shopName?: true
   status?: true
   remarks?: true
   reviewedById?: true
+  reviewedAt?: true
+  autoApproved?: true
+  panVerified?: true
+  panName?: true
+  panNameScore?: true
+  aadhaarVerified?: true
+  aadhaarName?: true
+  aadhaarNameScore?: true
+  verificationNote?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -78,10 +169,27 @@ export type KycRequestMaxAggregateInputType = {
   id?: true
   userId?: true
   aadhaarNumber?: true
+  aadhaarLast4?: true
+  aadhaarEncrypted?: true
+  aadhaarHash?: true
   panNumber?: true
+  fullName?: true
+  dateOfBirth?: true
+  address?: true
+  pincode?: true
+  shopName?: true
   status?: true
   remarks?: true
   reviewedById?: true
+  reviewedAt?: true
+  autoApproved?: true
+  panVerified?: true
+  panName?: true
+  panNameScore?: true
+  aadhaarVerified?: true
+  aadhaarName?: true
+  aadhaarNameScore?: true
+  verificationNote?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -90,10 +198,28 @@ export type KycRequestCountAggregateInputType = {
   id?: true
   userId?: true
   aadhaarNumber?: true
+  aadhaarLast4?: true
+  aadhaarEncrypted?: true
+  aadhaarHash?: true
   panNumber?: true
+  fullName?: true
+  dateOfBirth?: true
+  address?: true
+  pincode?: true
+  shopName?: true
   status?: true
   remarks?: true
   reviewedById?: true
+  reviewedAt?: true
+  autoApproved?: true
+  panVerified?: true
+  panName?: true
+  panNameScore?: true
+  aadhaarVerified?: true
+  aadhaarName?: true
+  aadhaarNameScore?: true
+  ekycData?: true
+  verificationNote?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -137,6 +263,18 @@ export type KycRequestAggregateArgs<ExtArgs extends runtime.Types.Extensions.Int
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: KycRequestAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: KycRequestSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: KycRequestMinAggregateInputType
@@ -167,6 +305,8 @@ export type KycRequestGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
   take?: number
   skip?: number
   _count?: KycRequestCountAggregateInputType | true
+  _avg?: KycRequestAvgAggregateInputType
+  _sum?: KycRequestSumAggregateInputType
   _min?: KycRequestMinAggregateInputType
   _max?: KycRequestMaxAggregateInputType
 }
@@ -174,14 +314,34 @@ export type KycRequestGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inter
 export type KycRequestGroupByOutputType = {
   id: string
   userId: string
-  aadhaarNumber: string
+  aadhaarNumber: string | null
+  aadhaarLast4: string
+  aadhaarEncrypted: string | null
+  aadhaarHash: string | null
   panNumber: string
+  fullName: string
+  dateOfBirth: Date | null
+  address: string
+  pincode: string
+  shopName: string | null
   status: $Enums.KycStatus
   remarks: string | null
   reviewedById: string | null
+  reviewedAt: Date | null
+  autoApproved: boolean
+  panVerified: boolean | null
+  panName: string | null
+  panNameScore: number | null
+  aadhaarVerified: boolean
+  aadhaarName: string | null
+  aadhaarNameScore: number | null
+  ekycData: runtime.JsonValue | null
+  verificationNote: string | null
   createdAt: Date
   updatedAt: Date
   _count: KycRequestCountAggregateOutputType | null
+  _avg: KycRequestAvgAggregateOutputType | null
+  _sum: KycRequestSumAggregateOutputType | null
   _min: KycRequestMinAggregateOutputType | null
   _max: KycRequestMaxAggregateOutputType | null
 }
@@ -207,27 +367,65 @@ export type KycRequestWhereInput = {
   NOT?: Prisma.KycRequestWhereInput | Prisma.KycRequestWhereInput[]
   id?: Prisma.StringFilter<"KycRequest"> | string
   userId?: Prisma.StringFilter<"KycRequest"> | string
-  aadhaarNumber?: Prisma.StringFilter<"KycRequest"> | string
+  aadhaarNumber?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  aadhaarLast4?: Prisma.StringFilter<"KycRequest"> | string
+  aadhaarEncrypted?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  aadhaarHash?: Prisma.StringNullableFilter<"KycRequest"> | string | null
   panNumber?: Prisma.StringFilter<"KycRequest"> | string
+  fullName?: Prisma.StringFilter<"KycRequest"> | string
+  dateOfBirth?: Prisma.DateTimeNullableFilter<"KycRequest"> | Date | string | null
+  address?: Prisma.StringFilter<"KycRequest"> | string
+  pincode?: Prisma.StringFilter<"KycRequest"> | string
+  shopName?: Prisma.StringNullableFilter<"KycRequest"> | string | null
   status?: Prisma.EnumKycStatusFilter<"KycRequest"> | $Enums.KycStatus
   remarks?: Prisma.StringNullableFilter<"KycRequest"> | string | null
   reviewedById?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableFilter<"KycRequest"> | Date | string | null
+  autoApproved?: Prisma.BoolFilter<"KycRequest"> | boolean
+  panVerified?: Prisma.BoolNullableFilter<"KycRequest"> | boolean | null
+  panName?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  panNameScore?: Prisma.IntNullableFilter<"KycRequest"> | number | null
+  aadhaarVerified?: Prisma.BoolFilter<"KycRequest"> | boolean
+  aadhaarName?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  aadhaarNameScore?: Prisma.IntNullableFilter<"KycRequest"> | number | null
+  ekycData?: Prisma.JsonNullableFilter<"KycRequest">
+  verificationNote?: Prisma.StringNullableFilter<"KycRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"KycRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"KycRequest"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  documents?: Prisma.KycDocumentListRelationFilter
 }
 
 export type KycRequestOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  aadhaarNumber?: Prisma.SortOrder
+  aadhaarNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  aadhaarLast4?: Prisma.SortOrder
+  aadhaarEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
+  aadhaarHash?: Prisma.SortOrderInput | Prisma.SortOrder
   panNumber?: Prisma.SortOrder
+  fullName?: Prisma.SortOrder
+  dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrder
+  pincode?: Prisma.SortOrder
+  shopName?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   remarks?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoApproved?: Prisma.SortOrder
+  panVerified?: Prisma.SortOrderInput | Prisma.SortOrder
+  panName?: Prisma.SortOrderInput | Prisma.SortOrder
+  panNameScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  aadhaarVerified?: Prisma.SortOrder
+  aadhaarName?: Prisma.SortOrderInput | Prisma.SortOrder
+  aadhaarNameScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  ekycData?: Prisma.SortOrderInput | Prisma.SortOrder
+  verificationNote?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   user?: Prisma.UserOrderByWithRelationInput
+  documents?: Prisma.KycDocumentOrderByRelationAggregateInput
 }
 
 export type KycRequestWhereUniqueInput = Prisma.AtLeast<{
@@ -236,29 +434,68 @@ export type KycRequestWhereUniqueInput = Prisma.AtLeast<{
   OR?: Prisma.KycRequestWhereInput[]
   NOT?: Prisma.KycRequestWhereInput | Prisma.KycRequestWhereInput[]
   userId?: Prisma.StringFilter<"KycRequest"> | string
-  aadhaarNumber?: Prisma.StringFilter<"KycRequest"> | string
+  aadhaarNumber?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  aadhaarLast4?: Prisma.StringFilter<"KycRequest"> | string
+  aadhaarEncrypted?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  aadhaarHash?: Prisma.StringNullableFilter<"KycRequest"> | string | null
   panNumber?: Prisma.StringFilter<"KycRequest"> | string
+  fullName?: Prisma.StringFilter<"KycRequest"> | string
+  dateOfBirth?: Prisma.DateTimeNullableFilter<"KycRequest"> | Date | string | null
+  address?: Prisma.StringFilter<"KycRequest"> | string
+  pincode?: Prisma.StringFilter<"KycRequest"> | string
+  shopName?: Prisma.StringNullableFilter<"KycRequest"> | string | null
   status?: Prisma.EnumKycStatusFilter<"KycRequest"> | $Enums.KycStatus
   remarks?: Prisma.StringNullableFilter<"KycRequest"> | string | null
   reviewedById?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableFilter<"KycRequest"> | Date | string | null
+  autoApproved?: Prisma.BoolFilter<"KycRequest"> | boolean
+  panVerified?: Prisma.BoolNullableFilter<"KycRequest"> | boolean | null
+  panName?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  panNameScore?: Prisma.IntNullableFilter<"KycRequest"> | number | null
+  aadhaarVerified?: Prisma.BoolFilter<"KycRequest"> | boolean
+  aadhaarName?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  aadhaarNameScore?: Prisma.IntNullableFilter<"KycRequest"> | number | null
+  ekycData?: Prisma.JsonNullableFilter<"KycRequest">
+  verificationNote?: Prisma.StringNullableFilter<"KycRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"KycRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"KycRequest"> | Date | string
   user?: Prisma.XOR<Prisma.UserScalarRelationFilter, Prisma.UserWhereInput>
+  documents?: Prisma.KycDocumentListRelationFilter
 }, "id">
 
 export type KycRequestOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
-  aadhaarNumber?: Prisma.SortOrder
+  aadhaarNumber?: Prisma.SortOrderInput | Prisma.SortOrder
+  aadhaarLast4?: Prisma.SortOrder
+  aadhaarEncrypted?: Prisma.SortOrderInput | Prisma.SortOrder
+  aadhaarHash?: Prisma.SortOrderInput | Prisma.SortOrder
   panNumber?: Prisma.SortOrder
+  fullName?: Prisma.SortOrder
+  dateOfBirth?: Prisma.SortOrderInput | Prisma.SortOrder
+  address?: Prisma.SortOrder
+  pincode?: Prisma.SortOrder
+  shopName?: Prisma.SortOrderInput | Prisma.SortOrder
   status?: Prisma.SortOrder
   remarks?: Prisma.SortOrderInput | Prisma.SortOrder
   reviewedById?: Prisma.SortOrderInput | Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  autoApproved?: Prisma.SortOrder
+  panVerified?: Prisma.SortOrderInput | Prisma.SortOrder
+  panName?: Prisma.SortOrderInput | Prisma.SortOrder
+  panNameScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  aadhaarVerified?: Prisma.SortOrder
+  aadhaarName?: Prisma.SortOrderInput | Prisma.SortOrder
+  aadhaarNameScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  ekycData?: Prisma.SortOrderInput | Prisma.SortOrder
+  verificationNote?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.KycRequestCountOrderByAggregateInput
+  _avg?: Prisma.KycRequestAvgOrderByAggregateInput
   _max?: Prisma.KycRequestMaxOrderByAggregateInput
   _min?: Prisma.KycRequestMinOrderByAggregateInput
+  _sum?: Prisma.KycRequestSumOrderByAggregateInput
 }
 
 export type KycRequestScalarWhereWithAggregatesInput = {
@@ -267,82 +504,212 @@ export type KycRequestScalarWhereWithAggregatesInput = {
   NOT?: Prisma.KycRequestScalarWhereWithAggregatesInput | Prisma.KycRequestScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"KycRequest"> | string
   userId?: Prisma.StringWithAggregatesFilter<"KycRequest"> | string
-  aadhaarNumber?: Prisma.StringWithAggregatesFilter<"KycRequest"> | string
+  aadhaarNumber?: Prisma.StringNullableWithAggregatesFilter<"KycRequest"> | string | null
+  aadhaarLast4?: Prisma.StringWithAggregatesFilter<"KycRequest"> | string
+  aadhaarEncrypted?: Prisma.StringNullableWithAggregatesFilter<"KycRequest"> | string | null
+  aadhaarHash?: Prisma.StringNullableWithAggregatesFilter<"KycRequest"> | string | null
   panNumber?: Prisma.StringWithAggregatesFilter<"KycRequest"> | string
+  fullName?: Prisma.StringWithAggregatesFilter<"KycRequest"> | string
+  dateOfBirth?: Prisma.DateTimeNullableWithAggregatesFilter<"KycRequest"> | Date | string | null
+  address?: Prisma.StringWithAggregatesFilter<"KycRequest"> | string
+  pincode?: Prisma.StringWithAggregatesFilter<"KycRequest"> | string
+  shopName?: Prisma.StringNullableWithAggregatesFilter<"KycRequest"> | string | null
   status?: Prisma.EnumKycStatusWithAggregatesFilter<"KycRequest"> | $Enums.KycStatus
   remarks?: Prisma.StringNullableWithAggregatesFilter<"KycRequest"> | string | null
   reviewedById?: Prisma.StringNullableWithAggregatesFilter<"KycRequest"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"KycRequest"> | Date | string | null
+  autoApproved?: Prisma.BoolWithAggregatesFilter<"KycRequest"> | boolean
+  panVerified?: Prisma.BoolNullableWithAggregatesFilter<"KycRequest"> | boolean | null
+  panName?: Prisma.StringNullableWithAggregatesFilter<"KycRequest"> | string | null
+  panNameScore?: Prisma.IntNullableWithAggregatesFilter<"KycRequest"> | number | null
+  aadhaarVerified?: Prisma.BoolWithAggregatesFilter<"KycRequest"> | boolean
+  aadhaarName?: Prisma.StringNullableWithAggregatesFilter<"KycRequest"> | string | null
+  aadhaarNameScore?: Prisma.IntNullableWithAggregatesFilter<"KycRequest"> | number | null
+  ekycData?: Prisma.JsonNullableWithAggregatesFilter<"KycRequest">
+  verificationNote?: Prisma.StringNullableWithAggregatesFilter<"KycRequest"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"KycRequest"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"KycRequest"> | Date | string
 }
 
 export type KycRequestCreateInput = {
   id?: string
-  aadhaarNumber: string
+  aadhaarNumber?: string | null
+  aadhaarLast4?: string
+  aadhaarEncrypted?: string | null
+  aadhaarHash?: string | null
   panNumber: string
+  fullName?: string
+  dateOfBirth?: Date | string | null
+  address?: string
+  pincode?: string
+  shopName?: string | null
   status?: $Enums.KycStatus
   remarks?: string | null
   reviewedById?: string | null
+  reviewedAt?: Date | string | null
+  autoApproved?: boolean
+  panVerified?: boolean | null
+  panName?: string | null
+  panNameScore?: number | null
+  aadhaarVerified?: boolean
+  aadhaarName?: string | null
+  aadhaarNameScore?: number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
   user: Prisma.UserCreateNestedOneWithoutKycRequestsInput
+  documents?: Prisma.KycDocumentCreateNestedManyWithoutKycRequestInput
 }
 
 export type KycRequestUncheckedCreateInput = {
   id?: string
   userId: string
-  aadhaarNumber: string
+  aadhaarNumber?: string | null
+  aadhaarLast4?: string
+  aadhaarEncrypted?: string | null
+  aadhaarHash?: string | null
   panNumber: string
+  fullName?: string
+  dateOfBirth?: Date | string | null
+  address?: string
+  pincode?: string
+  shopName?: string | null
   status?: $Enums.KycStatus
   remarks?: string | null
   reviewedById?: string | null
+  reviewedAt?: Date | string | null
+  autoApproved?: boolean
+  panVerified?: boolean | null
+  panName?: string | null
+  panNameScore?: number | null
+  aadhaarVerified?: boolean
+  aadhaarName?: string | null
+  aadhaarNameScore?: number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documents?: Prisma.KycDocumentUncheckedCreateNestedManyWithoutKycRequestInput
 }
 
 export type KycRequestUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  aadhaarNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarLast4?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  pincode?: Prisma.StringFieldUpdateOperationsInput | string
+  shopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumKycStatusFieldUpdateOperationsInput | $Enums.KycStatus
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  panVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  panName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aadhaarVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aadhaarName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   user?: Prisma.UserUpdateOneRequiredWithoutKycRequestsNestedInput
+  documents?: Prisma.KycDocumentUpdateManyWithoutKycRequestNestedInput
 }
 
 export type KycRequestUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  aadhaarNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarLast4?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  pincode?: Prisma.StringFieldUpdateOperationsInput | string
+  shopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumKycStatusFieldUpdateOperationsInput | $Enums.KycStatus
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  panVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  panName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aadhaarVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aadhaarName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.KycDocumentUncheckedUpdateManyWithoutKycRequestNestedInput
 }
 
 export type KycRequestCreateManyInput = {
   id?: string
   userId: string
-  aadhaarNumber: string
+  aadhaarNumber?: string | null
+  aadhaarLast4?: string
+  aadhaarEncrypted?: string | null
+  aadhaarHash?: string | null
   panNumber: string
+  fullName?: string
+  dateOfBirth?: Date | string | null
+  address?: string
+  pincode?: string
+  shopName?: string | null
   status?: $Enums.KycStatus
   remarks?: string | null
   reviewedById?: string | null
+  reviewedAt?: Date | string | null
+  autoApproved?: boolean
+  panVerified?: boolean | null
+  panName?: string | null
+  panNameScore?: number | null
+  aadhaarVerified?: boolean
+  aadhaarName?: string | null
+  aadhaarNameScore?: number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type KycRequestUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  aadhaarNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarLast4?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  pincode?: Prisma.StringFieldUpdateOperationsInput | string
+  shopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumKycStatusFieldUpdateOperationsInput | $Enums.KycStatus
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  panVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  panName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aadhaarVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aadhaarName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -350,11 +717,29 @@ export type KycRequestUpdateManyMutationInput = {
 export type KycRequestUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   userId?: Prisma.StringFieldUpdateOperationsInput | string
-  aadhaarNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarLast4?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  pincode?: Prisma.StringFieldUpdateOperationsInput | string
+  shopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumKycStatusFieldUpdateOperationsInput | $Enums.KycStatus
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  panVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  panName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aadhaarVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aadhaarName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -373,22 +758,62 @@ export type KycRequestCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   aadhaarNumber?: Prisma.SortOrder
+  aadhaarLast4?: Prisma.SortOrder
+  aadhaarEncrypted?: Prisma.SortOrder
+  aadhaarHash?: Prisma.SortOrder
   panNumber?: Prisma.SortOrder
+  fullName?: Prisma.SortOrder
+  dateOfBirth?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  pincode?: Prisma.SortOrder
+  shopName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   remarks?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  autoApproved?: Prisma.SortOrder
+  panVerified?: Prisma.SortOrder
+  panName?: Prisma.SortOrder
+  panNameScore?: Prisma.SortOrder
+  aadhaarVerified?: Prisma.SortOrder
+  aadhaarName?: Prisma.SortOrder
+  aadhaarNameScore?: Prisma.SortOrder
+  ekycData?: Prisma.SortOrder
+  verificationNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type KycRequestAvgOrderByAggregateInput = {
+  panNameScore?: Prisma.SortOrder
+  aadhaarNameScore?: Prisma.SortOrder
 }
 
 export type KycRequestMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   aadhaarNumber?: Prisma.SortOrder
+  aadhaarLast4?: Prisma.SortOrder
+  aadhaarEncrypted?: Prisma.SortOrder
+  aadhaarHash?: Prisma.SortOrder
   panNumber?: Prisma.SortOrder
+  fullName?: Prisma.SortOrder
+  dateOfBirth?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  pincode?: Prisma.SortOrder
+  shopName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   remarks?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  autoApproved?: Prisma.SortOrder
+  panVerified?: Prisma.SortOrder
+  panName?: Prisma.SortOrder
+  panNameScore?: Prisma.SortOrder
+  aadhaarVerified?: Prisma.SortOrder
+  aadhaarName?: Prisma.SortOrder
+  aadhaarNameScore?: Prisma.SortOrder
+  verificationNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -397,12 +822,39 @@ export type KycRequestMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   userId?: Prisma.SortOrder
   aadhaarNumber?: Prisma.SortOrder
+  aadhaarLast4?: Prisma.SortOrder
+  aadhaarEncrypted?: Prisma.SortOrder
+  aadhaarHash?: Prisma.SortOrder
   panNumber?: Prisma.SortOrder
+  fullName?: Prisma.SortOrder
+  dateOfBirth?: Prisma.SortOrder
+  address?: Prisma.SortOrder
+  pincode?: Prisma.SortOrder
+  shopName?: Prisma.SortOrder
   status?: Prisma.SortOrder
   remarks?: Prisma.SortOrder
   reviewedById?: Prisma.SortOrder
+  reviewedAt?: Prisma.SortOrder
+  autoApproved?: Prisma.SortOrder
+  panVerified?: Prisma.SortOrder
+  panName?: Prisma.SortOrder
+  panNameScore?: Prisma.SortOrder
+  aadhaarVerified?: Prisma.SortOrder
+  aadhaarName?: Prisma.SortOrder
+  aadhaarNameScore?: Prisma.SortOrder
+  verificationNote?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+}
+
+export type KycRequestSumOrderByAggregateInput = {
+  panNameScore?: Prisma.SortOrder
+  aadhaarNameScore?: Prisma.SortOrder
+}
+
+export type KycRequestNullableScalarRelationFilter = {
+  is?: Prisma.KycRequestWhereInput | null
+  isNot?: Prisma.KycRequestWhereInput | null
 }
 
 export type KycRequestCreateNestedManyWithoutUserInput = {
@@ -447,26 +899,84 @@ export type KycRequestUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.KycRequestScalarWhereInput | Prisma.KycRequestScalarWhereInput[]
 }
 
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
+}
+
+export type KycRequestCreateNestedOneWithoutDocumentsInput = {
+  create?: Prisma.XOR<Prisma.KycRequestCreateWithoutDocumentsInput, Prisma.KycRequestUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.KycRequestCreateOrConnectWithoutDocumentsInput
+  connect?: Prisma.KycRequestWhereUniqueInput
+}
+
+export type KycRequestUpdateOneWithoutDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.KycRequestCreateWithoutDocumentsInput, Prisma.KycRequestUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.KycRequestCreateOrConnectWithoutDocumentsInput
+  upsert?: Prisma.KycRequestUpsertWithoutDocumentsInput
+  disconnect?: Prisma.KycRequestWhereInput | boolean
+  delete?: Prisma.KycRequestWhereInput | boolean
+  connect?: Prisma.KycRequestWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.KycRequestUpdateToOneWithWhereWithoutDocumentsInput, Prisma.KycRequestUpdateWithoutDocumentsInput>, Prisma.KycRequestUncheckedUpdateWithoutDocumentsInput>
+}
+
 export type KycRequestCreateWithoutUserInput = {
   id?: string
-  aadhaarNumber: string
+  aadhaarNumber?: string | null
+  aadhaarLast4?: string
+  aadhaarEncrypted?: string | null
+  aadhaarHash?: string | null
   panNumber: string
+  fullName?: string
+  dateOfBirth?: Date | string | null
+  address?: string
+  pincode?: string
+  shopName?: string | null
   status?: $Enums.KycStatus
   remarks?: string | null
   reviewedById?: string | null
+  reviewedAt?: Date | string | null
+  autoApproved?: boolean
+  panVerified?: boolean | null
+  panName?: string | null
+  panNameScore?: number | null
+  aadhaarVerified?: boolean
+  aadhaarName?: string | null
+  aadhaarNameScore?: number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documents?: Prisma.KycDocumentCreateNestedManyWithoutKycRequestInput
 }
 
 export type KycRequestUncheckedCreateWithoutUserInput = {
   id?: string
-  aadhaarNumber: string
+  aadhaarNumber?: string | null
+  aadhaarLast4?: string
+  aadhaarEncrypted?: string | null
+  aadhaarHash?: string | null
   panNumber: string
+  fullName?: string
+  dateOfBirth?: Date | string | null
+  address?: string
+  pincode?: string
+  shopName?: string | null
   status?: $Enums.KycStatus
   remarks?: string | null
   reviewedById?: string | null
+  reviewedAt?: Date | string | null
+  autoApproved?: boolean
+  panVerified?: boolean | null
+  panName?: string | null
+  panNameScore?: number | null
+  aadhaarVerified?: boolean
+  aadhaarName?: string | null
+  aadhaarNameScore?: number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
+  documents?: Prisma.KycDocumentUncheckedCreateNestedManyWithoutKycRequestInput
 }
 
 export type KycRequestCreateOrConnectWithoutUserInput = {
@@ -501,82 +1011,377 @@ export type KycRequestScalarWhereInput = {
   NOT?: Prisma.KycRequestScalarWhereInput | Prisma.KycRequestScalarWhereInput[]
   id?: Prisma.StringFilter<"KycRequest"> | string
   userId?: Prisma.StringFilter<"KycRequest"> | string
-  aadhaarNumber?: Prisma.StringFilter<"KycRequest"> | string
+  aadhaarNumber?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  aadhaarLast4?: Prisma.StringFilter<"KycRequest"> | string
+  aadhaarEncrypted?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  aadhaarHash?: Prisma.StringNullableFilter<"KycRequest"> | string | null
   panNumber?: Prisma.StringFilter<"KycRequest"> | string
+  fullName?: Prisma.StringFilter<"KycRequest"> | string
+  dateOfBirth?: Prisma.DateTimeNullableFilter<"KycRequest"> | Date | string | null
+  address?: Prisma.StringFilter<"KycRequest"> | string
+  pincode?: Prisma.StringFilter<"KycRequest"> | string
+  shopName?: Prisma.StringNullableFilter<"KycRequest"> | string | null
   status?: Prisma.EnumKycStatusFilter<"KycRequest"> | $Enums.KycStatus
   remarks?: Prisma.StringNullableFilter<"KycRequest"> | string | null
   reviewedById?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  reviewedAt?: Prisma.DateTimeNullableFilter<"KycRequest"> | Date | string | null
+  autoApproved?: Prisma.BoolFilter<"KycRequest"> | boolean
+  panVerified?: Prisma.BoolNullableFilter<"KycRequest"> | boolean | null
+  panName?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  panNameScore?: Prisma.IntNullableFilter<"KycRequest"> | number | null
+  aadhaarVerified?: Prisma.BoolFilter<"KycRequest"> | boolean
+  aadhaarName?: Prisma.StringNullableFilter<"KycRequest"> | string | null
+  aadhaarNameScore?: Prisma.IntNullableFilter<"KycRequest"> | number | null
+  ekycData?: Prisma.JsonNullableFilter<"KycRequest">
+  verificationNote?: Prisma.StringNullableFilter<"KycRequest"> | string | null
   createdAt?: Prisma.DateTimeFilter<"KycRequest"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"KycRequest"> | Date | string
 }
 
-export type KycRequestCreateManyUserInput = {
+export type KycRequestCreateWithoutDocumentsInput = {
   id?: string
-  aadhaarNumber: string
+  aadhaarNumber?: string | null
+  aadhaarLast4?: string
+  aadhaarEncrypted?: string | null
+  aadhaarHash?: string | null
   panNumber: string
+  fullName?: string
+  dateOfBirth?: Date | string | null
+  address?: string
+  pincode?: string
+  shopName?: string | null
   status?: $Enums.KycStatus
   remarks?: string | null
   reviewedById?: string | null
+  reviewedAt?: Date | string | null
+  autoApproved?: boolean
+  panVerified?: boolean | null
+  panName?: string | null
+  panNameScore?: number | null
+  aadhaarVerified?: boolean
+  aadhaarName?: string | null
+  aadhaarNameScore?: number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  user: Prisma.UserCreateNestedOneWithoutKycRequestsInput
+}
+
+export type KycRequestUncheckedCreateWithoutDocumentsInput = {
+  id?: string
+  userId: string
+  aadhaarNumber?: string | null
+  aadhaarLast4?: string
+  aadhaarEncrypted?: string | null
+  aadhaarHash?: string | null
+  panNumber: string
+  fullName?: string
+  dateOfBirth?: Date | string | null
+  address?: string
+  pincode?: string
+  shopName?: string | null
+  status?: $Enums.KycStatus
+  remarks?: string | null
+  reviewedById?: string | null
+  reviewedAt?: Date | string | null
+  autoApproved?: boolean
+  panVerified?: boolean | null
+  panName?: string | null
+  panNameScore?: number | null
+  aadhaarVerified?: boolean
+  aadhaarName?: string | null
+  aadhaarNameScore?: number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type KycRequestCreateOrConnectWithoutDocumentsInput = {
+  where: Prisma.KycRequestWhereUniqueInput
+  create: Prisma.XOR<Prisma.KycRequestCreateWithoutDocumentsInput, Prisma.KycRequestUncheckedCreateWithoutDocumentsInput>
+}
+
+export type KycRequestUpsertWithoutDocumentsInput = {
+  update: Prisma.XOR<Prisma.KycRequestUpdateWithoutDocumentsInput, Prisma.KycRequestUncheckedUpdateWithoutDocumentsInput>
+  create: Prisma.XOR<Prisma.KycRequestCreateWithoutDocumentsInput, Prisma.KycRequestUncheckedCreateWithoutDocumentsInput>
+  where?: Prisma.KycRequestWhereInput
+}
+
+export type KycRequestUpdateToOneWithWhereWithoutDocumentsInput = {
+  where?: Prisma.KycRequestWhereInput
+  data: Prisma.XOR<Prisma.KycRequestUpdateWithoutDocumentsInput, Prisma.KycRequestUncheckedUpdateWithoutDocumentsInput>
+}
+
+export type KycRequestUpdateWithoutDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarLast4?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  pincode?: Prisma.StringFieldUpdateOperationsInput | string
+  shopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumKycStatusFieldUpdateOperationsInput | $Enums.KycStatus
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  panVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  panName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aadhaarVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aadhaarName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.UserUpdateOneRequiredWithoutKycRequestsNestedInput
+}
+
+export type KycRequestUncheckedUpdateWithoutDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarLast4?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  pincode?: Prisma.StringFieldUpdateOperationsInput | string
+  shopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  status?: Prisma.EnumKycStatusFieldUpdateOperationsInput | $Enums.KycStatus
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  panVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  panName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aadhaarVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aadhaarName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type KycRequestCreateManyUserInput = {
+  id?: string
+  aadhaarNumber?: string | null
+  aadhaarLast4?: string
+  aadhaarEncrypted?: string | null
+  aadhaarHash?: string | null
+  panNumber: string
+  fullName?: string
+  dateOfBirth?: Date | string | null
+  address?: string
+  pincode?: string
+  shopName?: string | null
+  status?: $Enums.KycStatus
+  remarks?: string | null
+  reviewedById?: string | null
+  reviewedAt?: Date | string | null
+  autoApproved?: boolean
+  panVerified?: boolean | null
+  panName?: string | null
+  panNameScore?: number | null
+  aadhaarVerified?: boolean
+  aadhaarName?: string | null
+  aadhaarNameScore?: number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
 }
 
 export type KycRequestUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  aadhaarNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarLast4?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  pincode?: Prisma.StringFieldUpdateOperationsInput | string
+  shopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumKycStatusFieldUpdateOperationsInput | $Enums.KycStatus
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  panVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  panName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aadhaarVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aadhaarName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.KycDocumentUpdateManyWithoutKycRequestNestedInput
 }
 
 export type KycRequestUncheckedUpdateWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  aadhaarNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarLast4?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  pincode?: Prisma.StringFieldUpdateOperationsInput | string
+  shopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumKycStatusFieldUpdateOperationsInput | $Enums.KycStatus
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  panVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  panName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aadhaarVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aadhaarName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.KycDocumentUncheckedUpdateManyWithoutKycRequestNestedInput
 }
 
 export type KycRequestUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
-  aadhaarNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarNumber?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarLast4?: Prisma.StringFieldUpdateOperationsInput | string
+  aadhaarEncrypted?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarHash?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   panNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  dateOfBirth?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  address?: Prisma.StringFieldUpdateOperationsInput | string
+  pincode?: Prisma.StringFieldUpdateOperationsInput | string
+  shopName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   status?: Prisma.EnumKycStatusFieldUpdateOperationsInput | $Enums.KycStatus
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   reviewedById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  reviewedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  autoApproved?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  panVerified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  panName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  panNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  aadhaarVerified?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  aadhaarName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  aadhaarNameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  ekycData?: Prisma.NullableJsonNullValueInput | runtime.InputJsonValue
+  verificationNote?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type KycRequestCountOutputType
+ */
+
+export type KycRequestCountOutputType = {
+  documents: number
+}
+
+export type KycRequestCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  documents?: boolean | KycRequestCountOutputTypeCountDocumentsArgs
+}
+
+/**
+ * KycRequestCountOutputType without action
+ */
+export type KycRequestCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KycRequestCountOutputType
+   */
+  select?: Prisma.KycRequestCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * KycRequestCountOutputType without action
+ */
+export type KycRequestCountOutputTypeCountDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.KycDocumentWhereInput
+}
 
 
 export type KycRequestSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
   aadhaarNumber?: boolean
+  aadhaarLast4?: boolean
+  aadhaarEncrypted?: boolean
+  aadhaarHash?: boolean
   panNumber?: boolean
+  fullName?: boolean
+  dateOfBirth?: boolean
+  address?: boolean
+  pincode?: boolean
+  shopName?: boolean
   status?: boolean
   remarks?: boolean
   reviewedById?: boolean
+  reviewedAt?: boolean
+  autoApproved?: boolean
+  panVerified?: boolean
+  panName?: boolean
+  panNameScore?: boolean
+  aadhaarVerified?: boolean
+  aadhaarName?: boolean
+  aadhaarNameScore?: boolean
+  ekycData?: boolean
+  verificationNote?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  documents?: boolean | Prisma.KycRequest$documentsArgs<ExtArgs>
+  _count?: boolean | Prisma.KycRequestCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["kycRequest"]>
 
 export type KycRequestSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   userId?: boolean
   aadhaarNumber?: boolean
+  aadhaarLast4?: boolean
+  aadhaarEncrypted?: boolean
+  aadhaarHash?: boolean
   panNumber?: boolean
+  fullName?: boolean
+  dateOfBirth?: boolean
+  address?: boolean
+  pincode?: boolean
+  shopName?: boolean
   status?: boolean
   remarks?: boolean
   reviewedById?: boolean
+  reviewedAt?: boolean
+  autoApproved?: boolean
+  panVerified?: boolean
+  panName?: boolean
+  panNameScore?: boolean
+  aadhaarVerified?: boolean
+  aadhaarName?: boolean
+  aadhaarNameScore?: boolean
+  ekycData?: boolean
+  verificationNote?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -586,10 +1391,28 @@ export type KycRequestSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   id?: boolean
   userId?: boolean
   aadhaarNumber?: boolean
+  aadhaarLast4?: boolean
+  aadhaarEncrypted?: boolean
+  aadhaarHash?: boolean
   panNumber?: boolean
+  fullName?: boolean
+  dateOfBirth?: boolean
+  address?: boolean
+  pincode?: boolean
+  shopName?: boolean
   status?: boolean
   remarks?: boolean
   reviewedById?: boolean
+  reviewedAt?: boolean
+  autoApproved?: boolean
+  panVerified?: boolean
+  panName?: boolean
+  panNameScore?: boolean
+  aadhaarVerified?: boolean
+  aadhaarName?: boolean
+  aadhaarNameScore?: boolean
+  ekycData?: boolean
+  verificationNote?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -599,17 +1422,37 @@ export type KycRequestSelectScalar = {
   id?: boolean
   userId?: boolean
   aadhaarNumber?: boolean
+  aadhaarLast4?: boolean
+  aadhaarEncrypted?: boolean
+  aadhaarHash?: boolean
   panNumber?: boolean
+  fullName?: boolean
+  dateOfBirth?: boolean
+  address?: boolean
+  pincode?: boolean
+  shopName?: boolean
   status?: boolean
   remarks?: boolean
   reviewedById?: boolean
+  reviewedAt?: boolean
+  autoApproved?: boolean
+  panVerified?: boolean
+  panName?: boolean
+  panNameScore?: boolean
+  aadhaarVerified?: boolean
+  aadhaarName?: boolean
+  aadhaarNameScore?: boolean
+  ekycData?: boolean
+  verificationNote?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type KycRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "aadhaarNumber" | "panNumber" | "status" | "remarks" | "reviewedById" | "createdAt" | "updatedAt", ExtArgs["result"]["kycRequest"]>
+export type KycRequestOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "userId" | "aadhaarNumber" | "aadhaarLast4" | "aadhaarEncrypted" | "aadhaarHash" | "panNumber" | "fullName" | "dateOfBirth" | "address" | "pincode" | "shopName" | "status" | "remarks" | "reviewedById" | "reviewedAt" | "autoApproved" | "panVerified" | "panName" | "panNameScore" | "aadhaarVerified" | "aadhaarName" | "aadhaarNameScore" | "ekycData" | "verificationNote" | "createdAt" | "updatedAt", ExtArgs["result"]["kycRequest"]>
 export type KycRequestInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
+  documents?: boolean | Prisma.KycRequest$documentsArgs<ExtArgs>
+  _count?: boolean | Prisma.KycRequestCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type KycRequestIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   user?: boolean | Prisma.UserDefaultArgs<ExtArgs>
@@ -622,15 +1465,34 @@ export type $KycRequestPayload<ExtArgs extends runtime.Types.Extensions.Internal
   name: "KycRequest"
   objects: {
     user: Prisma.$UserPayload<ExtArgs>
+    documents: Prisma.$KycDocumentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     userId: string
-    aadhaarNumber: string
+    aadhaarNumber: string | null
+    aadhaarLast4: string
+    aadhaarEncrypted: string | null
+    aadhaarHash: string | null
     panNumber: string
+    fullName: string
+    dateOfBirth: Date | null
+    address: string
+    pincode: string
+    shopName: string | null
     status: $Enums.KycStatus
     remarks: string | null
     reviewedById: string | null
+    reviewedAt: Date | null
+    autoApproved: boolean
+    panVerified: boolean | null
+    panName: string | null
+    panNameScore: number | null
+    aadhaarVerified: boolean
+    aadhaarName: string | null
+    aadhaarNameScore: number | null
+    ekycData: runtime.JsonValue | null
+    verificationNote: string | null
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["kycRequest"]>
@@ -1028,6 +1890,7 @@ readonly fields: KycRequestFieldRefs;
 export interface Prisma__KycRequestClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   user<T extends Prisma.UserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.UserDefaultArgs<ExtArgs>>): Prisma.Prisma__UserClient<runtime.Types.Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  documents<T extends Prisma.KycRequest$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.KycRequest$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KycDocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1060,10 +1923,28 @@ export interface KycRequestFieldRefs {
   readonly id: Prisma.FieldRef<"KycRequest", 'String'>
   readonly userId: Prisma.FieldRef<"KycRequest", 'String'>
   readonly aadhaarNumber: Prisma.FieldRef<"KycRequest", 'String'>
+  readonly aadhaarLast4: Prisma.FieldRef<"KycRequest", 'String'>
+  readonly aadhaarEncrypted: Prisma.FieldRef<"KycRequest", 'String'>
+  readonly aadhaarHash: Prisma.FieldRef<"KycRequest", 'String'>
   readonly panNumber: Prisma.FieldRef<"KycRequest", 'String'>
+  readonly fullName: Prisma.FieldRef<"KycRequest", 'String'>
+  readonly dateOfBirth: Prisma.FieldRef<"KycRequest", 'DateTime'>
+  readonly address: Prisma.FieldRef<"KycRequest", 'String'>
+  readonly pincode: Prisma.FieldRef<"KycRequest", 'String'>
+  readonly shopName: Prisma.FieldRef<"KycRequest", 'String'>
   readonly status: Prisma.FieldRef<"KycRequest", 'KycStatus'>
   readonly remarks: Prisma.FieldRef<"KycRequest", 'String'>
   readonly reviewedById: Prisma.FieldRef<"KycRequest", 'String'>
+  readonly reviewedAt: Prisma.FieldRef<"KycRequest", 'DateTime'>
+  readonly autoApproved: Prisma.FieldRef<"KycRequest", 'Boolean'>
+  readonly panVerified: Prisma.FieldRef<"KycRequest", 'Boolean'>
+  readonly panName: Prisma.FieldRef<"KycRequest", 'String'>
+  readonly panNameScore: Prisma.FieldRef<"KycRequest", 'Int'>
+  readonly aadhaarVerified: Prisma.FieldRef<"KycRequest", 'Boolean'>
+  readonly aadhaarName: Prisma.FieldRef<"KycRequest", 'String'>
+  readonly aadhaarNameScore: Prisma.FieldRef<"KycRequest", 'Int'>
+  readonly ekycData: Prisma.FieldRef<"KycRequest", 'Json'>
+  readonly verificationNote: Prisma.FieldRef<"KycRequest", 'String'>
   readonly createdAt: Prisma.FieldRef<"KycRequest", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"KycRequest", 'DateTime'>
 }
@@ -1464,6 +2345,30 @@ export type KycRequestDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.In
    * Limit how many KycRequests to delete.
    */
   limit?: number
+}
+
+/**
+ * KycRequest.documents
+ */
+export type KycRequest$documentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the KycDocument
+   */
+  select?: Prisma.KycDocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the KycDocument
+   */
+  omit?: Prisma.KycDocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.KycDocumentInclude<ExtArgs> | null
+  where?: Prisma.KycDocumentWhereInput
+  orderBy?: Prisma.KycDocumentOrderByWithRelationInput | Prisma.KycDocumentOrderByWithRelationInput[]
+  cursor?: Prisma.KycDocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.KycDocumentScalarFieldEnum | Prisma.KycDocumentScalarFieldEnum[]
 }
 
 /**

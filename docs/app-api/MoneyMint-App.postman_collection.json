@@ -5,7 +5,7 @@
       "description": "",
       "item": [
         {
-          "id": "0bbac249-d7d1-4b15-a908-645f71505b29",
+          "id": "9e9dee88-01d5-4bb3-ab77-8fb153884d50",
           "name": "Send a login OTP to a registered mobile number",
           "request": {
             "name": "Send a login OTP to a registered mobile number",
@@ -50,7 +50,7 @@
           },
           "response": [
             {
-              "id": "444f7882-35de-4187-922c-c615ecb117d0",
+              "id": "28c1d598-4a82-47f4-9fd2-c3618a56a994",
               "name": "OTP sent",
               "originalRequest": {
                 "url": {
@@ -108,8 +108,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "a2a0dcc2-f25e-4605-a348-b4d8010df82d",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "08ea23dc-532d-480b-bb61-5365f5b3d6cc",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -166,7 +166,7 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "e81a7ace-9abe-47c5-884d-557e4ac3f7f1",
+              "id": "12b8f794-533b-46f0-b82f-c86628543321",
               "name": "Number not registered (accounts are created by a distributor)",
               "originalRequest": {
                 "url": {
@@ -224,7 +224,7 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "450b11b9-f41b-4f18-b03a-45fb65f4c224",
+              "id": "099c8dfa-4176-4664-b79f-be1f9ffb6c6f",
               "name": "Asked again too soon",
               "originalRequest": {
                 "url": {
@@ -280,6 +280,64 @@
               "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "23944cc7-922e-44c0-9711-d9be7c8c66a3",
+              "name": "SMS could not be sent (gateway refused or unreachable); the OTP was discarded, retry at once",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "auth",
+                    "otp",
+                    "request"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Gateway",
+              "code": 502,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
             }
           ],
           "event": [],
@@ -288,7 +346,7 @@
           }
         },
         {
-          "id": "994eeeb5-5d96-4e20-a4fc-04f6b7a5f309",
+          "id": "ea5fdffe-49c5-4e92-8f91-df5e329097eb",
           "name": "Verify the OTP and get a session token",
           "request": {
             "name": "Verify the OTP and get a session token",
@@ -330,8 +388,8 @@
           },
           "response": [
             {
-              "id": "e8a7102c-bf5b-49e6-b72a-bd7f8703beef",
-              "name": "Logged in \u2014 store `token` securely and send it as Bearer",
+              "id": "daba8d60-7d76-4451-b4ec-903592a031c3",
+              "name": "Logged in — store `token` securely and send it as Bearer",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -383,12 +441,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"token\": \"<string>\",\n  \"user\": {\n    \"id\": \"<string>\",\n    \"name\": \"<string>\",\n    \"phone\": \"<string>\",\n    \"role\": \"MASTER_DISTRIBUTOR\",\n    \"apiEnabled\": \"<boolean>\",\n    \"email\": \"<string,null>\"\n  }\n}",
+              "body": "{\n  \"token\": \"<string>\",\n  \"user\": {\n    \"id\": \"<string>\",\n    \"name\": \"<string>\",\n    \"phone\": \"<string>\",\n    \"role\": \"ADMIN\",\n    \"apiEnabled\": \"<boolean>\",\n    \"email\": \"<string,null>\"\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "2519b92c-6cd7-4613-9b12-e5274e401e96",
+              "id": "b78c73fc-b0b4-4d68-94df-f8d5010ba8a2",
               "name": "Wrong or expired OTP",
               "originalRequest": {
                 "url": {
@@ -446,8 +504,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "42281226-852a-476d-ad9b-90109cf29447",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "7ca77eab-87fb-44c4-8d67-6c7bae3cb1fa",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -521,7 +579,7 @@
           }
         },
         {
-          "id": "bee851d4-8f15-4d54-b09f-ead524599021",
+          "id": "7e8842aa-36a6-4038-85c7-a7bb218c93b3",
           "name": "Login with mobile number + password (alternative to OTP)",
           "request": {
             "name": "Login with mobile number + password (alternative to OTP)",
@@ -562,8 +620,8 @@
           },
           "response": [
             {
-              "id": "cf6dbe62-c37e-4997-b309-a91900ef2067",
-              "name": "Logged in \u2014 store `token` securely and send it as Bearer",
+              "id": "4d710dc7-23e2-4c6c-a9c4-d0cad382aa0e",
+              "name": "Logged in — store `token` securely and send it as Bearer",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -614,12 +672,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"token\": \"<string>\",\n  \"user\": {\n    \"id\": \"<string>\",\n    \"name\": \"<string>\",\n    \"phone\": \"<string>\",\n    \"role\": \"MASTER_DISTRIBUTOR\",\n    \"apiEnabled\": \"<boolean>\",\n    \"email\": \"<string,null>\"\n  }\n}",
+              "body": "{\n  \"token\": \"<string>\",\n  \"user\": {\n    \"id\": \"<string>\",\n    \"name\": \"<string>\",\n    \"phone\": \"<string>\",\n    \"role\": \"ADMIN\",\n    \"apiEnabled\": \"<boolean>\",\n    \"email\": \"<string,null>\"\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "8bf64749-5ffb-4904-af5c-a580b9f4d1dc",
+              "id": "8c261b6e-d2f5-4b18-8a1e-9f089b541781",
               "name": "Wrong phone or password",
               "originalRequest": {
                 "url": {
@@ -676,7 +734,7 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "68f1035f-26fa-4290-8acd-0e8e41eb1f92",
+              "id": "d4b123b2-3e85-4c29-997b-d8da6d81ff6c",
               "name": "Account suspended/inactive",
               "originalRequest": {
                 "url": {
@@ -750,10 +808,10 @@
           }
         },
         {
-          "id": "d2ffb218-5c41-4a66-9dc7-1e16595cd87b",
-          "name": "Forgot password \u2014 send a reset OTP",
+          "id": "13b2de93-d9e8-4e82-9979-1f424e3baa17",
+          "name": "Forgot password — send a reset OTP",
           "request": {
-            "name": "Forgot password \u2014 send a reset OTP",
+            "name": "Forgot password — send a reset OTP",
             "description": {
               "content": "Always answers the same way, whether or not the number is registered.",
               "type": "text/plain"
@@ -795,7 +853,7 @@
           },
           "response": [
             {
-              "id": "bb752720-44b4-47c1-b66d-7b9811c90ba6",
+              "id": "65a9d18d-0bf3-4a18-929b-b17cf7c4f222",
               "name": "OTP sent",
               "originalRequest": {
                 "url": {
@@ -853,8 +911,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "6075ff2c-74cb-491c-a66d-013f21ebdef7",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "f971493f-2325-467f-94b3-16a23a30f787",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -909,6 +967,64 @@
               "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "ddf5afff-d190-4df8-8731-1f3e8768e00d",
+              "name": "SMS could not be sent; retry at once",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "auth",
+                    "password",
+                    "reset-request"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"phone\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Gateway",
+              "code": 502,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
             }
           ],
           "event": [],
@@ -917,7 +1033,7 @@
           }
         },
         {
-          "id": "7220fdca-798b-49f3-8de3-14d4a92372ff",
+          "id": "47a64f90-933d-4c08-b66c-a88095cc08da",
           "name": "Set a new password with the reset OTP (logs out all devices)",
           "request": {
             "name": "Set a new password with the reset OTP (logs out all devices)",
@@ -959,7 +1075,7 @@
           },
           "response": [
             {
-              "id": "f55cd189-4f00-4deb-8c2e-f1cbae5fd234",
+              "id": "ccf03035-4695-4d7b-ab74-183fdfcbf314",
               "name": "Done",
               "originalRequest": {
                 "url": {
@@ -1017,8 +1133,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "db211cb3-9f39-47eb-b580-9701f76be26b",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "7a3bc948-19e4-4e32-9c68-2866d424883d",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1081,7 +1197,7 @@
           }
         },
         {
-          "id": "6c63cb12-de9b-4890-be89-12cdbac7fb02",
+          "id": "f0965dab-9220-4a0f-ba81-1a3ddb8ce955",
           "name": "Current user (use on app start to check a saved token)",
           "request": {
             "name": "Current user (use on app start to check a saved token)",
@@ -1109,7 +1225,7 @@
           },
           "response": [
             {
-              "id": "96938277-58e0-46eb-842b-bc9ab6307352",
+              "id": "0ae81df9-81e3-4b40-8463-369ad396b5a0",
               "name": "Logged-in user",
               "originalRequest": {
                 "url": {
@@ -1148,13 +1264,13 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": \"<string>\",\n  \"name\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"role\": \"MASTER_DISTRIBUTOR\",\n  \"apiEnabled\": \"<boolean>\",\n  \"email\": \"<string,null>\",\n  \"kycStatus\": \"PENDING\",\n  \"walletBalance\": \"<string,number>\"\n}",
+              "body": "{\n  \"id\": \"<string>\",\n  \"name\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"role\": \"DISTRIBUTOR\",\n  \"apiEnabled\": \"<boolean>\",\n  \"email\": \"<string,null>\",\n  \"kycStatus\": \"NOT_SUBMITTED\",\n  \"walletBalance\": \"<string,number>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "89539c40-dc76-46eb-89b3-a8be6684c483",
-              "name": "Session missing/expired/revoked \u2014 go to login",
+              "id": "3c8dd99e-11d3-4840-aca0-22db32fe514e",
+              "name": "Session missing/expired/revoked — go to login",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1203,7 +1319,7 @@
           }
         },
         {
-          "id": "6d7c5d88-1dc5-43cd-8c9e-4177c06555b5",
+          "id": "e8966d86-1779-4cc3-8a94-906febd8497c",
           "name": "Update profile (email). Name and mobile are changed by the distributor/admin.",
           "request": {
             "name": "Update profile (email). Name and mobile are changed by the distributor/admin.",
@@ -1244,7 +1360,7 @@
           },
           "response": [
             {
-              "id": "975f39b8-f4f4-4115-baa9-b6b0d6ff44b3",
+              "id": "c12dc171-59f3-4c9b-b0bf-a8cfd0999c2f",
               "name": "Updated user",
               "originalRequest": {
                 "url": {
@@ -1296,13 +1412,13 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"id\": \"<string>\",\n  \"name\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"role\": \"ADMIN\",\n  \"apiEnabled\": \"<boolean>\",\n  \"email\": \"<string,null>\"\n}",
+              "body": "{\n  \"id\": \"<string>\",\n  \"name\": \"<string>\",\n  \"phone\": \"<string>\",\n  \"role\": \"RETAILER\",\n  \"apiEnabled\": \"<boolean>\",\n  \"email\": \"<string,null>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "ea702341-2229-4e22-a4ee-714df95a9ff7",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "adeef8bb-b850-4915-b155-cdb19d34fe68",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1364,7 +1480,7 @@
           }
         },
         {
-          "id": "c57dd485-a496-45f3-a2ca-59be4157c2db",
+          "id": "1774d74e-e8d3-4ce9-be99-ec1668795292",
           "name": "Log out every device (invalidates all tokens, including this one)",
           "request": {
             "name": "Log out every device (invalidates all tokens, including this one)",
@@ -1392,7 +1508,7 @@
           },
           "response": [
             {
-              "id": "2efb69ee-b03c-44ad-87d5-13473e17c439",
+              "id": "3edb819b-2de2-4b4c-8f57-037ec0eae8f8",
               "name": "Done",
               "originalRequest": {
                 "url": {
@@ -1442,7 +1558,7 @@
           }
         },
         {
-          "id": "94e29d63-52d7-4d1b-b96a-23c7f3c44867",
+          "id": "1e42ee33-bf9a-46db-b11d-7e95465acf62",
           "name": "Last 20 successful logins",
           "request": {
             "name": "Last 20 successful logins",
@@ -1470,7 +1586,7 @@
           },
           "response": [
             {
-              "id": "b3ae91a2-5fbf-4173-a6b4-0a4cf159813f",
+              "id": "1f26e78c-57e2-4bf8-95e7-f07c392299fe",
               "name": "Logins",
               "originalRequest": {
                 "url": {
@@ -1520,7 +1636,7 @@
           }
         },
         {
-          "id": "0ec6f39a-da98-43f0-bda4-f22fa2eba62c",
+          "id": "07f00776-83ec-4823-bc5a-a488801d00da",
           "name": "Whether a transaction PIN is set / required",
           "request": {
             "name": "Whether a transaction PIN is set / required",
@@ -1549,7 +1665,7 @@
           },
           "response": [
             {
-              "id": "29e2312e-69b1-4174-89b1-a8db23584571",
+              "id": "ebcdf796-2199-4fc1-b8b4-466a0a21ed9f",
               "name": "PIN state",
               "originalRequest": {
                 "url": {
@@ -1600,7 +1716,7 @@
           }
         },
         {
-          "id": "a953923e-206b-4793-8e1e-3501002aa656",
+          "id": "e4874865-13a5-48af-92dc-471cc7cea803",
           "name": "Set the first PIN, or change it (changing needs currentPin)",
           "request": {
             "name": "Set the first PIN, or change it (changing needs currentPin)",
@@ -1630,7 +1746,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"pin\": \"775567\",\n  \"currentPin\": \"<string>\"\n}",
+              "raw": "{\n  \"pin\": \"09891\",\n  \"currentPin\": \"<string>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -1642,7 +1758,7 @@
           },
           "response": [
             {
-              "id": "d47ea319-af02-404a-8df2-9dc465e04dbd",
+              "id": "171dfec7-fed2-4bd1-8f71-08dcbd3eaf59",
               "name": "Done",
               "originalRequest": {
                 "url": {
@@ -1678,7 +1794,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"pin\": \"775567\",\n  \"currentPin\": \"<string>\"\n}",
+                  "raw": "{\n  \"pin\": \"09891\",\n  \"currentPin\": \"<string>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -1700,8 +1816,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "bce36cab-fe44-466f-812b-b7c35ec2b7ba",
-              "name": "PIN problem \u2014 code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
+              "id": "4252cab3-e1cc-45d1-aaf9-c86f4af5d462",
+              "name": "PIN problem — code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1736,7 +1852,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"pin\": \"775567\",\n  \"currentPin\": \"<string>\"\n}",
+                  "raw": "{\n  \"pin\": \"09891\",\n  \"currentPin\": \"<string>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -1758,8 +1874,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "31f30083-06fa-4bc8-95a7-0195774967cd",
-              "name": "PIN problem \u2014 code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
+              "id": "967b062f-3799-4d34-95ec-b84c13696446",
+              "name": "PIN problem — code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1794,7 +1910,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"pin\": \"775567\",\n  \"currentPin\": \"<string>\"\n}",
+                  "raw": "{\n  \"pin\": \"09891\",\n  \"currentPin\": \"<string>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -1822,7 +1938,7 @@
           }
         },
         {
-          "id": "830ee09b-bc95-4ab5-9905-dd2126cf9ceb",
+          "id": "87292310-e41f-4c30-99e9-dd5501937524",
           "name": "Turn PIN on/off for payments (turning off needs the PIN)",
           "request": {
             "name": "Turn PIN on/off for payments (turning off needs the PIN)",
@@ -1864,7 +1980,7 @@
           },
           "response": [
             {
-              "id": "5fbf141e-ae2b-49a4-a7ee-9bc730c9ca32",
+              "id": "cb8c421d-065e-4a08-b984-79388f7c52cf",
               "name": "New state",
               "originalRequest": {
                 "url": {
@@ -1922,8 +2038,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "d6a7f4c2-5360-4b55-8f1f-70d858b79259",
-              "name": "PIN problem \u2014 code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
+              "id": "93488c0c-142b-4759-ac5f-139abaef3710",
+              "name": "PIN problem — code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -1980,8 +2096,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "baf2bae0-be72-4ca7-8a55-dd232d23d2bc",
-              "name": "PIN problem \u2014 code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
+              "id": "0d15fbba-666c-406e-a7ac-c478a5a566e1",
+              "name": "PIN problem — code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2044,10 +2160,10 @@
           }
         },
         {
-          "id": "2823015a-696b-4ec1-9def-cdf8f6468bc7",
-          "name": "Forgot PIN \u2014 send an OTP to the account's mobile",
+          "id": "3bc8b669-4a64-489b-8136-a4c3fa026e51",
+          "name": "Forgot PIN — send an OTP to the account's mobile",
           "request": {
-            "name": "Forgot PIN \u2014 send an OTP to the account's mobile",
+            "name": "Forgot PIN — send an OTP to the account's mobile",
             "description": {},
             "url": {
               "path": [
@@ -2073,7 +2189,7 @@
           },
           "response": [
             {
-              "id": "1088887c-170a-4343-b92e-c7e9ce51108c",
+              "id": "8603ee34-f3a1-4352-bddd-72389ee39a2f",
               "name": "OTP sent",
               "originalRequest": {
                 "url": {
@@ -2118,8 +2234,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "13fd9976-32ed-46a2-b7b2-33afbdf3f9da",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "9cbd05cc-8357-4d00-ab60-5f65e375e0e8",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2161,6 +2277,51 @@
               "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "b161eda7-93f2-4737-b6c1-eddeb4ffc1cd",
+              "name": "SMS could not be sent; retry at once",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "auth",
+                    "pin",
+                    "reset-request"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {}
+              },
+              "status": "Bad Gateway",
+              "code": 502,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
             }
           ],
           "event": [],
@@ -2169,7 +2330,7 @@
           }
         },
         {
-          "id": "8d001e93-6877-48d5-a21a-b333d227d92b",
+          "id": "54b06532-9111-4b38-91d5-179412c8dbbb",
           "name": "Set a new PIN using the OTP (also clears a PIN lockout)",
           "request": {
             "name": "Set a new PIN using the OTP (also clears a PIN lockout)",
@@ -2199,7 +2360,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"otp\": \"<string>\",\n  \"newPin\": \"892726\"\n}",
+              "raw": "{\n  \"otp\": \"<string>\",\n  \"newPin\": \"911545\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -2211,7 +2372,7 @@
           },
           "response": [
             {
-              "id": "3c80b38d-a283-46aa-b96f-e3c2776be4b3",
+              "id": "869c7357-f91b-4d73-b962-d2d2474f5803",
               "name": "Done",
               "originalRequest": {
                 "url": {
@@ -2247,7 +2408,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"otp\": \"<string>\",\n  \"newPin\": \"892726\"\n}",
+                  "raw": "{\n  \"otp\": \"<string>\",\n  \"newPin\": \"911545\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -2269,8 +2430,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "ab5878c4-b19f-4f46-ab93-243ade97af07",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "f0ddf555-ffd4-4834-bfbe-b9d333b133df",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -2305,7 +2466,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"otp\": \"<string>\",\n  \"newPin\": \"892726\"\n}",
+                  "raw": "{\n  \"otp\": \"<string>\",\n  \"newPin\": \"911545\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -2339,10 +2500,10 @@
       "description": "",
       "item": [
         {
-          "id": "d90dcac4-b193-41ab-9dd1-3c1595a5f819",
-          "name": "Startup config \u2014 version gate, maintenance notice, support contacts",
+          "id": "f890956c-47d5-4878-bef3-2628ff06720a",
+          "name": "Startup config — version gate, maintenance notice, support contacts",
           "request": {
-            "name": "Startup config \u2014 version gate, maintenance notice, support contacts",
+            "name": "Startup config — version gate, maintenance notice, support contacts",
             "description": {
               "content": "Call on every app start, before login. If the app's version < `minVersion` show a\nblocking \"Update required\" screen (button opens `updateUrl`); if < `latestVersion`\nshow an optional update prompt. If `maintenance.active`, show `maintenance.message`.\n",
               "type": "text/plain"
@@ -2370,7 +2531,7 @@
           },
           "response": [
             {
-              "id": "3f0eb918-c01f-4133-b90d-bb0c52afbd1a",
+              "id": "1098f55a-a6dc-485c-a5ed-0b7d30b8d456",
               "name": "Config",
               "originalRequest": {
                 "url": {
@@ -2420,7 +2581,7 @@
           }
         },
         {
-          "id": "591c462f-2918-461b-bdaf-228a5d4800da",
+          "id": "9338ca78-2953-4229-ad26-4610d74d9839",
           "name": "Register this device's FCM push token (after login and on token refresh)",
           "request": {
             "name": "Register this device's FCM push token (after login and on token refresh)",
@@ -2461,7 +2622,7 @@
           },
           "response": [
             {
-              "id": "c3f59452-a828-4baf-b4d8-b6c22d297220",
+              "id": "ab3faec1-c55e-4f94-b6e2-7b3d62d36c48",
               "name": "Done",
               "originalRequest": {
                 "url": {
@@ -2524,7 +2685,7 @@
           }
         },
         {
-          "id": "6799d8fc-7ed6-41b1-8e19-99f1465c04f0",
+          "id": "42bf8d18-d21c-4f7a-9190-90d1f1375bd3",
           "name": "Remove this device's token (call on logout, before dropping the session token)",
           "request": {
             "name": "Remove this device's token (call on logout, before dropping the session token)",
@@ -2565,7 +2726,7 @@
           },
           "response": [
             {
-              "id": "9050682a-df99-426f-8981-61eb179e721e",
+              "id": "1f4dcaaf-04b1-4348-973d-556092afff00",
               "name": "Done",
               "originalRequest": {
                 "url": {
@@ -2634,7 +2795,7 @@
       "description": "",
       "item": [
         {
-          "id": "30a1e832-2881-47b2-8806-8aedc416ec0b",
+          "id": "683c4e98-469e-4ce4-a9f4-0fc261431ab4",
           "name": "Wallet balance",
           "request": {
             "name": "Wallet balance",
@@ -2662,7 +2823,7 @@
           },
           "response": [
             {
-              "id": "3d1b488b-4533-47f1-9fa2-126377f46f4f",
+              "id": "3fcbb240-dda2-496f-ac57-e9a8f4e1e1f9",
               "name": "Balance",
               "originalRequest": {
                 "url": {
@@ -2712,7 +2873,7 @@
           }
         },
         {
-          "id": "f8e1adad-77c3-4419-b23c-6a7e31283a9a",
+          "id": "3e673eef-f65d-493e-84d5-38c42f679aad",
           "name": "Account statement (every credit/debit), newest first",
           "request": {
             "name": "Account statement (every credit/debit), newest first",
@@ -2760,7 +2921,7 @@
                     "type": "text/plain"
                   },
                   "key": "referenceType",
-                  "value": "RENT"
+                  "value": "FUND_TRANSFER"
                 },
                 {
                   "disabled": false,
@@ -2795,7 +2956,7 @@
           },
           "response": [
             {
-              "id": "ee3f3507-f076-43a0-971d-e50099880369",
+              "id": "61f9aa64-4d70-45ce-92cd-594fabb396c0",
               "name": "Page of entries",
               "originalRequest": {
                 "url": {
@@ -2841,7 +3002,7 @@
                         "type": "text/plain"
                       },
                       "key": "referenceType",
-                      "value": "RENT"
+                      "value": "FUND_TRANSFER"
                     },
                     {
                       "disabled": false,
@@ -2889,7 +3050,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"entries\": [\n    {\n      \"id\": \"<string>\",\n      \"type\": \"CREDIT\",\n      \"amount\": \"<string,number>\",\n      \"balanceAfter\": \"<string,number>\",\n      \"referenceType\": \"FUND_TRANSFER\",\n      \"createdAt\": \"<dateTime>\",\n      \"referenceId\": \"<string,null>\",\n      \"description\": \"<string,null>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"type\": \"CREDIT\",\n      \"amount\": \"<string,number>\",\n      \"balanceAfter\": \"<string,number>\",\n      \"referenceType\": \"RECHARGE\",\n      \"createdAt\": \"<dateTime>\",\n      \"referenceId\": \"<string,null>\",\n      \"description\": \"<string,null>\"\n    }\n  ],\n  \"total\": \"<integer>\",\n  \"page\": \"<integer>\",\n  \"pageSize\": \"<integer>\"\n}",
+              "body": "{\n  \"entries\": [\n    {\n      \"id\": \"<string>\",\n      \"type\": \"DEBIT\",\n      \"amount\": \"<string,number>\",\n      \"balanceAfter\": \"<string,number>\",\n      \"referenceType\": \"RENT\",\n      \"createdAt\": \"<dateTime>\",\n      \"referenceId\": \"<string,null>\",\n      \"description\": \"<string,null>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"type\": \"CREDIT\",\n      \"amount\": \"<string,number>\",\n      \"balanceAfter\": \"<string,number>\",\n      \"referenceType\": \"REFUND\",\n      \"createdAt\": \"<dateTime>\",\n      \"referenceId\": \"<string,null>\",\n      \"description\": \"<string,null>\"\n    }\n  ],\n  \"total\": \"<integer>\",\n  \"page\": \"<integer>\",\n  \"pageSize\": \"<integer>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -2900,7 +3061,7 @@
           }
         },
         {
-          "id": "6aeb7f74-8d13-4052-b8b3-44ba623783f0",
+          "id": "21f34be5-f635-426c-ab0f-bf825c584aad",
           "name": "Total cashback earned + recent cashback entries",
           "request": {
             "name": "Total cashback earned + recent cashback entries",
@@ -2928,7 +3089,7 @@
           },
           "response": [
             {
-              "id": "ccb86481-4b60-40c1-a0ac-9c8086aaa4d4",
+              "id": "98664f9b-4edf-4f38-9beb-c1d57ca5b71a",
               "name": "Cashback",
               "originalRequest": {
                 "url": {
@@ -2967,7 +3128,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"totalCashback\": \"<string,number>\",\n  \"entries\": [\n    {\n      \"id\": \"<string>\",\n      \"type\": \"CREDIT\",\n      \"amount\": \"<string,number>\",\n      \"balanceAfter\": \"<string,number>\",\n      \"referenceType\": \"REFERRAL_REWARD\",\n      \"createdAt\": \"<dateTime>\",\n      \"referenceId\": \"<string,null>\",\n      \"description\": \"<string,null>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"type\": \"CREDIT\",\n      \"amount\": \"<string,number>\",\n      \"balanceAfter\": \"<string,number>\",\n      \"referenceType\": \"AEPS\",\n      \"createdAt\": \"<dateTime>\",\n      \"referenceId\": \"<string,null>\",\n      \"description\": \"<string,null>\"\n    }\n  ]\n}",
+              "body": "{\n  \"totalCashback\": \"<string,number>\",\n  \"entries\": [\n    {\n      \"id\": \"<string>\",\n      \"type\": \"CREDIT\",\n      \"amount\": \"<string,number>\",\n      \"balanceAfter\": \"<string,number>\",\n      \"referenceType\": \"REFUND\",\n      \"createdAt\": \"<dateTime>\",\n      \"referenceId\": \"<string,null>\",\n      \"description\": \"<string,null>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"type\": \"CREDIT\",\n      \"amount\": \"<string,number>\",\n      \"balanceAfter\": \"<string,number>\",\n      \"referenceType\": \"GATEWAY_CHARGE\",\n      \"createdAt\": \"<dateTime>\",\n      \"referenceId\": \"<string,null>\",\n      \"description\": \"<string,null>\"\n    }\n  ]\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -2984,7 +3145,7 @@
       "description": "",
       "item": [
         {
-          "id": "52b36e92-cb4a-4cb7-b1c0-cfedec10b152",
+          "id": "bdc2213b-8809-4a06-82fa-e2ceef429cab",
           "name": "Whether online top-up is available, which gateway, limits and charges",
           "request": {
             "name": "Whether online top-up is available, which gateway, limits and charges",
@@ -3013,7 +3174,7 @@
           },
           "response": [
             {
-              "id": "d446f4f6-6b6c-44d8-b8d6-360d7f56d5bf",
+              "id": "c352ca62-76b6-43a6-9afe-fff8fc5695b0",
               "name": "Config",
               "originalRequest": {
                 "url": {
@@ -3053,7 +3214,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"enabled\": \"<boolean>\",\n  \"limits\": {\n    \"min\": \"<number>\",\n    \"max\": \"<number>\"\n  },\n  \"chargePercents\": {\n    \"incididunt3a4\": \"<number>\",\n    \"cillum_ad\": \"<number>\"\n  },\n  \"gateway\": \"RAZORPAY\",\n  \"keyId\": \"<string>\"\n}",
+              "body": "{\n  \"enabled\": \"<boolean>\",\n  \"limits\": {\n    \"min\": \"<number>\",\n    \"max\": \"<number>\"\n  },\n  \"chargePercents\": {\n    \"exbf\": \"<number>\",\n    \"ad239\": \"<number>\",\n    \"ut48\": \"<number>\"\n  },\n  \"gateway\": \"RAZORPAY\",\n  \"keyId\": \"<string>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -3064,7 +3225,7 @@
           }
         },
         {
-          "id": "35762c0f-d654-4e6c-8f2f-9bbccc67ef50",
+          "id": "95a1506f-fefb-4684-9d20-20b8c015e098",
           "name": "Create a top-up order and get Razorpay checkout options",
           "request": {
             "name": "Create a top-up order and get Razorpay checkout options",
@@ -3106,8 +3267,8 @@
           },
           "response": [
             {
-              "id": "cb4163a9-cccc-4e48-9fee-c551ae3ea11d",
-              "name": "Order created \u2014 open checkout with `checkout`",
+              "id": "60e06605-6172-4926-92bb-87815b028f3d",
+              "name": "Order created — open checkout with `checkout`",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3159,13 +3320,13 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"order\": {\n    \"id\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"gatewayOrderId\": \"<string>\",\n    \"gatewayPaymentId\": \"<string,null>\",\n    \"provider\": \"<string>\",\n    \"status\": \"PAID\",\n    \"channel\": \"GATEWAY\",\n    \"method\": \"<string,null>\",\n    \"charges\": \"<string,number>\",\n    \"netAmount\": \"<string,number>\",\n    \"failureReason\": \"<string,null>\",\n    \"paidAt\": \"<string,null-date-time>\",\n    \"createdAt\": \"<dateTime>\"\n  },\n  \"checkout\": {\n    \"gateway\": \"MOCK\",\n    \"keyId\": \"<string>\",\n    \"orderId\": \"<string>\",\n    \"amount\": \"<integer>\",\n    \"currency\": \"<string>\",\n    \"name\": \"<string>\",\n    \"description\": \"<string>\",\n    \"prefill\": {\n      \"name\": \"<string>\",\n      \"contact\": \"<string>\",\n      \"email\": \"<string>\"\n    }\n  }\n}",
+              "body": "{\n  \"order\": {\n    \"id\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"gatewayOrderId\": \"<string>\",\n    \"gatewayPaymentId\": \"<string,null>\",\n    \"provider\": \"<string>\",\n    \"status\": \"PENDING\",\n    \"channel\": \"QR\",\n    \"method\": \"<string,null>\",\n    \"charges\": \"<string,number>\",\n    \"netAmount\": \"<string,number>\",\n    \"failureReason\": \"<string,null>\",\n    \"paidAt\": \"<string,null-date-time>\",\n    \"createdAt\": \"<dateTime>\"\n  },\n  \"checkout\": {\n    \"gateway\": \"RAZORPAY\",\n    \"keyId\": \"<string>\",\n    \"orderId\": \"<string>\",\n    \"amount\": \"<integer>\",\n    \"currency\": \"<string>\",\n    \"name\": \"<string>\",\n    \"description\": \"<string>\",\n    \"prefill\": {\n      \"name\": \"<string>\",\n      \"contact\": \"<string>\",\n      \"email\": \"<string>\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "cf36043e-5012-4d12-976a-697e8b92a4e0",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "efa743d6-9823-4a68-8171-26e8355170b0",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3222,7 +3383,7 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "5ea27f0a-3578-4974-8314-8b009abe7a4b",
+              "id": "20b68476-d632-4bd1-aa7e-8efd5bce8454",
               "name": "Online top-up not configured",
               "originalRequest": {
                 "url": {
@@ -3286,12 +3447,12 @@
           }
         },
         {
-          "id": "bd93225a-da01-4349-974e-75a8c3ca0c34",
+          "id": "f2fd738a-f3ba-40e1-82f6-e107bd12f4bb",
           "name": "Confirm a Razorpay checkout success (credits the wallet)",
           "request": {
             "name": "Confirm a Razorpay checkout success (credits the wallet)",
             "description": {
-              "content": "Call from Razorpay's success callback with its three values. If `pending` is true the\npayment is authorised but not yet captured \u2014 the wallet is credited automatically by\nthe gateway webhook within a minute; refresh the balance/history later.\n",
+              "content": "Call from Razorpay's success callback with its three values. If `pending` is true the\npayment is authorised but not yet captured — the wallet is credited automatically by\nthe gateway webhook within a minute; refresh the balance/history later.\n",
               "type": "text/plain"
             },
             "url": {
@@ -3331,7 +3492,7 @@
           },
           "response": [
             {
-              "id": "894b2cac-c503-4587-9cd8-c76334cf00ef",
+              "id": "b4c4d9ec-c90e-4fec-ab0e-a54c2f02c5a9",
               "name": "Result",
               "originalRequest": {
                 "url": {
@@ -3384,13 +3545,13 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"order\": {\n    \"id\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"gatewayOrderId\": \"<string>\",\n    \"gatewayPaymentId\": \"<string,null>\",\n    \"provider\": \"<string>\",\n    \"status\": \"PENDING\",\n    \"channel\": \"QR\",\n    \"method\": \"<string,null>\",\n    \"charges\": \"<string,number>\",\n    \"netAmount\": \"<string,number>\",\n    \"failureReason\": \"<string,null>\",\n    \"paidAt\": \"<string,null-date-time>\",\n    \"createdAt\": \"<dateTime>\"\n  },\n  \"pending\": \"<boolean>\"\n}",
+              "body": "{\n  \"order\": {\n    \"id\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"gatewayOrderId\": \"<string>\",\n    \"gatewayPaymentId\": \"<string,null>\",\n    \"provider\": \"<string>\",\n    \"status\": \"FAILED\",\n    \"channel\": \"QR\",\n    \"method\": \"<string,null>\",\n    \"charges\": \"<string,number>\",\n    \"netAmount\": \"<string,number>\",\n    \"failureReason\": \"<string,null>\",\n    \"paidAt\": \"<string,null-date-time>\",\n    \"createdAt\": \"<dateTime>\"\n  },\n  \"pending\": \"<boolean>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "8f3c88e4-32a7-4f8b-80e1-aa7c51a72111",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "bb025018-d937-46de-8595-b06b0b1125d1",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3453,10 +3614,10 @@
           }
         },
         {
-          "id": "789e326a-e239-49f5-a8fb-747b0c0fa5f6",
-          "name": "TEST SERVERS ONLY (gateway = MOCK) \u2014 simulate paying an order",
+          "id": "f902aa82-4e38-4afe-bad6-9b12cc99bef4",
+          "name": "TEST SERVERS ONLY (gateway = MOCK) — simulate paying an order",
           "request": {
-            "name": "TEST SERVERS ONLY (gateway = MOCK) \u2014 simulate paying an order",
+            "name": "TEST SERVERS ONLY (gateway = MOCK) — simulate paying an order",
             "description": {},
             "url": {
               "path": [
@@ -3495,7 +3656,7 @@
           },
           "response": [
             {
-              "id": "ade42d8f-fb3f-4030-be26-59cac4e7a4a0",
+              "id": "30bfb936-7294-4a45-a26c-50c21bed4ae6",
               "name": "Paid",
               "originalRequest": {
                 "url": {
@@ -3548,12 +3709,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"order\": {\n    \"id\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"gatewayOrderId\": \"<string>\",\n    \"gatewayPaymentId\": \"<string,null>\",\n    \"provider\": \"<string>\",\n    \"status\": \"PAID\",\n    \"channel\": \"GATEWAY\",\n    \"method\": \"<string,null>\",\n    \"charges\": \"<string,number>\",\n    \"netAmount\": \"<string,number>\",\n    \"failureReason\": \"<string,null>\",\n    \"paidAt\": \"<string,null-date-time>\",\n    \"createdAt\": \"<dateTime>\"\n  }\n}",
+              "body": "{\n  \"order\": {\n    \"id\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"gatewayOrderId\": \"<string>\",\n    \"gatewayPaymentId\": \"<string,null>\",\n    \"provider\": \"<string>\",\n    \"status\": \"PENDING\",\n    \"channel\": \"QR\",\n    \"method\": \"<string,null>\",\n    \"charges\": \"<string,number>\",\n    \"netAmount\": \"<string,number>\",\n    \"failureReason\": \"<string,null>\",\n    \"paidAt\": \"<string,null-date-time>\",\n    \"createdAt\": \"<dateTime>\"\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "9a64c90f-5f07-4825-ab63-5dfee2dba3f7",
+              "id": "bf29a1e1-144a-49b4-af59-289c7356830f",
               "name": "Not available on this server",
               "originalRequest": {
                 "url": {
@@ -3617,7 +3778,7 @@
           }
         },
         {
-          "id": "9baf614e-c70d-40b4-8b98-2683f1ca9d41",
+          "id": "2b7d5457-1606-4435-939a-673919fbaad6",
           "name": "The user's top-ups (online and UPI QR), newest first",
           "request": {
             "name": "The user's top-ups (online and UPI QR), newest first",
@@ -3646,7 +3807,7 @@
           },
           "response": [
             {
-              "id": "e5be99a5-84ca-4820-9f34-9bfcafaf9ee7",
+              "id": "0f9931d2-be8e-4979-b7f3-7571af6dfc51",
               "name": "Orders",
               "originalRequest": {
                 "url": {
@@ -3686,7 +3847,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"orders\": [\n    {\n      \"id\": \"<string>\",\n      \"amount\": \"<string,number>\",\n      \"gatewayOrderId\": \"<string>\",\n      \"gatewayPaymentId\": \"<string,null>\",\n      \"provider\": \"<string>\",\n      \"status\": \"FAILED\",\n      \"channel\": \"GATEWAY\",\n      \"method\": \"<string,null>\",\n      \"charges\": \"<string,number>\",\n      \"netAmount\": \"<string,number>\",\n      \"failureReason\": \"<string,null>\",\n      \"paidAt\": \"<string,null-date-time>\",\n      \"createdAt\": \"<dateTime>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"amount\": \"<string,number>\",\n      \"gatewayOrderId\": \"<string>\",\n      \"gatewayPaymentId\": \"<string,null>\",\n      \"provider\": \"<string>\",\n      \"status\": \"PAID\",\n      \"channel\": \"QR\",\n      \"method\": \"<string,null>\",\n      \"charges\": \"<string,number>\",\n      \"netAmount\": \"<string,number>\",\n      \"failureReason\": \"<string,null>\",\n      \"paidAt\": \"<string,null-date-time>\",\n      \"createdAt\": \"<dateTime>\"\n    }\n  ]\n}",
+              "body": "{\n  \"orders\": [\n    {\n      \"id\": \"<string>\",\n      \"amount\": \"<string,number>\",\n      \"gatewayOrderId\": \"<string>\",\n      \"gatewayPaymentId\": \"<string,null>\",\n      \"provider\": \"<string>\",\n      \"status\": \"FAILED\",\n      \"channel\": \"QR\",\n      \"method\": \"<string,null>\",\n      \"charges\": \"<string,number>\",\n      \"netAmount\": \"<string,number>\",\n      \"failureReason\": \"<string,null>\",\n      \"paidAt\": \"<string,null-date-time>\",\n      \"createdAt\": \"<dateTime>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"amount\": \"<string,number>\",\n      \"gatewayOrderId\": \"<string>\",\n      \"gatewayPaymentId\": \"<string,null>\",\n      \"provider\": \"<string>\",\n      \"status\": \"FAILED\",\n      \"channel\": \"QR\",\n      \"method\": \"<string,null>\",\n      \"charges\": \"<string,number>\",\n      \"netAmount\": \"<string,number>\",\n      \"failureReason\": \"<string,null>\",\n      \"paidAt\": \"<string,null-date-time>\",\n      \"createdAt\": \"<dateTime>\"\n    }\n  ]\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -3697,7 +3858,7 @@
           }
         },
         {
-          "id": "318b5a97-3260-41b1-8938-8803940b242b",
+          "id": "e767fc74-a089-42dd-8b45-2bbb85f18e80",
           "name": "The user's own static UPI QR (payments to it auto-credit the wallet)",
           "request": {
             "name": "The user's own static UPI QR (payments to it auto-credit the wallet)",
@@ -3729,7 +3890,7 @@
           },
           "response": [
             {
-              "id": "63dd2668-47a1-45ba-80e0-6dc544cf649d",
+              "id": "c81e6cb4-0ddf-4931-b4ed-767f59d21c78",
               "name": "QR",
               "originalRequest": {
                 "url": {
@@ -3774,8 +3935,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "f6209b57-0f59-421f-97d7-cb4a5867ee58",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "da6c7c40-4d66-4c7a-a8cd-7d844325aae1",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -3831,12 +3992,12 @@
       "description": "",
       "item": [
         {
-          "id": "27b93239-e249-4737-a26d-a8a17632829b",
+          "id": "122b2f6e-b4c4-4447-8035-da206a57cc95",
           "name": "Operators / billers. Always pass activeOnly=1 in the app.",
           "request": {
             "name": "Operators / billers. Always pass activeOnly=1 in the app.",
             "description": {
-              "content": "Group by `type`: PREPAID, DTH, FASTAG, OTT \u2192 /recharge; ELECTRICITY, GAS, WATER\u2026 \u2192 /bbps; DMT and AEPS are internal.",
+              "content": "Group by `type`: PREPAID, DTH, FASTAG, OTT → /recharge; ELECTRICITY, GAS, WATER… → /bbps; DMT and AEPS are internal.",
               "type": "text/plain"
             },
             "url": {
@@ -3871,7 +4032,7 @@
           },
           "response": [
             {
-              "id": "a196f49f-c9d0-4961-b5c8-ce778ea87403",
+              "id": "f30f2495-381d-44e9-b2db-fe514458eb31",
               "name": "Operators",
               "originalRequest": {
                 "url": {
@@ -3930,10 +4091,10 @@
           }
         },
         {
-          "id": "8f27eb57-e9c6-4f41-b601-e6d2a789c374",
-          "name": "Guess the operator from a mobile number (best effort \u2014 let the user change it)",
+          "id": "0a054ff9-439c-434f-b494-d3f50bae460e",
+          "name": "Guess the operator from a mobile number (best effort — let the user change it)",
           "request": {
-            "name": "Guess the operator from a mobile number (best effort \u2014 let the user change it)",
+            "name": "Guess the operator from a mobile number (best effort — let the user change it)",
             "description": {},
             "url": {
               "path": [
@@ -3968,7 +4129,7 @@
           },
           "response": [
             {
-              "id": "30ac1c97-94ef-4f36-b396-3047cff760fc",
+              "id": "5a0fdc72-5842-48af-a162-1c69187d4831",
               "name": "Detected operator or null",
               "originalRequest": {
                 "url": {
@@ -4028,7 +4189,7 @@
           }
         },
         {
-          "id": "e3ae02c7-5a00-44d1-9c92-294d42498e66",
+          "id": "1d48d346-3d41-463e-9384-b7e664317ba0",
           "name": "Recharge plans of an operator",
           "request": {
             "name": "Recharge plans of an operator",
@@ -4065,7 +4226,7 @@
           },
           "response": [
             {
-              "id": "7dcf2130-8e29-4c6b-8fb1-fd1379b4f90d",
+              "id": "aff50ec1-ead8-4e21-8629-a763c3c0f9aa",
               "name": "Plans",
               "originalRequest": {
                 "url": {
@@ -4118,8 +4279,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "4eaffaa8-2de5-45a8-a057-db704e38bb33",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "52079b7c-39e7-4d73-aaf9-b35d214b1549",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -4183,12 +4344,12 @@
       "description": "",
       "item": [
         {
-          "id": "2dddf35a-3c2c-4f59-be41-bd9a3ea7e6a7",
+          "id": "af380cff-e023-453a-88d1-0b4941cf3ba3",
           "name": "Recharge (prepaid, DTH, FASTag, OTT)",
           "request": {
             "name": "Recharge (prepaid, DTH, FASTag, OTT)",
             "description": {
-              "content": "Result `transaction.status`: SUCCESS, FAILED (already refunded) or PENDING (operator\nhasn't confirmed \u2014 poll `/recharge/status/{id}`). Rate limit: 20 payment requests/min.\n",
+              "content": "Result `transaction.status`: SUCCESS, FAILED (already refunded) or PENDING (operator\nhasn't confirmed — poll `/recharge/status/{id}`). Rate limit: 20 payment requests/min.\n",
               "type": "text/plain"
             },
             "url": {
@@ -4214,7 +4375,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"mobileNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"lc5uFqlc5uFq\"\n}",
+              "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"mobileNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"KdZx4eKrqeN\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -4226,8 +4387,8 @@
           },
           "response": [
             {
-              "id": "e66203c9-137d-4a7e-a2ca-723996870886",
-              "name": "Same clientRef sent again \u2014 the original transaction, nothing new was charged",
+              "id": "217e0f7a-4fad-413f-8fa9-c4d30b4bf58c",
+              "name": "Same clientRef sent again — the original transaction, nothing new was charged",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -4260,7 +4421,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"mobileNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"lc5uFqlc5uFq\"\n}",
+                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"mobileNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"KdZx4eKrqeN\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -4277,13 +4438,13 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"BBPS\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"REFUNDED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  },\n  \"duplicate\": \"<boolean>\"\n}",
+              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"AEPS\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"FAILED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  },\n  \"duplicate\": \"<boolean>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "ec4d6d61-93d5-43e4-8dd1-863403ee80c7",
-              "name": "Transaction created \u2014 check `transaction.status`",
+              "id": "8a927979-403f-44e6-9167-ee5226ce6087",
+              "name": "Transaction created — check `transaction.status`",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -4316,7 +4477,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"mobileNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"lc5uFqlc5uFq\"\n}",
+                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"mobileNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"KdZx4eKrqeN\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -4333,12 +4494,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"AEPS\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"FAILED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  }\n}",
+              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"DMT\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"REFUNDED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "7d64aa02-7792-4898-b43c-dfccd2ee63ad",
+              "id": "1a81d939-7f03-4cf5-b444-ba5c98a89a80",
               "name": "Rejected before any money moved: validation, insufficient balance, PIN_REQUIRED / PIN_INCORRECT, limits",
               "originalRequest": {
                 "url": {
@@ -4372,7 +4533,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"mobileNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"lc5uFqlc5uFq\"\n}",
+                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"mobileNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"KdZx4eKrqeN\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -4394,8 +4555,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "0dd2cec3-2997-4ef2-999e-9abd5915f28e",
-              "name": "PIN problem \u2014 code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
+              "id": "7530cf5e-b567-448c-918f-0fbe69644e1d",
+              "name": "code KYC_REQUIRED — the admin requires approved KYC for services; send the user to the KYC screen",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -4428,7 +4589,63 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"mobileNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"lc5uFqlc5uFq\"\n}",
+                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"mobileNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"KdZx4eKrqeN\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "e1deae77-3fdc-406b-8a16-2a0974bfcdc6",
+              "name": "PIN problem — code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "recharge"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"mobileNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"KdZx4eKrqeN\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -4450,7 +4667,7 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "8668a05b-2b1f-4563-9f93-6e3d95331f13",
+              "id": "59b8a287-475c-45af-a5ac-cd1a49be8a61",
               "name": "Operator disabled / services paused",
               "originalRequest": {
                 "url": {
@@ -4484,7 +4701,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"mobileNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"lc5uFqlc5uFq\"\n}",
+                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"mobileNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"KdZx4eKrqeN\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -4512,7 +4729,7 @@
           }
         },
         {
-          "id": "68c3e2fc-91bc-4c11-a242-2c02b6a335c6",
+          "id": "7881b05c-b4b0-4e20-8845-00f0cc418b9f",
           "name": "The user's transactions (all services), newest first",
           "request": {
             "name": "The user's transactions (all services), newest first",
@@ -4551,7 +4768,7 @@
                     "type": "text/plain"
                   },
                   "key": "status",
-                  "value": "FAILED"
+                  "value": "SUCCESS"
                 },
                 {
                   "disabled": false,
@@ -4560,7 +4777,7 @@
                     "type": "text/plain"
                   },
                   "key": "type",
-                  "value": "AEPS"
+                  "value": "BBPS"
                 },
                 {
                   "disabled": false,
@@ -4604,7 +4821,7 @@
           },
           "response": [
             {
-              "id": "72d81cf6-1279-4b92-902c-674dd0cab508",
+              "id": "f3d32a21-50d0-48f6-bcc4-d5792f5c23e2",
               "name": "Page of transactions",
               "originalRequest": {
                 "url": {
@@ -4641,7 +4858,7 @@
                         "type": "text/plain"
                       },
                       "key": "status",
-                      "value": "FAILED"
+                      "value": "SUCCESS"
                     },
                     {
                       "disabled": false,
@@ -4650,7 +4867,7 @@
                         "type": "text/plain"
                       },
                       "key": "type",
-                      "value": "AEPS"
+                      "value": "BBPS"
                     },
                     {
                       "disabled": false,
@@ -4707,7 +4924,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"transactions\": [\n    {\n      \"id\": \"<string>\",\n      \"type\": \"AEPS\",\n      \"identifier\": \"<string>\",\n      \"amount\": \"<string,number>\",\n      \"status\": \"REFUNDED\",\n      \"createdAt\": \"<dateTime>\",\n      \"surcharge\": \"<string,number>\",\n      \"deduction\": \"<string,number>\",\n      \"commission\": \"<string,number>\",\n      \"providerRefId\": \"<string,null>\",\n      \"statusMessage\": \"<string,null>\",\n      \"source\": \"<string>\",\n      \"updatedAt\": \"<dateTime>\",\n      \"operator\": {\n        \"name\": \"<string>\",\n        \"code\": \"<string>\",\n        \"type\": \"<string>\"\n      }\n    },\n    {\n      \"id\": \"<string>\",\n      \"type\": \"AEPS\",\n      \"identifier\": \"<string>\",\n      \"amount\": \"<string,number>\",\n      \"status\": \"FAILED\",\n      \"createdAt\": \"<dateTime>\",\n      \"surcharge\": \"<string,number>\",\n      \"deduction\": \"<string,number>\",\n      \"commission\": \"<string,number>\",\n      \"providerRefId\": \"<string,null>\",\n      \"statusMessage\": \"<string,null>\",\n      \"source\": \"<string>\",\n      \"updatedAt\": \"<dateTime>\",\n      \"operator\": {\n        \"name\": \"<string>\",\n        \"code\": \"<string>\",\n        \"type\": \"<string>\"\n      }\n    }\n  ],\n  \"total\": \"<integer>\",\n  \"page\": \"<integer>\",\n  \"pageSize\": \"<integer>\"\n}",
+              "body": "{\n  \"transactions\": [\n    {\n      \"id\": \"<string>\",\n      \"type\": \"RECHARGE\",\n      \"identifier\": \"<string>\",\n      \"amount\": \"<string,number>\",\n      \"status\": \"SUCCESS\",\n      \"createdAt\": \"<dateTime>\",\n      \"surcharge\": \"<string,number>\",\n      \"deduction\": \"<string,number>\",\n      \"commission\": \"<string,number>\",\n      \"providerRefId\": \"<string,null>\",\n      \"statusMessage\": \"<string,null>\",\n      \"source\": \"<string>\",\n      \"updatedAt\": \"<dateTime>\",\n      \"operator\": {\n        \"name\": \"<string>\",\n        \"code\": \"<string>\",\n        \"type\": \"<string>\"\n      }\n    },\n    {\n      \"id\": \"<string>\",\n      \"type\": \"RECHARGE\",\n      \"identifier\": \"<string>\",\n      \"amount\": \"<string,number>\",\n      \"status\": \"REFUNDED\",\n      \"createdAt\": \"<dateTime>\",\n      \"surcharge\": \"<string,number>\",\n      \"deduction\": \"<string,number>\",\n      \"commission\": \"<string,number>\",\n      \"providerRefId\": \"<string,null>\",\n      \"statusMessage\": \"<string,null>\",\n      \"source\": \"<string>\",\n      \"updatedAt\": \"<dateTime>\",\n      \"operator\": {\n        \"name\": \"<string>\",\n        \"code\": \"<string>\",\n        \"type\": \"<string>\"\n      }\n    }\n  ],\n  \"total\": \"<integer>\",\n  \"page\": \"<integer>\",\n  \"pageSize\": \"<integer>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -4718,12 +4935,12 @@
           }
         },
         {
-          "id": "45067d37-2f7f-4e25-a4ad-b010ac7160cb",
+          "id": "9d1d4bd3-2ac1-4593-ac1c-df40f1d9b85a",
           "name": "Current status of one of the user's transactions (poll while PENDING)",
           "request": {
             "name": "Current status of one of the user's transactions (poll while PENDING)",
             "description": {
-              "content": "Poll every 5\u201310 s. After 30 s of PENDING this also asks the operator live.",
+              "content": "Poll every 5–10 s. After 30 s of PENDING this also asks the operator live.",
               "type": "text/plain"
             },
             "url": {
@@ -4761,7 +4978,7 @@
           },
           "response": [
             {
-              "id": "d53ca320-3b40-4ffb-8ca9-c95540461c9c",
+              "id": "c3fce431-1b27-47e3-91a4-fb9e5c58f021",
               "name": "Transaction",
               "originalRequest": {
                 "url": {
@@ -4801,13 +5018,13 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"<string>\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"status\": \"REFUNDED\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"createdAt\": \"<dateTime>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\"\n    }\n  }\n}",
+              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"<string>\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"status\": \"FAILED\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"createdAt\": \"<dateTime>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "37d3d09e-ea87-4dcf-b971-b78e1558dd40",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "d318378d-f36c-4b0e-aa26-ea4442bb86ee",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -4863,7 +5080,7 @@
       "description": "",
       "item": [
         {
-          "id": "930cea72-d973-4548-ba14-8dbcf930a071",
+          "id": "1d65d4c6-ab0a-45ad-890e-8b33a5def401",
           "name": "Fetch the due bill",
           "request": {
             "name": "Fetch the due bill",
@@ -4904,7 +5121,7 @@
           },
           "response": [
             {
-              "id": "b092d7a3-c58a-4646-8b71-ac13cfa43bc2",
+              "id": "a394f3fc-e611-4aec-8c00-4c94d1451c78",
               "name": "Bill",
               "originalRequest": {
                 "url": {
@@ -4961,8 +5178,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "da8d20ee-e0ea-4b3e-a3fc-aa1829e7fead",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "2b29785c-889c-445b-bf5d-74e5c7b6bcea",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -5024,7 +5241,7 @@
           }
         },
         {
-          "id": "b9c5a7b3-57cd-450e-bf9e-ade9c563c9f1",
+          "id": "029f2ab2-5cd1-41b9-a1a6-21550c0d3912",
           "name": "Pay a bill (same result handling as /recharge)",
           "request": {
             "name": "Pay a bill (same result handling as /recharge)",
@@ -5053,7 +5270,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"consumerNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"9G0S69G0S6\"\n}",
+              "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"consumerNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"4z9oDJfQ\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -5065,8 +5282,8 @@
           },
           "response": [
             {
-              "id": "6f044458-c565-4e33-b46d-26d5c6162a21",
-              "name": "Same clientRef sent again \u2014 the original transaction, nothing new was charged",
+              "id": "d44d5836-874d-4e22-a19e-3412688797fa",
+              "name": "Same clientRef sent again — the original transaction, nothing new was charged",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -5100,7 +5317,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"consumerNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"9G0S69G0S6\"\n}",
+                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"consumerNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"4z9oDJfQ\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -5117,13 +5334,13 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"BBPS\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"REFUNDED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  },\n  \"duplicate\": \"<boolean>\"\n}",
+              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"AEPS\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"FAILED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  },\n  \"duplicate\": \"<boolean>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "6a4ae763-d15a-4a70-9048-9b570eb53ab3",
-              "name": "Transaction created \u2014 check `transaction.status`",
+              "id": "6665eac3-91ce-47a9-9a2d-bccd1c115bdd",
+              "name": "Transaction created — check `transaction.status`",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -5157,7 +5374,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"consumerNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"9G0S69G0S6\"\n}",
+                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"consumerNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"4z9oDJfQ\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -5174,12 +5391,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"AEPS\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"FAILED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  }\n}",
+              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"DMT\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"REFUNDED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "8270e99d-c457-4f8f-9803-3b39c367cc06",
+              "id": "ec4c1f43-6d89-4aca-9c85-c1662c78c08e",
               "name": "Rejected before any money moved: validation, insufficient balance, PIN_REQUIRED / PIN_INCORRECT, limits",
               "originalRequest": {
                 "url": {
@@ -5214,7 +5431,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"consumerNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"9G0S69G0S6\"\n}",
+                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"consumerNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"4z9oDJfQ\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -5236,8 +5453,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "a8b81122-fcea-4d4a-93ed-2bea750dd6b8",
-              "name": "PIN problem \u2014 code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
+              "id": "f9ea9dfd-3608-4e40-9032-b7020f9d6fc9",
+              "name": "code KYC_REQUIRED — the admin requires approved KYC for services; send the user to the KYC screen",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -5271,7 +5488,64 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"consumerNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"9G0S69G0S6\"\n}",
+                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"consumerNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"4z9oDJfQ\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "6520b3cd-0c97-4370-b3a5-25553220d789",
+              "name": "PIN problem — code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "bbps",
+                    "pay"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"operatorCode\": \"<string>\",\n  \"consumerNumber\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"4z9oDJfQ\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -5305,7 +5579,7 @@
       "description": "",
       "item": [
         {
-          "id": "6079db0f-f575-4af5-bfd7-e2776c500724",
+          "id": "7bdc16fb-9b43-40a6-aa41-c9e59e521a4e",
           "name": "Senders (remitters) registered by this user",
           "request": {
             "name": "Senders (remitters) registered by this user",
@@ -5333,7 +5607,7 @@
           },
           "response": [
             {
-              "id": "ddc88df3-adcb-4910-9093-af73aa455d53",
+              "id": "4370be4c-a6c3-47ce-991c-58ae5b42a124",
               "name": "Remitters",
               "originalRequest": {
                 "url": {
@@ -5383,7 +5657,7 @@
           }
         },
         {
-          "id": "0ad065ff-c5bb-40f9-b5be-30b7840e9734",
+          "id": "5ba399bb-3884-4ad9-97c1-1306358837f3",
           "name": "Register a new sender",
           "request": {
             "name": "Register a new sender",
@@ -5424,7 +5698,7 @@
           },
           "response": [
             {
-              "id": "e8254f0a-7e29-45f7-a3c8-cb2461e78224",
+              "id": "b2be46b7-ad1e-4541-b0b8-f19c49585018",
               "name": "Registered",
               "originalRequest": {
                 "url": {
@@ -5481,8 +5755,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "6a1ce06f-d868-4d51-bda6-d545f8857e74",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "b5f55f2c-875b-467c-95a0-662d3e1eda74",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -5544,7 +5818,7 @@
           }
         },
         {
-          "id": "e674f197-8cf0-4bd5-9bec-321784fb658f",
+          "id": "bc348cd2-0341-4656-a734-cb8b14645d86",
           "name": "Find a sender by mobile (null if not registered by this user)",
           "request": {
             "name": "Find a sender by mobile (null if not registered by this user)",
@@ -5583,7 +5857,7 @@
           },
           "response": [
             {
-              "id": "b345ec83-c2aa-422b-b87f-65cd5336cad4",
+              "id": "e4dc2671-41e9-4e04-98da-6d8b4c03a138",
               "name": "Remitter or null",
               "originalRequest": {
                 "url": {
@@ -5644,10 +5918,10 @@
           }
         },
         {
-          "id": "2616aa94-8008-45d5-a21d-70ad3a57caf2",
-          "name": "Mark the sender KYC-verified (raises the limit from \u20b95,000 to \u20b925,000)",
+          "id": "e2b2f1f0-c0e3-4ba0-b8d3-abd67e292089",
+          "name": "Mark the sender KYC-verified (raises the limit from ₹5,000 to ₹25,000)",
           "request": {
-            "name": "Mark the sender KYC-verified (raises the limit from \u20b95,000 to \u20b925,000)",
+            "name": "Mark the sender KYC-verified (raises the limit from ₹5,000 to ₹25,000)",
             "description": {},
             "url": {
               "path": [
@@ -5685,7 +5959,7 @@
           },
           "response": [
             {
-              "id": "fe38f977-ce2f-4aff-bee0-9c6f0b13dbc4",
+              "id": "1476a9d8-726d-4a68-bd22-239f2ff93ca9",
               "name": "Verified",
               "originalRequest": {
                 "url": {
@@ -5737,7 +6011,7 @@
           }
         },
         {
-          "id": "83ee3566-84ef-4886-89ca-3696dd5976c9",
+          "id": "9470ac37-5abd-4930-b8ce-fc9b264bdbb2",
           "name": "The sender's beneficiaries",
           "request": {
             "name": "The sender's beneficiaries",
@@ -5778,7 +6052,7 @@
           },
           "response": [
             {
-              "id": "89f6bfec-8f3c-43c2-b26f-dbbd1f1fac66",
+              "id": "48f0d926-0141-4487-a07c-8ea999d0101b",
               "name": "Beneficiaries",
               "originalRequest": {
                 "url": {
@@ -5830,7 +6104,7 @@
           }
         },
         {
-          "id": "e701d49b-499b-4625-8508-942cbdac0c61",
+          "id": "2e269ea8-335b-4e04-b4e4-471e03dc4ba8",
           "name": "Add a beneficiary bank account",
           "request": {
             "name": "Add a beneficiary bank account",
@@ -5884,7 +6158,7 @@
           },
           "response": [
             {
-              "id": "3312f1d6-55b0-49e0-96b0-8872eb4434f6",
+              "id": "7b761407-3037-4fb0-9e55-9160b10237ad",
               "name": "Added",
               "originalRequest": {
                 "url": {
@@ -5949,7 +6223,7 @@
           }
         },
         {
-          "id": "d3950e3d-caa3-4c1b-975d-1528093bca79",
+          "id": "b93dff39-a0df-4020-89f1-c66852bec357",
           "name": "Send money to a beneficiary (IMPS/NEFT). Charges, if any, appear as `surcharge`.",
           "request": {
             "name": "Send money to a beneficiary (IMPS/NEFT). Charges, if any, appear as `surcharge`.",
@@ -5978,7 +6252,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"remitterId\": \"<string>\",\n  \"beneficiaryId\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"mode\": \"IMPS\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"7S7S7S7S\"\n}",
+              "raw": "{\n  \"remitterId\": \"<string>\",\n  \"beneficiaryId\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"mode\": \"IMPS\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"xaoK_xaoK_\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -5990,8 +6264,8 @@
           },
           "response": [
             {
-              "id": "0b019b0d-608d-425c-adaa-853ea296289e",
-              "name": "Same clientRef sent again \u2014 the original transaction, nothing new was charged",
+              "id": "01d32f7f-901d-4863-9678-5f56d8e4cc40",
+              "name": "Same clientRef sent again — the original transaction, nothing new was charged",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -6025,7 +6299,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"remitterId\": \"<string>\",\n  \"beneficiaryId\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"mode\": \"IMPS\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"7S7S7S7S\"\n}",
+                  "raw": "{\n  \"remitterId\": \"<string>\",\n  \"beneficiaryId\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"mode\": \"IMPS\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"xaoK_xaoK_\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -6042,13 +6316,13 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"BBPS\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"REFUNDED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  },\n  \"duplicate\": \"<boolean>\"\n}",
+              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"AEPS\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"FAILED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  },\n  \"duplicate\": \"<boolean>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "e06d8587-a202-45f3-8ae0-2b0a6de4cd49",
-              "name": "Transaction created \u2014 check `transaction.status`",
+              "id": "e01998d2-508a-442e-9154-73177b1a33fa",
+              "name": "Transaction created — check `transaction.status`",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -6082,7 +6356,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"remitterId\": \"<string>\",\n  \"beneficiaryId\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"mode\": \"IMPS\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"7S7S7S7S\"\n}",
+                  "raw": "{\n  \"remitterId\": \"<string>\",\n  \"beneficiaryId\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"mode\": \"IMPS\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"xaoK_xaoK_\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -6099,12 +6373,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"AEPS\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"FAILED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  }\n}",
+              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"DMT\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"REFUNDED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "23b90edf-3654-4c34-b013-ea71ce6b09db",
+              "id": "1b8b1970-96b2-49a8-91a8-48d9f64610ee",
               "name": "Rejected before any money moved: validation, insufficient balance, PIN_REQUIRED / PIN_INCORRECT, limits",
               "originalRequest": {
                 "url": {
@@ -6139,7 +6413,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"remitterId\": \"<string>\",\n  \"beneficiaryId\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"mode\": \"IMPS\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"7S7S7S7S\"\n}",
+                  "raw": "{\n  \"remitterId\": \"<string>\",\n  \"beneficiaryId\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"mode\": \"IMPS\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"xaoK_xaoK_\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -6161,8 +6435,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "41538898-c84f-4d27-9c4a-d27931bf6c20",
-              "name": "PIN problem \u2014 code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
+              "id": "f2ba4dff-7701-4833-b0a8-7e041d25ec1d",
+              "name": "code KYC_REQUIRED — the admin requires approved KYC for services; send the user to the KYC screen",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -6196,7 +6470,64 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"remitterId\": \"<string>\",\n  \"beneficiaryId\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"mode\": \"IMPS\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"7S7S7S7S\"\n}",
+                  "raw": "{\n  \"remitterId\": \"<string>\",\n  \"beneficiaryId\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"mode\": \"IMPS\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"xaoK_xaoK_\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "2140ec2f-572d-4962-949f-eb90c075671a",
+              "name": "PIN problem — code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "dmt",
+                    "transfer"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"remitterId\": \"<string>\",\n  \"beneficiaryId\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"mode\": \"IMPS\",\n  \"pin\": \"<string>\",\n  \"clientRef\": \"xaoK_xaoK_\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -6230,10 +6561,10 @@
       "description": "",
       "item": [
         {
-          "id": "9d69e364-945d-4a66-bc73-82744f3ace5c",
-          "name": "AEPS cash withdrawal (needs a certified fingerprint device \u2014 not live yet)",
+          "id": "a69e3c94-1de6-46c6-8809-e94d15d5253c",
+          "name": "AEPS cash withdrawal (needs a certified fingerprint device — not live yet)",
           "request": {
-            "name": "AEPS cash withdrawal (needs a certified fingerprint device \u2014 not live yet)",
+            "name": "AEPS cash withdrawal (needs a certified fingerprint device — not live yet)",
             "description": {
               "content": "The biometric capture (RD service PID block) is not wired yet; this endpoint currently runs against a simulator.",
               "type": "text/plain"
@@ -6262,7 +6593,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"aadhaarNumber\": \"499700245851\",\n  \"bankName\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\"\n}",
+              "raw": "{\n  \"aadhaarNumber\": \"889355052793\",\n  \"bankName\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -6274,8 +6605,8 @@
           },
           "response": [
             {
-              "id": "62509f2b-4980-4ef1-838e-a5f7a74fdf19",
-              "name": "Transaction created \u2014 check `transaction.status`",
+              "id": "d9d397c0-de70-4aec-b6ff-dda55a5aa7ff",
+              "name": "Transaction created — check `transaction.status`",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -6309,7 +6640,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"aadhaarNumber\": \"499700245851\",\n  \"bankName\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\"\n}",
+                  "raw": "{\n  \"aadhaarNumber\": \"889355052793\",\n  \"bankName\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -6326,12 +6657,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"AEPS\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"FAILED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  }\n}",
+              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"DMT\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"REFUNDED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "16caa11d-d4d4-4fc6-a676-d2a1ae5408d8",
+              "id": "89383da2-afb9-4c9e-b304-102131a41864",
               "name": "Rejected before any money moved: validation, insufficient balance, PIN_REQUIRED / PIN_INCORRECT, limits",
               "originalRequest": {
                 "url": {
@@ -6366,7 +6697,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"aadhaarNumber\": \"499700245851\",\n  \"bankName\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\"\n}",
+                  "raw": "{\n  \"aadhaarNumber\": \"889355052793\",\n  \"bankName\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -6386,6 +6717,63 @@
               "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "897766c0-583c-476c-baa3-8091e623f04b",
+              "name": "code KYC_REQUIRED — the admin requires approved KYC for services; send the user to the KYC screen",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "aeps",
+                    "withdrawal"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"aadhaarNumber\": \"889355052793\",\n  \"bankName\": \"<string>\",\n  \"amount\": \"<number>\",\n  \"pin\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
             }
           ],
           "event": [],
@@ -6394,7 +6782,7 @@
           }
         },
         {
-          "id": "112c556e-ad0c-41a2-93d5-96817f0ce1f8",
+          "id": "1b1856eb-70a5-4c49-ab67-9f4d5b73b04f",
           "name": "AEPS balance enquiry (simulator for now)",
           "request": {
             "name": "AEPS balance enquiry (simulator for now)",
@@ -6423,7 +6811,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"aadhaarNumber\": \"391435808430\",\n  \"bankName\": \"<string>\"\n}",
+              "raw": "{\n  \"aadhaarNumber\": \"059573398827\",\n  \"bankName\": \"<string>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -6435,8 +6823,8 @@
           },
           "response": [
             {
-              "id": "9b7b80e0-3fce-41f3-b58e-c27eb991d3be",
-              "name": "Transaction created \u2014 check `transaction.status`",
+              "id": "7b968e22-54a6-4b57-b5a3-cf2e8a316414",
+              "name": "Transaction created — check `transaction.status`",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -6470,7 +6858,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"aadhaarNumber\": \"391435808430\",\n  \"bankName\": \"<string>\"\n}",
+                  "raw": "{\n  \"aadhaarNumber\": \"059573398827\",\n  \"bankName\": \"<string>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -6487,7 +6875,64 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"AEPS\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"FAILED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  }\n}",
+              "body": "{\n  \"transaction\": {\n    \"id\": \"<string>\",\n    \"type\": \"DMT\",\n    \"identifier\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"status\": \"REFUNDED\",\n    \"createdAt\": \"<dateTime>\",\n    \"surcharge\": \"<string,number>\",\n    \"deduction\": \"<string,number>\",\n    \"commission\": \"<string,number>\",\n    \"providerRefId\": \"<string,null>\",\n    \"statusMessage\": \"<string,null>\",\n    \"source\": \"<string>\",\n    \"updatedAt\": \"<dateTime>\",\n    \"operator\": {\n      \"name\": \"<string>\",\n      \"code\": \"<string>\",\n      \"type\": \"<string>\"\n    }\n  }\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "be9a676b-ae85-4d0f-98be-830700cf8f3c",
+              "name": "code KYC_REQUIRED — the admin requires approved KYC for services; send the user to the KYC screen",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "aeps",
+                    "balance-enquiry"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"aadhaarNumber\": \"059573398827\",\n  \"bankName\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Forbidden",
+              "code": 403,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -6504,10 +6949,10 @@
       "description": "",
       "item": [
         {
-          "id": "5b41e802-43da-4077-b4e1-5ce5dc3046b8",
-          "name": "KYC status and latest request",
+          "id": "45b52f4b-3e2d-4cdc-9527-17f0b1227a0a",
+          "name": "KYC status, latest request, uploaded (draft) documents and what to upload",
           "request": {
-            "name": "KYC status and latest request",
+            "name": "KYC status, latest request, uploaded (draft) documents and what to upload",
             "description": {},
             "url": {
               "path": [
@@ -6532,7 +6977,7 @@
           },
           "response": [
             {
-              "id": "fd17ccc5-4f05-4391-b324-ca0d57a084ae",
+              "id": "b3288667-a7fd-4b7f-85f7-dcc57f55c5a2",
               "name": "KYC",
               "originalRequest": {
                 "url": {
@@ -6571,7 +7016,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"kycStatus\": \"APPROVED\",\n  \"latest\": {\n    \"id\": \"<string>\",\n    \"status\": \"APPROVED\",\n    \"remarks\": \"<string,null>\",\n    \"createdAt\": \"<dateTime>\"\n  }\n}",
+              "body": "{\n  \"kycStatus\": \"APPROVED\",\n  \"latest\": {\n    \"id\": \"<string>\",\n    \"status\": \"REJECTED\",\n    \"aadhaarMasked\": \"<string>\",\n    \"panNumber\": \"<string>\",\n    \"documents\": [\n      {\n        \"id\": \"<string>\",\n        \"type\": \"PHOTO\",\n        \"fileName\": \"<string>\",\n        \"mimeType\": \"image/jpeg\",\n        \"sizeBytes\": \"<integer>\",\n        \"createdAt\": \"<dateTime>\"\n      },\n      {\n        \"id\": \"<string>\",\n        \"type\": \"AADHAAR_BACK\",\n        \"fileName\": \"<string>\",\n        \"mimeType\": \"application/pdf\",\n        \"sizeBytes\": \"<integer>\",\n        \"createdAt\": \"<dateTime>\"\n      }\n    ],\n    \"remarks\": \"<string,null>\",\n    \"fullName\": \"<string>\",\n    \"dateOfBirth\": \"<string,null-date>\",\n    \"address\": \"<string>\",\n    \"pincode\": \"<string>\",\n    \"shopName\": \"<string,null>\",\n    \"aadhaarVerified\": \"<boolean>\",\n    \"createdAt\": \"<dateTime>\",\n    \"reviewedAt\": \"<string,null-date-time>\"\n  },\n  \"drafts\": [\n    {\n      \"id\": \"<string>\",\n      \"type\": \"AADHAAR_FRONT\",\n      \"fileName\": \"<string>\",\n      \"mimeType\": \"application/pdf\",\n      \"sizeBytes\": \"<integer>\",\n      \"createdAt\": \"<dateTime>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"type\": \"PAN_CARD\",\n      \"fileName\": \"<string>\",\n      \"mimeType\": \"application/pdf\",\n      \"sizeBytes\": \"<integer>\",\n      \"createdAt\": \"<dateTime>\"\n    }\n  ],\n  \"documentTypes\": [\n    {\n      \"type\": \"SHOP_PHOTO\",\n      \"label\": \"<string>\",\n      \"required\": \"<boolean>\",\n      \"imagesOnly\": \"<boolean>\",\n      \"accept\": [\n        \"<string>\",\n        \"<string>\"\n      ]\n    },\n    {\n      \"type\": \"PHOTO\",\n      \"label\": \"<string>\",\n      \"required\": \"<boolean>\",\n      \"imagesOnly\": \"<boolean>\",\n      \"accept\": [\n        \"<string>\",\n        \"<string>\"\n      ]\n    }\n  ],\n  \"maxFileBytes\": \"<integer>\",\n  \"aadhaarOtpAvailable\": \"<boolean>\",\n  \"verifiedAadhaar\": {\n    \"sessionId\": \"<string>\",\n    \"aadhaarMasked\": \"<string>\"\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -6582,11 +7027,1363 @@
           }
         },
         {
-          "id": "c803c985-386f-42a8-8fa5-3759d30d9c51",
-          "name": "Submit Aadhaar + PAN for KYC (reviewed by the distributor/admin)",
+          "id": "d52e8a6d-ca8a-4801-99fc-d6f4e5e2d00d",
+          "name": "Upload one KYC document (replaces an earlier draft of the same type)",
           "request": {
-            "name": "Submit Aadhaar + PAN for KYC (reviewed by the distributor/admin)",
+            "name": "Upload one KYC document (replaces an earlier draft of the same type)",
+            "description": {
+              "content": "multipart/form-data. JPG/PNG (PHOTO, SHOP_PHOTO) or JPG/PNG/PDF (others), max 5 MB. The type is checked from the file content. Not allowed while KYC is PENDING or APPROVED (409).",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "kyc",
+                "documents"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "multipart/form-data"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "description": {
+                    "content": "(Required)  (This can only be one of PAN_CARD,AADHAAR_FRONT,AADHAAR_BACK,PHOTO,SHOP_PHOTO,BANK_PROOF)",
+                    "type": "text/plain"
+                  },
+                  "key": "type",
+                  "value": "BANK_PROOF",
+                  "type": "text"
+                },
+                {
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  },
+                  "key": "file",
+                  "type": "file"
+                }
+              ]
+            },
+            "auth": null
+          },
+          "response": [
+            {
+              "id": "f67da67c-74ca-4a25-9fc1-d2dafbb5c013",
+              "name": "Uploaded",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "documents"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "multipart/form-data"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "description": {
+                        "content": "(Required)  (This can only be one of PAN_CARD,AADHAAR_FRONT,AADHAAR_BACK,PHOTO,SHOP_PHOTO,BANK_PROOF)",
+                        "type": "text/plain"
+                      },
+                      "key": "type",
+                      "value": "BANK_PROOF",
+                      "type": "text"
+                    },
+                    {
+                      "description": {
+                        "content": "(Required) ",
+                        "type": "text/plain"
+                      },
+                      "key": "file",
+                      "type": "file"
+                    }
+                  ]
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"document\": {\n    \"id\": \"<string>\",\n    \"type\": \"PAN_CARD\",\n    \"fileName\": \"<string>\",\n    \"mimeType\": \"image/jpeg\",\n    \"sizeBytes\": \"<integer>\",\n    \"createdAt\": \"<dateTime>\"\n  }\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "cf62f1c1-d4de-46f8-b5a3-4dde6c250205",
+              "name": "Error — show `error` to the user",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "documents"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "multipart/form-data"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "description": {
+                        "content": "(Required)  (This can only be one of PAN_CARD,AADHAAR_FRONT,AADHAAR_BACK,PHOTO,SHOP_PHOTO,BANK_PROOF)",
+                        "type": "text/plain"
+                      },
+                      "key": "type",
+                      "value": "BANK_PROOF",
+                      "type": "text"
+                    },
+                    {
+                      "description": {
+                        "content": "(Required) ",
+                        "type": "text/plain"
+                      },
+                      "key": "file",
+                      "type": "file"
+                    }
+                  ]
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "3de9b721-9ebd-4a13-b603-d04e85b623aa",
+              "name": "Error — show `error` to the user",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "documents"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "multipart/form-data"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "description": {
+                        "content": "(Required)  (This can only be one of PAN_CARD,AADHAAR_FRONT,AADHAAR_BACK,PHOTO,SHOP_PHOTO,BANK_PROOF)",
+                        "type": "text/plain"
+                      },
+                      "key": "type",
+                      "value": "BANK_PROOF",
+                      "type": "text"
+                    },
+                    {
+                      "description": {
+                        "content": "(Required) ",
+                        "type": "text/plain"
+                      },
+                      "key": "file",
+                      "type": "file"
+                    }
+                  ]
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "ba58ac00-8049-4063-9b0f-420605349135",
+              "name": "File larger than 5 MB",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "documents"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "multipart/form-data"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "description": {
+                        "content": "(Required)  (This can only be one of PAN_CARD,AADHAAR_FRONT,AADHAAR_BACK,PHOTO,SHOP_PHOTO,BANK_PROOF)",
+                        "type": "text/plain"
+                      },
+                      "key": "type",
+                      "value": "BANK_PROOF",
+                      "type": "text"
+                    },
+                    {
+                      "description": {
+                        "content": "(Required) ",
+                        "type": "text/plain"
+                      },
+                      "key": "file",
+                      "type": "file"
+                    }
+                  ]
+                }
+              },
+              "status": "Request Entity Too Large",
+              "code": 413,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "831f970e-e5a8-4a30-b525-85d04c9c577c",
+          "name": "Remove a draft document",
+          "request": {
+            "name": "Remove a draft document",
             "description": {},
+            "url": {
+              "path": [
+                "kyc",
+                "documents",
+                ":id"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<string>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "DELETE",
+            "body": {},
+            "auth": null
+          },
+          "response": [
+            {
+              "id": "64743188-8d89-4696-ab9f-f2889a35a2d4",
+              "name": "Removed",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "documents",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "DELETE",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"ok\": \"<boolean>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "343d7194-29a3-413b-b517-09cd6922c391",
+              "name": "Error — show `error` to the user",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "documents",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "DELETE",
+                "body": {}
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "4e369f6a-e49e-4cff-ba24-9660f90d0daa",
+              "name": "Error — show `error` to the user",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "documents",
+                    ":id"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "DELETE",
+                "body": {}
+              },
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "4527c329-feb3-4f83-a1af-493063dc0063",
+          "name": "The user's own document file (for a preview)",
+          "request": {
+            "name": "The user's own document file (for a preview)",
+            "description": {},
+            "url": {
+              "path": [
+                "kyc",
+                "documents",
+                ":id",
+                "file"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": [
+                {
+                  "type": "any",
+                  "value": "<string>",
+                  "key": "id",
+                  "disabled": false,
+                  "description": {
+                    "content": "(Required) ",
+                    "type": "text/plain"
+                  }
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Accept",
+                "value": "image/jpeg"
+              }
+            ],
+            "method": "GET",
+            "body": {},
+            "auth": null
+          },
+          "response": [
+            {
+              "id": "5ee33fd3-e806-40bf-9370-b9ddf4f8f1e9",
+              "name": "The file",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "documents",
+                    ":id",
+                    "file"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "image/jpeg"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "GET",
+                "body": {}
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "image/jpeg"
+                }
+              ],
+              "body": "<binary>",
+              "cookie": [],
+              "_postman_previewlanguage": "text"
+            },
+            {
+              "id": "b9a2878b-e9b7-4f7d-9525-b92322428ec8",
+              "name": "Error — show `error` to the user",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "documents",
+                    ":id",
+                    "file"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "GET",
+                "body": {}
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "a1deb8cf-436f-450f-9b90-d7746f5930bf",
+          "name": "Aadhaar eKYC step 1 — send an OTP to the Aadhaar-linked mobile",
+          "request": {
+            "name": "Aadhaar eKYC step 1 — send an OTP to the Aadhaar-linked mobile",
+            "description": {
+              "content": "Only when /kyc/me says aadhaarOtpAvailable. Max 3 requests per 10 minutes.",
+              "type": "text/plain"
+            },
+            "url": {
+              "path": [
+                "kyc",
+                "ekyc",
+                "aadhaar",
+                "otp"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"aadhaarNumber\": \"601868277910\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": null
+          },
+          "response": [
+            {
+              "id": "61ab60aa-9e52-44e6-bf8f-3f9b38e43d55",
+              "name": "OTP sent",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "ekyc",
+                    "aadhaar",
+                    "otp"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"aadhaarNumber\": \"601868277910\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"sessionId\": \"<string>\",\n  \"expiresInSeconds\": \"<integer>\",\n  \"message\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "ba2baef8-991e-4eaa-b346-352a6c3f5167",
+              "name": "Error — show `error` to the user",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "ekyc",
+                    "aadhaar",
+                    "otp"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"aadhaarNumber\": \"601868277910\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "453d17c9-659b-4c48-9450-ed227014f799",
+              "name": "Error — show `error` to the user",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "ekyc",
+                    "aadhaar",
+                    "otp"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"aadhaarNumber\": \"601868277910\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "4f7330f2-4607-4b17-9a60-322441770c25",
+              "name": "Error — show `error` to the user",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "ekyc",
+                    "aadhaar",
+                    "otp"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"aadhaarNumber\": \"601868277910\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "9f27f262-7069-4240-8ee2-ad8de27fcb60",
+          "name": "Aadhaar eKYC step 2 — verify the OTP (3 tries)",
+          "request": {
+            "name": "Aadhaar eKYC step 2 — verify the OTP (3 tries)",
+            "description": {},
+            "url": {
+              "path": [
+                "kyc",
+                "ekyc",
+                "aadhaar",
+                "verify"
+              ],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "query": [],
+              "variable": []
+            },
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "method": "POST",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sessionId\": \"<string>\",\n  \"otp\": \"<string>\"\n}",
+              "options": {
+                "raw": {
+                  "headerFamily": "json",
+                  "language": "json"
+                }
+              }
+            },
+            "auth": null
+          },
+          "response": [
+            {
+              "id": "9f214c72-8297-4d25-83ce-207bc55d2f41",
+              "name": "Verified — now submit POST /kyc with this sessionId as ekycSessionId",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "ekyc",
+                    "aadhaar",
+                    "verify"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sessionId\": \"<string>\",\n  \"otp\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"verified\": \"<boolean>\",\n  \"name\": \"<string,null>\",\n  \"aadhaarMasked\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "044ae5e1-42b1-40c5-8f42-cde1ba651a94",
+              "name": "Wrong OTP (message says attempts left)",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "ekyc",
+                    "aadhaar",
+                    "verify"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sessionId\": \"<string>\",\n  \"otp\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "05c3b47d-89a8-4c6a-bd78-472eb643e2ab",
+              "name": "Error — show `error` to the user",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "ekyc",
+                    "aadhaar",
+                    "verify"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sessionId\": \"<string>\",\n  \"otp\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Not Found",
+              "code": 404,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "20c004ad-dd9a-4935-bd3a-c2b7f64592fd",
+              "name": "OTP expired — request a new one",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "ekyc",
+                    "aadhaar",
+                    "verify"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sessionId\": \"<string>\",\n  \"otp\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Gone",
+              "code": 410,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "bc51e1ae-5907-46be-820b-f721f56234eb",
+              "name": "Too many wrong OTPs — request a new one",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "ekyc",
+                    "aadhaar",
+                    "verify"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sessionId\": \"<string>\",\n  \"otp\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Too Many Requests",
+              "code": 429,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "fcefd550-780f-40c8-8d9e-237992734f77",
+              "name": "Verification service did not answer — try again",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc",
+                    "ekyc",
+                    "aadhaar",
+                    "verify"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"sessionId\": \"<string>\",\n  \"otp\": \"<string>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Gateway",
+              "code": 502,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            }
+          ],
+          "event": [],
+          "protocolProfileBehavior": {
+            "disableBodyPruning": true
+          }
+        },
+        {
+          "id": "faa8a542-c989-45ca-b8df-d59c9dd0fe5a",
+          "name": "Submit KYC (after uploading the required documents)",
+          "request": {
+            "name": "Submit KYC (after uploading the required documents)",
+            "description": {
+              "content": "Reviewed by the admin; with eKYC set up it can be approved immediately (`request.status`\nAPPROVED). The Aadhaar number is stored encrypted and never returned (only `aadhaarMasked`).\n",
+              "type": "text/plain"
+            },
             "url": {
               "path": [
                 "kyc"
@@ -6610,7 +8407,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"aadhaarNumber\": \"805950674281\",\n  \"panNumber\": \"FPSBY0903Y\"\n}",
+              "raw": "{\n  \"fullName\": \"<string>\",\n  \"dateOfBirth\": \"<date>\",\n  \"aadhaarNumber\": \"870698167718\",\n  \"panNumber\": \"zVNqw0469m\",\n  \"address\": \"<string>\",\n  \"pincode\": \"690173\",\n  \"shopName\": \"<string,null>\",\n  \"ekycSessionId\": \"<string,null>\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -6622,7 +8419,7 @@
           },
           "response": [
             {
-              "id": "79a877d5-437a-47d0-84d0-193b186147b9",
+              "id": "a2e42373-a696-488e-bbd2-b2afb87ed883",
               "name": "Submitted",
               "originalRequest": {
                 "url": {
@@ -6656,7 +8453,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"aadhaarNumber\": \"805950674281\",\n  \"panNumber\": \"FPSBY0903Y\"\n}",
+                  "raw": "{\n  \"fullName\": \"<string>\",\n  \"dateOfBirth\": \"<date>\",\n  \"aadhaarNumber\": \"870698167718\",\n  \"panNumber\": \"zVNqw0469m\",\n  \"address\": \"<string>\",\n  \"pincode\": \"690173\",\n  \"shopName\": \"<string,null>\",\n  \"ekycSessionId\": \"<string,null>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -6673,13 +8470,13 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"request\": {\n    \"id\": \"<string>\",\n    \"status\": \"PENDING\",\n    \"remarks\": \"<string,null>\",\n    \"createdAt\": \"<dateTime>\"\n  }\n}",
+              "body": "{\n  \"request\": {\n    \"id\": \"<string>\",\n    \"status\": \"REJECTED\",\n    \"aadhaarMasked\": \"<string>\",\n    \"panNumber\": \"<string>\",\n    \"documents\": [\n      {\n        \"id\": \"<string>\",\n        \"type\": \"SHOP_PHOTO\",\n        \"fileName\": \"<string>\",\n        \"mimeType\": \"image/png\",\n        \"sizeBytes\": \"<integer>\",\n        \"createdAt\": \"<dateTime>\"\n      },\n      {\n        \"id\": \"<string>\",\n        \"type\": \"AADHAAR_BACK\",\n        \"fileName\": \"<string>\",\n        \"mimeType\": \"image/png\",\n        \"sizeBytes\": \"<integer>\",\n        \"createdAt\": \"<dateTime>\"\n      }\n    ],\n    \"remarks\": \"<string,null>\",\n    \"fullName\": \"<string>\",\n    \"dateOfBirth\": \"<string,null-date>\",\n    \"address\": \"<string>\",\n    \"pincode\": \"<string>\",\n    \"shopName\": \"<string,null>\",\n    \"aadhaarVerified\": \"<boolean>\",\n    \"createdAt\": \"<dateTime>\",\n    \"reviewedAt\": \"<string,null-date-time>\"\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "44a7ffb3-c832-4678-ae27-efdb2175f9ed",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "86b5e99b-5d9e-441f-94a7-292b37ea9321",
+              "name": "Validation (message lists missing documents / wrong fields)",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -6712,7 +8509,63 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"aadhaarNumber\": \"805950674281\",\n  \"panNumber\": \"FPSBY0903Y\"\n}",
+                  "raw": "{\n  \"fullName\": \"<string>\",\n  \"dateOfBirth\": \"<date>\",\n  \"aadhaarNumber\": \"870698167718\",\n  \"panNumber\": \"zVNqw0469m\",\n  \"address\": \"<string>\",\n  \"pincode\": \"690173\",\n  \"shopName\": \"<string,null>\",\n  \"ekycSessionId\": \"<string,null>\"\n}",
+                  "options": {
+                    "raw": {
+                      "headerFamily": "json",
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Bad Request",
+              "code": 400,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"error\": \"<string>\",\n  \"code\": \"<string>\"\n}",
+              "cookie": [],
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "id": "36f83cc8-c285-43ef-b7e7-7b4cb6f50714",
+              "name": "Error — show `error` to the user",
+              "originalRequest": {
+                "url": {
+                  "path": [
+                    "kyc"
+                  ],
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "query": [],
+                  "variable": []
+                },
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "description": {
+                      "content": "Added as a part of security scheme: bearer",
+                      "type": "text/plain"
+                    },
+                    "key": "Authorization",
+                    "value": "Bearer <token>"
+                  }
+                ],
+                "method": "POST",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"<string>\",\n  \"dateOfBirth\": \"<date>\",\n  \"aadhaarNumber\": \"870698167718\",\n  \"panNumber\": \"zVNqw0469m\",\n  \"address\": \"<string>\",\n  \"pincode\": \"690173\",\n  \"shopName\": \"<string,null>\",\n  \"ekycSessionId\": \"<string,null>\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -6746,7 +8599,7 @@
       "description": "",
       "item": [
         {
-          "id": "79487ed9-ad2b-4bb0-bf5b-5398fe0a3dbf",
+          "id": "d2965779-6608-4ac8-9fca-aab27c0e19f3",
           "name": "The user's complaints",
           "request": {
             "name": "The user's complaints",
@@ -6773,7 +8626,7 @@
           },
           "response": [
             {
-              "id": "8d54d98f-55ab-4e90-a42d-dad8a7737425",
+              "id": "57b91c6d-c5dc-44d0-bee1-2315d31fbc69",
               "name": "Complaints",
               "originalRequest": {
                 "url": {
@@ -6811,7 +8664,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"complaints\": [\n    {\n      \"id\": \"<string>\",\n      \"ticketNo\": \"<integer>\",\n      \"category\": \"WALLET\",\n      \"priority\": \"LOW\",\n      \"subject\": \"<string>\",\n      \"description\": \"<string>\",\n      \"status\": \"IN_PROGRESS\",\n      \"adminRemarks\": \"<string,null>\",\n      \"transactionRef\": \"<string,null>\",\n      \"resolvedAt\": \"<string,null-date-time>\",\n      \"createdAt\": \"<dateTime>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"ticketNo\": \"<integer>\",\n      \"category\": \"TRANSACTION\",\n      \"priority\": \"LOW\",\n      \"subject\": \"<string>\",\n      \"description\": \"<string>\",\n      \"status\": \"IN_PROGRESS\",\n      \"adminRemarks\": \"<string,null>\",\n      \"transactionRef\": \"<string,null>\",\n      \"resolvedAt\": \"<string,null-date-time>\",\n      \"createdAt\": \"<dateTime>\"\n    }\n  ]\n}",
+              "body": "{\n  \"complaints\": [\n    {\n      \"id\": \"<string>\",\n      \"ticketNo\": \"<integer>\",\n      \"category\": \"TRANSACTION\",\n      \"priority\": \"HIGH\",\n      \"subject\": \"<string>\",\n      \"description\": \"<string>\",\n      \"status\": \"RESOLVED\",\n      \"adminRemarks\": \"<string,null>\",\n      \"transactionRef\": \"<string,null>\",\n      \"resolvedAt\": \"<string,null-date-time>\",\n      \"createdAt\": \"<dateTime>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"ticketNo\": \"<integer>\",\n      \"category\": \"OTHER\",\n      \"priority\": \"NORMAL\",\n      \"subject\": \"<string>\",\n      \"description\": \"<string>\",\n      \"status\": \"IN_PROGRESS\",\n      \"adminRemarks\": \"<string,null>\",\n      \"transactionRef\": \"<string,null>\",\n      \"resolvedAt\": \"<string,null-date-time>\",\n      \"createdAt\": \"<dateTime>\"\n    }\n  ]\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -6822,7 +8675,7 @@
           }
         },
         {
-          "id": "cd828cad-b988-41e1-b4bb-d5966e88073d",
+          "id": "21948856-59fa-4f5f-b625-9336fa711bce",
           "name": "Raise a complaint (pass the transaction id as transactionRef; one open ticket per transaction)",
           "request": {
             "name": "Raise a complaint (pass the transaction id as transactionRef; one open ticket per transaction)",
@@ -6850,7 +8703,7 @@
             "method": "POST",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"subject\": \"<string>\",\n  \"description\": \"<string>\",\n  \"transactionRef\": \"<string>\",\n  \"category\": \"WALLET\"\n}",
+              "raw": "{\n  \"subject\": \"<string>\",\n  \"description\": \"<string>\",\n  \"transactionRef\": \"<string>\",\n  \"category\": \"ACCOUNT\"\n}",
               "options": {
                 "raw": {
                   "headerFamily": "json",
@@ -6862,7 +8715,7 @@
           },
           "response": [
             {
-              "id": "77847972-d38e-4859-a5f2-d7e9ebdfff8e",
+              "id": "8187f4eb-9d9c-4f01-abd9-f348365c8efd",
               "name": "Created",
               "originalRequest": {
                 "url": {
@@ -6896,7 +8749,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"subject\": \"<string>\",\n  \"description\": \"<string>\",\n  \"transactionRef\": \"<string>\",\n  \"category\": \"WALLET\"\n}",
+                  "raw": "{\n  \"subject\": \"<string>\",\n  \"description\": \"<string>\",\n  \"transactionRef\": \"<string>\",\n  \"category\": \"ACCOUNT\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -6913,12 +8766,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"complaint\": {\n    \"id\": \"<string>\",\n    \"ticketNo\": \"<integer>\",\n    \"category\": \"ACCOUNT\",\n    \"priority\": \"LOW\",\n    \"subject\": \"<string>\",\n    \"description\": \"<string>\",\n    \"status\": \"OPEN\",\n    \"adminRemarks\": \"<string,null>\",\n    \"transactionRef\": \"<string,null>\",\n    \"resolvedAt\": \"<string,null-date-time>\",\n    \"createdAt\": \"<dateTime>\"\n  }\n}",
+              "body": "{\n  \"complaint\": {\n    \"id\": \"<string>\",\n    \"ticketNo\": \"<integer>\",\n    \"category\": \"TRANSACTION\",\n    \"priority\": \"HIGH\",\n    \"subject\": \"<string>\",\n    \"description\": \"<string>\",\n    \"status\": \"RESOLVED\",\n    \"adminRemarks\": \"<string,null>\",\n    \"transactionRef\": \"<string,null>\",\n    \"resolvedAt\": \"<string,null-date-time>\",\n    \"createdAt\": \"<dateTime>\"\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "a0415162-ccbc-4ce7-9e6d-71a84bdb8ff3",
+              "id": "67f22efa-730f-4c60-997b-dcee4efb2a6d",
               "name": "Transaction not found on this account",
               "originalRequest": {
                 "url": {
@@ -6952,7 +8805,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"subject\": \"<string>\",\n  \"description\": \"<string>\",\n  \"transactionRef\": \"<string>\",\n  \"category\": \"WALLET\"\n}",
+                  "raw": "{\n  \"subject\": \"<string>\",\n  \"description\": \"<string>\",\n  \"transactionRef\": \"<string>\",\n  \"category\": \"ACCOUNT\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -6974,7 +8827,7 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "524808d1-24ff-49b5-9cf7-02296bb5aea2",
+              "id": "430c479b-cfec-44c2-b15c-80493b17df0c",
               "name": "An open ticket already exists for this transaction",
               "originalRequest": {
                 "url": {
@@ -7008,7 +8861,7 @@
                 "method": "POST",
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"subject\": \"<string>\",\n  \"description\": \"<string>\",\n  \"transactionRef\": \"<string>\",\n  \"category\": \"WALLET\"\n}",
+                  "raw": "{\n  \"subject\": \"<string>\",\n  \"description\": \"<string>\",\n  \"transactionRef\": \"<string>\",\n  \"category\": \"ACCOUNT\"\n}",
                   "options": {
                     "raw": {
                       "headerFamily": "json",
@@ -7036,7 +8889,7 @@
           }
         },
         {
-          "id": "cf4e911c-3bce-4e8e-aeb8-bbf02644b436",
+          "id": "6cfa0894-5ffd-4bd6-86a8-5b8f92d22cf4",
           "name": "One of the user's tickets with its conversation (staff replies included, internal notes hidden)",
           "request": {
             "name": "One of the user's tickets with its conversation (staff replies included, internal notes hidden)",
@@ -7075,7 +8928,7 @@
           },
           "response": [
             {
-              "id": "0b2693bd-a0db-48bb-b5b4-b6aaca8c5fe4",
+              "id": "6625eb8c-4961-4a49-84e1-0fe64c87bba4",
               "name": "Ticket",
               "originalRequest": {
                 "url": {
@@ -7114,13 +8967,13 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"complaint\": {\n    \"id\": \"<string>\",\n    \"ticketNo\": \"<integer>\",\n    \"category\": \"ACCOUNT\",\n    \"priority\": \"LOW\",\n    \"subject\": \"<string>\",\n    \"description\": \"<string>\",\n    \"status\": \"CLOSED\",\n    \"adminRemarks\": \"<string,null>\",\n    \"transactionRef\": \"<string,null>\",\n    \"resolvedAt\": \"<string,null-date-time>\",\n    \"createdAt\": \"<dateTime>\"\n  },\n  \"messages\": [\n    {\n      \"id\": \"<string>\",\n      \"authorName\": \"<string>\",\n      \"fromStaff\": \"<boolean>\",\n      \"message\": \"<string>\",\n      \"createdAt\": \"<dateTime>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"authorName\": \"<string>\",\n      \"fromStaff\": \"<boolean>\",\n      \"message\": \"<string>\",\n      \"createdAt\": \"<dateTime>\"\n    }\n  ],\n  \"transaction\": \"<null>\"\n}",
+              "body": "{\n  \"complaint\": {\n    \"id\": \"<string>\",\n    \"ticketNo\": \"<integer>\",\n    \"category\": \"OTHER\",\n    \"priority\": \"LOW\",\n    \"subject\": \"<string>\",\n    \"description\": \"<string>\",\n    \"status\": \"OPEN\",\n    \"adminRemarks\": \"<string,null>\",\n    \"transactionRef\": \"<string,null>\",\n    \"resolvedAt\": \"<string,null-date-time>\",\n    \"createdAt\": \"<dateTime>\"\n  },\n  \"messages\": [\n    {\n      \"id\": \"<string>\",\n      \"authorName\": \"<string>\",\n      \"fromStaff\": \"<boolean>\",\n      \"message\": \"<string>\",\n      \"createdAt\": \"<dateTime>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"authorName\": \"<string>\",\n      \"fromStaff\": \"<boolean>\",\n      \"message\": \"<string>\",\n      \"createdAt\": \"<dateTime>\"\n    }\n  ],\n  \"transaction\": \"<null>\"\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "0bbeddc3-b001-4932-beef-35a588a7e385",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "d23dca81-2e2d-40c7-8ad1-4118f5ac80db",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -7169,7 +9022,7 @@
           }
         },
         {
-          "id": "e7f36bec-9eca-4c4c-81b9-ccf53a11abed",
+          "id": "187b9256-63f2-4874-aba7-e13dae79bd70",
           "name": "Reply on a ticket (a reply on a RESOLVED ticket reopens it; CLOSED tickets refuse with 409)",
           "request": {
             "name": "Reply on a ticket (a reply on a RESOLVED ticket reopens it; CLOSED tickets refuse with 409)",
@@ -7222,7 +9075,7 @@
           },
           "response": [
             {
-              "id": "1281cb69-e6d0-4511-8d3c-1cda09e80bc7",
+              "id": "28324584-80aa-4062-a6ef-81177a5563fd",
               "name": "Added",
               "originalRequest": {
                 "url": {
@@ -7280,8 +9133,8 @@
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "c043da8c-328f-46dd-a705-c3f2efcc4d31",
-              "name": "Error \u2014 show `error` to the user",
+              "id": "1266295f-3b90-4701-a500-87dc8e526496",
+              "name": "Error — show `error` to the user",
               "originalRequest": {
                 "url": {
                   "path": [
@@ -7350,7 +9203,7 @@
       "description": "",
       "item": [
         {
-          "id": "e24219f7-3d44-480a-aac4-c244539289f4",
+          "id": "2682ee42-f940-4bd9-801d-9da267119770",
           "name": "Bank accounts the user can deposit into (their distributor's, or the company's)",
           "request": {
             "name": "Bank accounts the user can deposit into (their distributor's, or the company's)",
@@ -7377,7 +9230,7 @@
           },
           "response": [
             {
-              "id": "c9d328b6-d285-4d77-a47a-c12772f99397",
+              "id": "6a918c56-06eb-4695-91bf-c1017dbf2fde",
               "name": "Accounts",
               "originalRequest": {
                 "url": {
@@ -7426,7 +9279,7 @@
           }
         },
         {
-          "id": "a1212e2e-9328-4cf6-8e38-041a632f30ed",
+          "id": "c954d5eb-d9bf-4d1f-bab6-21c7c0446063",
           "name": "Deposit modes (show only isActive)",
           "request": {
             "name": "Deposit modes (show only isActive)",
@@ -7453,7 +9306,7 @@
           },
           "response": [
             {
-              "id": "0039effd-f267-41e4-b644-291467f65e95",
+              "id": "85d4813c-4e77-4018-9712-93e3711f9869",
               "name": "Modes",
               "originalRequest": {
                 "url": {
@@ -7502,7 +9355,7 @@
           }
         },
         {
-          "id": "b66ae7bc-d0f7-4b46-b357-0d2db9078cbd",
+          "id": "0e84f2bd-aed9-42fa-b457-19d5d7f486b9",
           "name": "The user's balance requests",
           "request": {
             "name": "The user's balance requests",
@@ -7529,7 +9382,7 @@
           },
           "response": [
             {
-              "id": "344c86d0-efd1-47ee-a629-d2bd28b34bf3",
+              "id": "05f31425-461e-420e-8cda-56d5f24c3424",
               "name": "Requests",
               "originalRequest": {
                 "url": {
@@ -7567,7 +9420,7 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"requests\": [\n    {\n      \"id\": \"<string>\",\n      \"amount\": \"<string,number>\",\n      \"utrNumber\": \"<string>\",\n      \"status\": \"PENDING\",\n      \"remarks\": \"<string,null>\",\n      \"paymentMode\": \"<string,null>\",\n      \"createdAt\": \"<dateTime>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"amount\": \"<string,number>\",\n      \"utrNumber\": \"<string>\",\n      \"status\": \"REJECTED\",\n      \"remarks\": \"<string,null>\",\n      \"paymentMode\": \"<string,null>\",\n      \"createdAt\": \"<dateTime>\"\n    }\n  ]\n}",
+              "body": "{\n  \"requests\": [\n    {\n      \"id\": \"<string>\",\n      \"amount\": \"<string,number>\",\n      \"utrNumber\": \"<string>\",\n      \"status\": \"REJECTED\",\n      \"remarks\": \"<string,null>\",\n      \"paymentMode\": \"<string,null>\",\n      \"createdAt\": \"<dateTime>\"\n    },\n    {\n      \"id\": \"<string>\",\n      \"amount\": \"<string,number>\",\n      \"utrNumber\": \"<string>\",\n      \"status\": \"APPROVED\",\n      \"remarks\": \"<string,null>\",\n      \"paymentMode\": \"<string,null>\",\n      \"createdAt\": \"<dateTime>\"\n    }\n  ]\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             }
@@ -7578,7 +9431,7 @@
           }
         },
         {
-          "id": "54cc64c2-6280-4560-8fa3-ea6614960fd9",
+          "id": "a9e25223-fe02-4b32-84dc-04fa1ef38bcf",
           "name": "Claim a bank deposit (UTR) for the distributor to approve",
           "request": {
             "name": "Claim a bank deposit (UTR) for the distributor to approve",
@@ -7618,7 +9471,7 @@
           },
           "response": [
             {
-              "id": "a562dcc7-8710-4e67-8985-532d62944308",
+              "id": "ddedaf0d-2d8a-4768-bb70-0aa9e5af4d83",
               "name": "Created",
               "originalRequest": {
                 "url": {
@@ -7669,12 +9522,12 @@
                   "value": "application/json"
                 }
               ],
-              "body": "{\n  \"request\": {\n    \"id\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"utrNumber\": \"<string>\",\n    \"status\": \"PENDING\",\n    \"remarks\": \"<string,null>\",\n    \"paymentMode\": \"<string,null>\",\n    \"createdAt\": \"<dateTime>\"\n  }\n}",
+              "body": "{\n  \"request\": {\n    \"id\": \"<string>\",\n    \"amount\": \"<string,number>\",\n    \"utrNumber\": \"<string>\",\n    \"status\": \"REJECTED\",\n    \"remarks\": \"<string,null>\",\n    \"paymentMode\": \"<string,null>\",\n    \"createdAt\": \"<dateTime>\"\n  }\n}",
               "cookie": [],
               "_postman_previewlanguage": "json"
             },
             {
-              "id": "86887220-0223-4a12-a864-6086687f8a46",
+              "id": "70d91bf4-52bd-4bb9-b409-efe4c09bcca6",
               "name": "UTR already used",
               "originalRequest": {
                 "url": {
@@ -7742,7 +9595,7 @@
       "description": "",
       "item": [
         {
-          "id": "015b52b9-3fd4-4f4b-8ecd-2ace155b3d71",
+          "id": "0b639df8-3ca1-48ed-9f67-153ac2b7155f",
           "name": "The user's own commission / charge rates per operator",
           "request": {
             "name": "The user's own commission / charge rates per operator",
@@ -7770,7 +9623,7 @@
           },
           "response": [
             {
-              "id": "87f331ce-2880-4808-9fce-cd31621e9c16",
+              "id": "4cef0abb-b990-4096-a1a0-0ded1f61ec01",
               "name": "Pack or null",
               "originalRequest": {
                 "url": {
@@ -7820,7 +9673,7 @@
           }
         },
         {
-          "id": "868962c3-f742-4efa-97d0-178020afabfe",
+          "id": "d1cfd76b-07b0-4e2c-be34-fcba2259ac9b",
           "name": "Referral code, referred users and total reward earned",
           "request": {
             "name": "Referral code, referred users and total reward earned",
@@ -7848,7 +9701,7 @@
           },
           "response": [
             {
-              "id": "9c2a1fe9-266a-482b-b94b-7a749a374e52",
+              "id": "10c7b3f8-c169-46a6-a914-23a2d170cddf",
               "name": "Referrals",
               "originalRequest": {
                 "url": {
@@ -7904,7 +9757,7 @@
       "description": "",
       "item": [
         {
-          "id": "9a2a85e1-c7a2-4979-8fea-f34dba22dc68",
+          "id": "d2daf2ab-9d14-4eb7-8ac7-faba52fab61c",
           "name": "Current news/announcement banner (or null)",
           "request": {
             "name": "Current news/announcement banner (or null)",
@@ -7932,7 +9785,7 @@
           },
           "response": [
             {
-              "id": "3a55da2b-74ed-46ab-8d5b-7ce41ffcfa4e",
+              "id": "6fafd728-d0af-4caf-8ec6-a972a187503c",
               "name": "Notice",
               "originalRequest": {
                 "url": {
@@ -7982,7 +9835,7 @@
           }
         },
         {
-          "id": "18bac744-50b7-408a-a034-2af3bf9c7d1c",
+          "id": "3ea0476d-b3fa-4cad-972b-e441fc33845a",
           "name": "In-app notifications + unread count",
           "request": {
             "name": "In-app notifications + unread count",
@@ -8010,7 +9863,7 @@
           },
           "response": [
             {
-              "id": "97cdda75-0b81-4240-859e-b54a9e0a5eb5",
+              "id": "74aceb82-8e30-4169-af63-0e6367edc2cb",
               "name": "Notifications",
               "originalRequest": {
                 "url": {
@@ -8060,7 +9913,7 @@
           }
         },
         {
-          "id": "de518855-bca6-4e6f-b86c-8288ac3a6ac7",
+          "id": "ee26b1c2-12a2-4824-9353-e0d6989da67b",
           "name": "Mark all notifications read",
           "request": {
             "name": "Mark all notifications read",
@@ -8089,7 +9942,7 @@
           },
           "response": [
             {
-              "id": "4bcd8e0d-68e6-46d1-8abd-7e0091837e23",
+              "id": "646d5f1d-0b7f-469d-b693-54f619a21309",
               "name": "Done",
               "originalRequest": {
                 "url": {
@@ -8174,9 +10027,9 @@
     }
   ],
   "info": {
-    "_postman_id": "ab56f583-9b9c-4fee-bb06-47b7dcd6b15e",
+    "_postman_id": "851c7432-87dc-4c46-bb18-4b175961d410",
     "name": "MoneyMint App API",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
-    "description": "MoneyMint app API. 1) Set baseUrl. 2) Run Auth \u2192 Login (or OTP request + verify) \u2014 the token is saved to bearerToken automatically. 3) Call anything else. See docs/app-api/APP_INTEGRATION.md."
+    "description": "MoneyMint app API. 1) Set baseUrl. 2) Run Auth → Login (or OTP request + verify) — the token is saved to bearerToken automatically. 3) Call anything else. See docs/app-api/APP_INTEGRATION.md."
   }
 }

@@ -43,7 +43,7 @@ react differently (PIN). Status codes:
 |---|---|---|
 | 400 | Invalid input / insufficient balance / wrong PIN | Show `error` |
 | **401** | Token missing, expired (7 days), revoked by "log out all devices", or password reset | Clear the token, go to login |
-| 403 | Account suspended/inactive, or not allowed | Show `error`; on login screen it means "contact distributor" |
+| 403 | Account suspended/inactive, or not allowed. `KYC_REQUIRED` on payments = approved KYC needed | Show `error`; on login screen it means "contact distributor"; for `KYC_REQUIRED` open the KYC screen |
 | 404 | Not found (e.g. number not registered for OTP) | Show `error` |
 | 409 | Duplicate (UTR already used, KYC already submitted, remitter exists) | Show `error` |
 | 423 | `PIN_LOCKED` — 5 wrong PINs, locked 15 minutes | Show `error`, offer "Forgot PIN" |
@@ -93,6 +93,7 @@ Call again whenever FCM rotates the token.
 | `BALANCE_REQUEST` | Balance request approved | `requestId` | Wallet |
 | `COMPLAINT` | Reply / status change on a ticket | — | Complaints |
 | `ANNOUNCEMENT` | Broadcast from the admin | — | Notifications |
+| `KYC` | KYC approved / rejected | `status` | KYC screen |
 
 On any push, refresh `/broadcast/my-notifications` (the bell) and, for `TRANSACTION`, the
 transaction if its screen is open. Android notifications are sent with high priority.
@@ -215,11 +216,27 @@ the distributor approves it. List with `GET /balance-requests`. A UTR can be use
   `GET /complaints/{id}` (messages from the user and support), reply `POST /complaints/{id}/messages`.
   Replying on a RESOLVED ticket reopens it; CLOSED tickets accept no replies. The user gets an
   in-app notification on every support reply or status change.
-- KYC: `GET /kyc/me`, submit `POST /kyc {aadhaarNumber, panNumber}`.
+- KYC — see section 10a.
 - My commission rates: `GET /users/my-commission`. Referrals: `GET /users/my-referrals`.
 - Profile: `GET /auth/me` (`email`, `kycStatus`, `walletBalance`); edit email `PATCH /auth/me {email}`.
 - News banner: `GET /notices/active`. Notifications: `GET /broadcast/my-notifications`
   (`unreadCount` for the bell), `POST /broadcast/my-notifications/mark-read` when opened.
+
+## 10a. KYC screen
+
+1. `GET /kyc/me`. `kycStatus`: NOT_SUBMITTED / REJECTED → show the form (after REJECTED show
+   `latest.remarks` and prefill from `latest`; `drafts` already holds the documents the admin
+   accepted). PENDING → "under review". APPROVED → done (show `latest`, masked Aadhaar).
+2. Documents: for each of `documentTypes` (required ones first) let the user take a photo or pick a
+   file, then `POST /kyc/documents` as multipart (`type`, `file`; JPG/PNG — PDF allowed except
+   `PHOTO`/`SHOP_PHOTO`; max `maxFileBytes`). Compress camera photos (e.g. 1600 px, JPEG 80%) before
+   upload. Uploading the same type again replaces it; `DELETE /kyc/documents/{id}` removes it.
+3. If `aadhaarOtpAvailable`: "Verify Aadhaar" → `POST /kyc/ekyc/aadhaar/otp {aadhaarNumber}` →
+   OTP field → `POST /kyc/ekyc/aadhaar/verify {sessionId, otp}`; keep `sessionId`.
+4. Submit `POST /kyc {fullName, dateOfBirth (YYYY-MM-DD), aadhaarNumber, panNumber, address,
+   pincode, shopName?, ekycSessionId?}`. `request.status` may already be APPROVED (instant eKYC).
+5. Never store or log the Aadhaar number in the app; the server never sends it back.
+6. A push with `data.type = KYC` arrives on approval/rejection — refresh `/kyc/me`.
 
 ## 11. Not available yet
 

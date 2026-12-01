@@ -413,6 +413,9 @@ export const ModelName = {
   Remitter: 'Remitter',
   Beneficiary: 'Beneficiary',
   KycRequest: 'KycRequest',
+  KycDocument: 'KycDocument',
+  EkycSession: 'EkycSession',
+  EkycConfig: 'EkycConfig',
   Complaint: 'Complaint',
   BankAccount: 'BankAccount',
   Notice: 'Notice',
@@ -455,7 +458,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "user" | "wallet" | "ledgerEntry" | "apiProvider" | "providerWalletEntry" | "operator" | "operatorApiMapping" | "commissionPack" | "commissionSlab" | "commissionPayout" | "transaction" | "providerCallLog" | "fundTransfer" | "remitter" | "beneficiary" | "kycRequest" | "complaint" | "bankAccount" | "notice" | "balanceRequest" | "activityLog" | "ipWhitelistEntry" | "smsLog" | "circle" | "systemSetting" | "paymentMode" | "whatsappLog" | "emailLog" | "otpRequest" | "queuedRecharge" | "userNotification" | "operatorPrefix" | "rechargePlan" | "cashbackOffer" | "paymentOrder" | "userPaymentQr" | "apiCredential" | "partnerCallback" | "deviceToken" | "complaintMessage" | "smsGateway" | "smsTemplate" | "pushLog"
+    modelProps: "user" | "wallet" | "ledgerEntry" | "apiProvider" | "providerWalletEntry" | "operator" | "operatorApiMapping" | "commissionPack" | "commissionSlab" | "commissionPayout" | "transaction" | "providerCallLog" | "fundTransfer" | "remitter" | "beneficiary" | "kycRequest" | "kycDocument" | "ekycSession" | "ekycConfig" | "complaint" | "bankAccount" | "notice" | "balanceRequest" | "activityLog" | "ipWhitelistEntry" | "smsLog" | "circle" | "systemSetting" | "paymentMode" | "whatsappLog" | "emailLog" | "otpRequest" | "queuedRecharge" | "userNotification" | "operatorPrefix" | "rechargePlan" | "cashbackOffer" | "paymentOrder" | "userPaymentQr" | "apiCredential" | "partnerCallback" | "deviceToken" | "complaintMessage" | "smsGateway" | "smsTemplate" | "pushLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1640,6 +1643,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.KycRequestCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.KycRequestCountAggregateOutputType> | number
+        }
+      }
+    }
+    KycDocument: {
+      payload: Prisma.$KycDocumentPayload<ExtArgs>
+      fields: Prisma.KycDocumentFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.KycDocumentFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KycDocumentPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.KycDocumentFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KycDocumentPayload>
+        }
+        findFirst: {
+          args: Prisma.KycDocumentFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KycDocumentPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.KycDocumentFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KycDocumentPayload>
+        }
+        findMany: {
+          args: Prisma.KycDocumentFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KycDocumentPayload>[]
+        }
+        create: {
+          args: Prisma.KycDocumentCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KycDocumentPayload>
+        }
+        createMany: {
+          args: Prisma.KycDocumentCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.KycDocumentCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KycDocumentPayload>[]
+        }
+        delete: {
+          args: Prisma.KycDocumentDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KycDocumentPayload>
+        }
+        update: {
+          args: Prisma.KycDocumentUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KycDocumentPayload>
+        }
+        deleteMany: {
+          args: Prisma.KycDocumentDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.KycDocumentUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.KycDocumentUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KycDocumentPayload>[]
+        }
+        upsert: {
+          args: Prisma.KycDocumentUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$KycDocumentPayload>
+        }
+        aggregate: {
+          args: Prisma.KycDocumentAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateKycDocument>
+        }
+        groupBy: {
+          args: Prisma.KycDocumentGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KycDocumentGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.KycDocumentCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.KycDocumentCountAggregateOutputType> | number
+        }
+      }
+    }
+    EkycSession: {
+      payload: Prisma.$EkycSessionPayload<ExtArgs>
+      fields: Prisma.EkycSessionFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EkycSessionFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycSessionPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EkycSessionFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycSessionPayload>
+        }
+        findFirst: {
+          args: Prisma.EkycSessionFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycSessionPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EkycSessionFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycSessionPayload>
+        }
+        findMany: {
+          args: Prisma.EkycSessionFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycSessionPayload>[]
+        }
+        create: {
+          args: Prisma.EkycSessionCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycSessionPayload>
+        }
+        createMany: {
+          args: Prisma.EkycSessionCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EkycSessionCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycSessionPayload>[]
+        }
+        delete: {
+          args: Prisma.EkycSessionDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycSessionPayload>
+        }
+        update: {
+          args: Prisma.EkycSessionUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycSessionPayload>
+        }
+        deleteMany: {
+          args: Prisma.EkycSessionDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EkycSessionUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EkycSessionUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycSessionPayload>[]
+        }
+        upsert: {
+          args: Prisma.EkycSessionUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycSessionPayload>
+        }
+        aggregate: {
+          args: Prisma.EkycSessionAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEkycSession>
+        }
+        groupBy: {
+          args: Prisma.EkycSessionGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EkycSessionGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EkycSessionCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EkycSessionCountAggregateOutputType> | number
+        }
+      }
+    }
+    EkycConfig: {
+      payload: Prisma.$EkycConfigPayload<ExtArgs>
+      fields: Prisma.EkycConfigFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.EkycConfigFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycConfigPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.EkycConfigFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycConfigPayload>
+        }
+        findFirst: {
+          args: Prisma.EkycConfigFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycConfigPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.EkycConfigFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycConfigPayload>
+        }
+        findMany: {
+          args: Prisma.EkycConfigFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycConfigPayload>[]
+        }
+        create: {
+          args: Prisma.EkycConfigCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycConfigPayload>
+        }
+        createMany: {
+          args: Prisma.EkycConfigCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.EkycConfigCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycConfigPayload>[]
+        }
+        delete: {
+          args: Prisma.EkycConfigDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycConfigPayload>
+        }
+        update: {
+          args: Prisma.EkycConfigUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycConfigPayload>
+        }
+        deleteMany: {
+          args: Prisma.EkycConfigDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.EkycConfigUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.EkycConfigUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycConfigPayload>[]
+        }
+        upsert: {
+          args: Prisma.EkycConfigUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$EkycConfigPayload>
+        }
+        aggregate: {
+          args: Prisma.EkycConfigAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateEkycConfig>
+        }
+        groupBy: {
+          args: Prisma.EkycConfigGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EkycConfigGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.EkycConfigCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.EkycConfigCountAggregateOutputType> | number
         }
       }
     }
@@ -3934,15 +4159,82 @@ export const KycRequestScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   aadhaarNumber: 'aadhaarNumber',
+  aadhaarLast4: 'aadhaarLast4',
+  aadhaarEncrypted: 'aadhaarEncrypted',
+  aadhaarHash: 'aadhaarHash',
   panNumber: 'panNumber',
+  fullName: 'fullName',
+  dateOfBirth: 'dateOfBirth',
+  address: 'address',
+  pincode: 'pincode',
+  shopName: 'shopName',
   status: 'status',
   remarks: 'remarks',
   reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  autoApproved: 'autoApproved',
+  panVerified: 'panVerified',
+  panName: 'panName',
+  panNameScore: 'panNameScore',
+  aadhaarVerified: 'aadhaarVerified',
+  aadhaarName: 'aadhaarName',
+  aadhaarNameScore: 'aadhaarNameScore',
+  ekycData: 'ekycData',
+  verificationNote: 'verificationNote',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type KycRequestScalarFieldEnum = (typeof KycRequestScalarFieldEnum)[keyof typeof KycRequestScalarFieldEnum]
+
+
+export const KycDocumentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kycRequestId: 'kycRequestId',
+  type: 'type',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  storageKey: 'storageKey',
+  sha256: 'sha256',
+  createdAt: 'createdAt'
+} as const
+
+export type KycDocumentScalarFieldEnum = (typeof KycDocumentScalarFieldEnum)[keyof typeof KycDocumentScalarFieldEnum]
+
+
+export const EkycSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  vendorRefId: 'vendorRefId',
+  aadhaarLast4: 'aadhaarLast4',
+  aadhaarHash: 'aadhaarHash',
+  status: 'status',
+  attempts: 'attempts',
+  result: 'result',
+  error: 'error',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type EkycSessionScalarFieldEnum = (typeof EkycSessionScalarFieldEnum)[keyof typeof EkycSessionScalarFieldEnum]
+
+
+export const EkycConfigScalarFieldEnum = {
+  id: 'id',
+  mode: 'mode',
+  name: 'name',
+  apiKey: 'apiKey',
+  apiSecret: 'apiSecret',
+  autoApprove: 'autoApprove',
+  httpConfig: 'httpConfig',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EkycConfigScalarFieldEnum = (typeof EkycConfigScalarFieldEnum)[keyof typeof EkycConfigScalarFieldEnum]
 
 
 export const ComplaintScalarFieldEnum = {
@@ -4838,6 +5130,9 @@ export type GlobalOmitConfig = {
   remitter?: Prisma.RemitterOmit
   beneficiary?: Prisma.BeneficiaryOmit
   kycRequest?: Prisma.KycRequestOmit
+  kycDocument?: Prisma.KycDocumentOmit
+  ekycSession?: Prisma.EkycSessionOmit
+  ekycConfig?: Prisma.EkycConfigOmit
   complaint?: Prisma.ComplaintOmit
   bankAccount?: Prisma.BankAccountOmit
   notice?: Prisma.NoticeOmit

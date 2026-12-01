@@ -11,6 +11,7 @@ import { BillPaymentPage } from "./pages/BillPaymentPage";
 import { DmtPage } from "./pages/DmtPage";
 import { AepsPage } from "./pages/AepsPage";
 import { KycPage } from "./pages/KycPage";
+import { MyKycPage } from "./pages/MyKycPage";
 import { ComplaintsPage } from "./pages/ComplaintsPage";
 import { UsersPage } from "./pages/UsersPage";
 import { TransferPage } from "./pages/TransferPage";
@@ -57,6 +58,7 @@ function App() {
               <Route path="/dmt" element={<DmtPage />} />
               <Route path="/aeps" element={<AepsPage />} />
               <Route path="/kyc" element={<KycPage />} />
+              <Route path="/my-kyc" element={<MyKycPage />} />
               <Route path="/complaints" element={<ComplaintsPage />} />
               <Route path="/transactions" element={<TransactionsPage />} />
               <Route path="/ledger" element={<LedgerPage />} />

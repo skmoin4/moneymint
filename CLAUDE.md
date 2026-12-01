@@ -46,7 +46,7 @@ Demo logins (only after `demo-data.mjs`): admin `9000000001`/`admin123`, MD `900
 Distributor `9000000003`, retailers `9000000011`–`14`, all `pass1234`.
 
 Checks before committing: `cd backend && npx tsc --noEmit` (+ `npm run test:contract` if an app API changed); `cd admin && npx tsc -b && npx oxlint && npx vite build`
-(oxlint has 3 known pre-existing warnings).
+(oxlint has 2 known pre-existing warnings).
 
 Gotchas:
 - Login/OTP routes are rate limited (10 per 15 min per IP, in memory) — restart the backend when testing hits it.
@@ -96,10 +96,13 @@ Gotchas:
 - `services/payments/` — gateway interface, Razorpay, mock, top-up settlement.
 - `services/sms.ts` (`sendSms(phone, purpose, vars)` — the only way to send SMS), `services/push.ts`
   (`pushToUser`), `services/notify.ts` (in-app notification + push), `routes/messaging.ts` (admin).
+- `services/crypto.ts` (encrypt personal data, `DATA_ENCRYPTION_KEY`), `services/storage.ts` (private
+  encrypted files), `services/kyc/` (identity checks, eKYC vendor, `assertKycAllowed`), `routes/kyc.ts`.
 - `routes/partnerApi.ts` (`/api/v1`), `routes/apiAccess.ts`, `services/partnerCallbacks.ts` — API users.
 - `routes/adminTransactions.ts` — Transaction History / Pendings (filters, bulk action, send to API).
 - Test stand-ins: `scripts/fake-vendor.ts` (recharge vendor), `scripts/fake-razorpay.mjs`,
-  `scripts/fake-messaging.mjs` (SMS provider + FCM; setup in its header comment).
+  `scripts/fake-messaging.mjs` (SMS provider + FCM), `scripts/fake-ekyc.mjs` (eKYC vendor) — setup
+  in their header comments. `scripts/gen-postman.mjs` regenerates the Postman collection.
 
 Admin panel: theme tokens in `admin/src/index.css`; shared UI in `admin/src/components/ui`;
 sidebar menu (with roles) in `admin/src/components/Layout.tsx`; transaction table/modals in
@@ -133,6 +136,11 @@ Done (steps 1–4, plus admin redesign):
   configured as data (Test mode = log only), editable DLT templates per purpose with DLT IDs,
   preview/test send, SMS logs (OTP masked with a live gateway); FCM HTTP v1 push
   (`FCM_SERVICE_ACCOUNT`) for transactions, top-ups, balance requests, complaints, broadcasts.
+- Step 6c — KYC: document upload (encrypted on disk), Aadhaar encrypted + masked (never returned),
+  Verhoeff check, admin-only review (managers read-only, downline scope) with duplicate
+  Aadhaar/PAN warnings and partial re-upload on reject, optional "KYC required for services"
+  (`403 KYC_REQUIRED`), eKYC vendor interface (PAN check + Aadhaar OTP; OFF/MOCK/HTTP, auto-approve);
+  "My KYC" page for MD/Distributor/Retailer; AEPS no longer stores the customer's Aadhaar.
 - Step 5 — `app/` Flutter reference app (analyze clean, unit tests pass; end-to-end UI run and
   APK build were not finished — the owner then decided an external developer builds the app).
 
@@ -141,18 +149,19 @@ gets everything at the very end):
 1. Step 6, in parts (build, test, commit each part):
    - 6a complaints workflow + remaining reports — DONE.
    - 6b real SMS (configurable gateway, DLT templates) + push notification sending (FCM) — DONE.
-   - 6c KYC: Aadhaar masking, document upload/storage, eKYC vendor interface.
+   - 6c KYC: Aadhaar masking, document upload/storage, eKYC vendor interface — DONE.
    - 6d Custom API Routing (amount / circle rules choosing the vendor).
    - 6e security + automated tests (admin 2FA, frontend role guards, backend test suite,
      multi-instance safety for rate limits / background jobs).
 2. Step 7 — production: hosting, backups, monitoring, deployment, test server.
 3. Last — hand the Flutter developer `docs/app-api/` + test server. **Whenever an app-facing
-   API changes, update `openapi.yaml` (+ regenerate the Postman collection) and run
+   API changes, update `openapi.yaml` (+ `node scripts/gen-postman.mjs`) and run
    `cd backend && npm run test:contract` (needs demo data + backend on :4000).**
 
 Known limitations / open items:
 - Nothing is connected to a real vendor, gateway or SMS provider yet (see `LAUNCH_CHECKLIST.md`);
   SMS gateway runs in Test mode until the owner finishes DLT registration; push needs a Firebase key.
-- KYC stores Aadhaar/PAN as typed (no verification, no masking) — must change before launch.
+- KYC files live on local disk (`UPLOAD_DIR`): move to object storage before running several servers (Step 7).
+  `DATA_ENCRYPTION_KEY` must be set (and backed up) on a live server.
 - DNS-rebinding window in the SSRF guard (resolve-then-fetch) is not closed.
 - Some admin routes have no frontend role guard (backend still enforces roles).

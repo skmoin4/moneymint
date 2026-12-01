@@ -395,12 +395,37 @@ whoever is onboarding them, not a self-serve signup flow.
 
 ## KYC
 
-- `GET /kyc/me` — the logged-in user's own KYC status + latest submission
-- `POST /kyc` — `{ "aadhaarNumber" (12 digits), "panNumber" (ABCDE1234F format) }`, blocked if already PENDING/APPROVED
+Aadhaar numbers are stored AES-256-GCM encrypted (`DATA_ENCRYPTION_KEY`) with only the last 4
+digits readable and a keyed hash for duplicate detection; responses show `aadhaarMasked`
+(`XXXX XXXX 1234`). Documents are encrypted on disk (`UPLOAD_DIR`) and served only to their
+owner or an admin (admin views are written to the activity log).
 
-*(Known gap: only Aadhaar/PAN numbers are captured today, no document image upload.
-If the app needs a photo-based KYC flow — Aadhaar card photo, PAN photo, selfie — that
-needs a file-upload endpoint + storage that doesn't exist yet. Flag if needed.)*
+User:
+- `GET /kyc/me` → `{ kycStatus, latest, drafts, documentTypes, maxFileBytes, aadhaarOtpAvailable, verifiedAadhaar }`
+- `POST /kyc/documents` — multipart `type` + `file` (PAN_CARD, AADHAAR_FRONT, AADHAAR_BACK, PHOTO
+  required; SHOP_PHOTO, BANK_PROOF optional; JPG/PNG, or PDF except photos; 5 MB; type checked
+  from content). Replaces an earlier draft of that type. 409 while PENDING/APPROVED.
+- `DELETE /kyc/documents/:id` (drafts only), `GET /kyc/documents/:id/file`
+- `POST /kyc/ekyc/aadhaar/otp {aadhaarNumber}` → `{sessionId, expiresInSeconds}`; `POST /kyc/ekyc/aadhaar/verify {sessionId, otp}` → `{verified, name}` (3 tries, 10 min)
+- `POST /kyc` — `{ fullName, dateOfBirth (YYYY-MM-DD, 18+), aadhaarNumber (checksum-validated), panNumber, address, pincode, shopName?, ekycSessionId? }`;
+  required documents must be uploaded. One submission at a time (atomic). With an eKYC vendor:
+  PAN is checked and name-matched; with auto-approve on, valid PAN + OTP-verified Aadhaar +
+  names ≥ 60% match + no duplicate → APPROVED immediately.
+
+Staff:
+- `GET /kyc/requests?status=&search=&page=` — admin: all; MD/Distributor: their whole downline (read-only).
+- `GET /kyc/requests/:id` — details, eKYC results, `duplicates` (other accounts with the same
+  Aadhaar/PAN), history, `canReview`, `canViewDocuments` (admin only).
+- `POST /kyc/requests/:id/approve {remarks?}` / `reject {remarks, badDocuments?: [types]}` — ADMIN only,
+  atomic; on reject the documents not listed in `badDocuments` are copied back as the user's drafts.
+  The user gets a notification + push (`data.type = KYC`).
+- `POST /kyc/requests/:id/verify-pan` — re-run the PAN check (ADMIN).
+- `GET/PUT /kyc/settings` — `requiredForServices` (setting `kycRequiredForServices`: recharge, bills,
+  DMT, AEPS answer `403 {code: "KYC_REQUIRED"}` without approved KYC; admins exempt) and the eKYC
+  vendor `{mode OFF|MOCK|HTTP, name, apiKey?, apiSecret?, autoApprove, httpConfig}`; `POST /kyc/settings/test-pan`.
+  Testing: `node scripts/fake-ekyc.mjs` (settings to use are in its header comment).
+
+AEPS: the customer's Aadhaar is sent to the vendor only; transactions keep `XXXXXXXX1234`.
 
 ---
 
@@ -653,7 +678,6 @@ the comment at its top for the gateway settings and the env vars to start the ba
 
 ## Known gaps / roadmap (not built yet, flag if the app needs them)
 
-- **No KYC document upload** — only text fields (Aadhaar/PAN numbers) are captured.
 - **No refresh-token flow** — the JWT is long-lived (7 days) with no silent-refresh
   endpoint; the app should just re-prompt login on expiry.
 - **WhatsApp/Email are simulated** — logged to `WhatsappLog`/`EmailLog`, not sent.

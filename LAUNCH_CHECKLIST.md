@@ -69,22 +69,29 @@ Lives inside the Flutter app, not on our server.
 
 ## Identity & KYC
 
-Today's KYC screen stores whatever Aadhaar/PAN number is typed in — nothing is
-actually verified yet.
+**Built (Step 6c, 2026-12-02):** document upload (PAN, Aadhaar front/back, photo, shop,
+bank proof — encrypted on disk), Aadhaar stored encrypted and shown masked, admin review
+queue with duplicate-Aadhaar/PAN warnings, optional "KYC required for services", and an
+eKYC vendor interface (PAN check + Aadhaar OTP, configured in the panel, optional
+auto-approve). What is left is the vendor account:
 
-- ⬜ **Aadhaar eKYC** — *Launch-blocking* — Digio, Signzy, Karza, IDfy
-  Via a UIDAI-authorised KYC User Agency — confirms the number is real and belongs
-  to the person submitting it.
+- ⬜ **Aadhaar eKYC + PAN verification vendor** — *Launch-blocking* — Surepass, Signzy, Karza, IDfy, Cashfree Verification
+  Via a UIDAI-authorised KYC User Agency. **Owner to do:** sign up, get the API key, and
+  fill Users → KYC Requests → eKYC Settings (Live — HTTP) from the vendor's API docs;
+  "Test PAN verification" there confirms it works. Until then KYC is reviewed manually.
 
-- ⬜ **PAN verification** — *Launch-blocking* — Protean (NSDL), bundled in Digio/Karza
+- ⬜ **`DATA_ENCRYPTION_KEY`** — *Launch-blocking* — generate once (`openssl rand -hex 32`),
+  set on the server and **keep a safe copy**: without it, stored Aadhaar numbers and KYC
+  documents cannot be decrypted (also needed to restore backups).
 
 - ⬜ **Penny-drop / bank account verification** — *Launch-blocking* — Decentro, Cashfree, Razorpay
   Confirms a DMT beneficiary's account number matches the name given, before money
   moves. Without it, a typo sends money to a stranger.
 
-- ⬜ **Document + selfie storage** — *Needed to scale* — AWS S3, Cloudflare R2, GCS
-  No file storage exists in the system today. Needed once KYC grows past typed
-  numbers into photo/document uploads.
+- 🟡 **Document storage** — *Needed to scale* — AWS S3, Cloudflare R2, GCS
+  KYC files are stored encrypted on the server's disk (`UPLOAD_DIR`). Fine for one
+  server — include the folder in backups. With several servers, move to object storage
+  (planned in Step 7).
 
 ## Payments & money movement
 

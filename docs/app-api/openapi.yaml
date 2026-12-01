@@ -626,6 +626,7 @@ paths:
         "201": { $ref: "#/components/responses/TransactionResult" }
         "200": { $ref: "#/components/responses/DuplicateTransaction" }
         "400": { $ref: "#/components/responses/PaymentError" }
+        "403": { $ref: "#/components/responses/KycRequired" }
         "423": { $ref: "#/components/responses/PinError" }
         "503": { description: Operator disabled / services paused, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 
@@ -742,6 +743,7 @@ paths:
         "201": { $ref: "#/components/responses/TransactionResult" }
         "200": { $ref: "#/components/responses/DuplicateTransaction" }
         "400": { $ref: "#/components/responses/PaymentError" }
+        "403": { $ref: "#/components/responses/KycRequired" }
         "423": { $ref: "#/components/responses/PinError" }
 
   # ---------------------------------------------------------------- DMT
@@ -860,6 +862,7 @@ paths:
         "201": { $ref: "#/components/responses/TransactionResult" }
         "200": { $ref: "#/components/responses/DuplicateTransaction" }
         "400": { $ref: "#/components/responses/PaymentError" }
+        "403": { $ref: "#/components/responses/KycRequired" }
         "423": { $ref: "#/components/responses/PinError" }
 
   # ---------------------------------------------------------------- AEPS
@@ -884,6 +887,7 @@ paths:
       responses:
         "201": { $ref: "#/components/responses/TransactionResult" }
         "400": { $ref: "#/components/responses/PaymentError" }
+        "403": { $ref: "#/components/responses/KycRequired" }
 
   /aeps/balance-enquiry:
     post:
@@ -902,13 +906,14 @@ paths:
                 bankName: { type: string }
       responses:
         "201": { $ref: "#/components/responses/TransactionResult" }
+        "403": { $ref: "#/components/responses/KycRequired" }
 
   # ---------------------------------------------------------------- KYC
   /kyc/me:
     get:
       operationId: getKycMe
       tags: [KYC]
-      summary: KYC status and latest request
+      summary: KYC status, latest request, uploaded (draft) documents and what to upload
       responses:
         "200":
           description: KYC
@@ -916,29 +921,159 @@ paths:
             application/json:
               schema:
                 type: object
+                required: [kycStatus, latest, drafts, documentTypes, maxFileBytes, aadhaarOtpAvailable, verifiedAadhaar]
                 properties:
                   kycStatus: { type: string, enum: [NOT_SUBMITTED, PENDING, APPROVED, REJECTED] }
-                  latest: { oneOf: [{ $ref: "#/components/schemas/KycRequest" }, { type: "null" }] }
+                  latest: { oneOf: [{ $ref: "#/components/schemas/KycRequest" }, { type: "null" }], description: "After REJECTED, show `remarks` and prefill the form from it" }
+                  drafts: { type: array, items: { $ref: "#/components/schemas/KycDocument" }, description: "Uploaded, not yet submitted. After a rejection the documents the admin accepted are already here." }
+                  documentTypes:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        type: { type: string, enum: [PAN_CARD, AADHAAR_FRONT, AADHAAR_BACK, PHOTO, SHOP_PHOTO, BANK_PROOF] }
+                        label: { type: string }
+                        required: { type: boolean }
+                        imagesOnly: { type: boolean }
+                        accept: { type: array, items: { type: string }, example: [image/jpeg, image/png, application/pdf] }
+                  maxFileBytes: { type: integer, example: 5242880 }
+                  aadhaarOtpAvailable: { type: boolean, description: "Show the 'Verify Aadhaar with OTP' step" }
+                  verifiedAadhaar:
+                    oneOf:
+                      - type: object
+                        properties:
+                          sessionId: { type: string, description: Send as ekycSessionId in POST /kyc }
+                          aadhaarMasked: { type: string, example: XXXX XXXX 1238 }
+                      - type: "null"
+
+  /kyc/documents:
+    post:
+      operationId: postKycDocument
+      tags: [KYC]
+      summary: Upload one KYC document (replaces an earlier draft of the same type)
+      description: "multipart/form-data. JPG/PNG (PHOTO, SHOP_PHOTO) or JPG/PNG/PDF (others), max 5 MB. The type is checked from the file content. Not allowed while KYC is PENDING or APPROVED (409)."
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [type, file]
+              properties:
+                type: { type: string, enum: [PAN_CARD, AADHAAR_FRONT, AADHAAR_BACK, PHOTO, SHOP_PHOTO, BANK_PROOF] }
+                file: { type: string, format: binary }
+      responses:
+        "201":
+          description: Uploaded
+          content: { application/json: { schema: { type: object, properties: { document: { $ref: "#/components/schemas/KycDocument" } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "413": { description: File larger than 5 MB, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /kyc/documents/{id}:
+    delete:
+      operationId: deleteKycDocument
+      tags: [KYC]
+      summary: Remove a draft document
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: Removed, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+
+  /kyc/documents/{id}/file:
+    get:
+      operationId: getKycDocumentFile
+      tags: [KYC]
+      summary: The user's own document file (for a preview)
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: The file
+          content:
+            image/jpeg: { schema: { type: string, format: binary } }
+            image/png: { schema: { type: string, format: binary } }
+            application/pdf: { schema: { type: string, format: binary } }
+        "404": { $ref: "#/components/responses/Error" }
+
+  /kyc/ekyc/aadhaar/otp:
+    post:
+      operationId: postKycAadhaarOtp
+      tags: [KYC]
+      summary: Aadhaar eKYC step 1 — send an OTP to the Aadhaar-linked mobile
+      description: Only when /kyc/me says aadhaarOtpAvailable. Max 3 requests per 10 minutes.
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [aadhaarNumber], properties: { aadhaarNumber: { type: string, pattern: "^\\d{12}$" } } } } }
+      responses:
+        "200":
+          description: OTP sent
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  sessionId: { type: string }
+                  expiresInSeconds: { type: integer, example: 600 }
+                  message: { type: string }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "429": { $ref: "#/components/responses/Error" }
+
+  /kyc/ekyc/aadhaar/verify:
+    post:
+      operationId: postKycAadhaarVerify
+      tags: [KYC]
+      summary: Aadhaar eKYC step 2 — verify the OTP (3 tries)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [sessionId, otp], properties: { sessionId: { type: string }, otp: { type: string } } } } }
+      responses:
+        "200":
+          description: Verified — now submit POST /kyc with this sessionId as ekycSessionId
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  verified: { type: boolean }
+                  name: { type: [string, "null"], description: Name as on Aadhaar }
+                  aadhaarMasked: { type: string }
+        "400": { description: Wrong OTP (message says attempts left), content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "404": { $ref: "#/components/responses/Error" }
+        "410": { description: OTP expired — request a new one, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "429": { description: Too many wrong OTPs — request a new one, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "502": { description: Verification service did not answer — try again, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 
   /kyc:
     post:
       operationId: postKyc
       tags: [KYC]
-      summary: Submit Aadhaar + PAN for KYC (reviewed by the distributor/admin)
+      summary: Submit KYC (after uploading the required documents)
+      description: |
+        Reviewed by the admin; with eKYC set up it can be approved immediately (`request.status`
+        APPROVED). The Aadhaar number is stored encrypted and never returned (only `aadhaarMasked`).
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [aadhaarNumber, panNumber]
+              required: [fullName, dateOfBirth, aadhaarNumber, panNumber, address, pincode]
               properties:
-                aadhaarNumber: { type: string, pattern: "^\\d{12}$" }
-                panNumber: { type: string, pattern: "^[A-Z]{5}\\d{4}[A-Z]$" }
+                fullName: { type: string, minLength: 3, maxLength: 100, description: As on PAN }
+                dateOfBirth: { type: string, format: date, example: "1991-07-15", description: "Must be 18+" }
+                aadhaarNumber: { type: string, pattern: "^\\d{12}$", description: Checked with the Aadhaar checksum }
+                panNumber: { type: string, pattern: "^[A-Za-z]{5}\\d{4}[A-Za-z]$" }
+                address: { type: string, minLength: 10, maxLength: 300 }
+                pincode: { type: string, pattern: "^[1-9]\\d{5}$" }
+                shopName: { type: [string, "null"], maxLength: 100 }
+                ekycSessionId: { type: [string, "null"], description: "From /kyc/ekyc/aadhaar/verify (same Aadhaar number)" }
       responses:
         "201":
           description: Submitted
           content: { application/json: { schema: { type: object, properties: { request: { $ref: "#/components/schemas/KycRequest" } } } } }
+        "400": { description: "Validation (message lists missing documents / wrong fields)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "409": { $ref: "#/components/responses/Error" }
 
   # ---------------------------------------------------------------- Support
@@ -1267,6 +1402,9 @@ components:
     PaymentError:
       description: "Rejected before any money moved: validation, insufficient balance, PIN_REQUIRED / PIN_INCORRECT, limits"
       content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
+    KycRequired:
+      description: "code KYC_REQUIRED — the admin requires approved KYC for services; send the user to the KYC screen"
+      content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
     PinError:
       description: "PIN problem — code PIN_REQUIRED / PIN_INCORRECT (400) or PIN_LOCKED (423, 15 min after 5 wrong PINs)"
       content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
@@ -1277,7 +1415,7 @@ components:
       required: [error]
       properties:
         error: { type: string, description: Human-readable message to show }
-        code: { type: string, description: "Machine-readable code where provided (PIN_REQUIRED, PIN_INCORRECT, PIN_LOCKED, PIN_NOT_SET)" }
+        code: { type: string, description: "Machine-readable code where provided (PIN_REQUIRED, PIN_INCORRECT, PIN_LOCKED, PIN_NOT_SET, KYC_REQUIRED)" }
 
     Money:
       type: [string, number]
@@ -1410,10 +1548,31 @@ components:
 
     KycRequest:
       type: object
+      required: [id, status, aadhaarMasked, panNumber, documents]
       properties:
         id: { type: string }
         status: { type: string, enum: [PENDING, APPROVED, REJECTED] }
-        remarks: { type: [string, "null"] }
+        remarks: { type: [string, "null"], description: Reason when REJECTED }
+        fullName: { type: string }
+        dateOfBirth: { type: [string, "null"], format: date }
+        aadhaarMasked: { type: string, example: XXXX XXXX 1238 }
+        panNumber: { type: string }
+        address: { type: string }
+        pincode: { type: string }
+        shopName: { type: [string, "null"] }
+        aadhaarVerified: { type: boolean, description: Verified by Aadhaar OTP }
+        createdAt: { type: string, format: date-time }
+        reviewedAt: { type: [string, "null"], format: date-time }
+        documents: { type: array, items: { $ref: "#/components/schemas/KycDocument" } }
+
+    KycDocument:
+      type: object
+      properties:
+        id: { type: string }
+        type: { type: string, enum: [PAN_CARD, AADHAAR_FRONT, AADHAAR_BACK, PHOTO, SHOP_PHOTO, BANK_PROOF] }
+        fileName: { type: string }
+        mimeType: { type: string, enum: [image/jpeg, image/png, application/pdf] }
+        sizeBytes: { type: integer }
         createdAt: { type: string, format: date-time }
 
     Complaint:

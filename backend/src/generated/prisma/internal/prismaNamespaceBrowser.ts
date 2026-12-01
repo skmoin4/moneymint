@@ -67,6 +67,9 @@ export const ModelName = {
   Remitter: 'Remitter',
   Beneficiary: 'Beneficiary',
   KycRequest: 'KycRequest',
+  KycDocument: 'KycDocument',
+  EkycSession: 'EkycSession',
+  EkycConfig: 'EkycConfig',
   Complaint: 'Complaint',
   BankAccount: 'BankAccount',
   Notice: 'Notice',
@@ -366,15 +369,82 @@ export const KycRequestScalarFieldEnum = {
   id: 'id',
   userId: 'userId',
   aadhaarNumber: 'aadhaarNumber',
+  aadhaarLast4: 'aadhaarLast4',
+  aadhaarEncrypted: 'aadhaarEncrypted',
+  aadhaarHash: 'aadhaarHash',
   panNumber: 'panNumber',
+  fullName: 'fullName',
+  dateOfBirth: 'dateOfBirth',
+  address: 'address',
+  pincode: 'pincode',
+  shopName: 'shopName',
   status: 'status',
   remarks: 'remarks',
   reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  autoApproved: 'autoApproved',
+  panVerified: 'panVerified',
+  panName: 'panName',
+  panNameScore: 'panNameScore',
+  aadhaarVerified: 'aadhaarVerified',
+  aadhaarName: 'aadhaarName',
+  aadhaarNameScore: 'aadhaarNameScore',
+  ekycData: 'ekycData',
+  verificationNote: 'verificationNote',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
 
 export type KycRequestScalarFieldEnum = (typeof KycRequestScalarFieldEnum)[keyof typeof KycRequestScalarFieldEnum]
+
+
+export const KycDocumentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  kycRequestId: 'kycRequestId',
+  type: 'type',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  storageKey: 'storageKey',
+  sha256: 'sha256',
+  createdAt: 'createdAt'
+} as const
+
+export type KycDocumentScalarFieldEnum = (typeof KycDocumentScalarFieldEnum)[keyof typeof KycDocumentScalarFieldEnum]
+
+
+export const EkycSessionScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  vendorRefId: 'vendorRefId',
+  aadhaarLast4: 'aadhaarLast4',
+  aadhaarHash: 'aadhaarHash',
+  status: 'status',
+  attempts: 'attempts',
+  result: 'result',
+  error: 'error',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type EkycSessionScalarFieldEnum = (typeof EkycSessionScalarFieldEnum)[keyof typeof EkycSessionScalarFieldEnum]
+
+
+export const EkycConfigScalarFieldEnum = {
+  id: 'id',
+  mode: 'mode',
+  name: 'name',
+  apiKey: 'apiKey',
+  apiSecret: 'apiSecret',
+  autoApprove: 'autoApprove',
+  httpConfig: 'httpConfig',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type EkycConfigScalarFieldEnum = (typeof EkycConfigScalarFieldEnum)[keyof typeof EkycConfigScalarFieldEnum]
 
 
 export const ComplaintScalarFieldEnum = {

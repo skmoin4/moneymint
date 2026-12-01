@@ -457,20 +457,96 @@ model Beneficiary {
 }
 
 model KycRequest {
-  id            String    @id @default(uuid())
-  userId        String
-  user          User      @relation(fields: [userId], references: [id])
-  aadhaarNumber String
-  panNumber     String
-  status        KycStatus @default(PENDING)
-  remarks       String?
-  reviewedById  String?
+  id               String     @id @default(uuid())
+  userId           String
+  user             User       @relation(fields: [userId], references: [id])
+  // Legacy plaintext column: never written any more; emptied by the startup backfill.
+  aadhaarNumber    String?
+  // Aadhaar is never stored readable (UIDAI rules): last 4 for display, AES-256-GCM
+  // ciphertext for server-side use (eKYC), keyed HMAC to spot the same Aadhaar on two accounts.
+  aadhaarLast4     String     @default("")
+  aadhaarEncrypted String?
+  aadhaarHash      String?
+  panNumber        String
+  fullName         String     @default("")
+  dateOfBirth      DateTime?  @db.Date
+  address          String     @default("")
+  pincode          String     @default("")
+  shopName         String?
+  status           KycStatus  @default(PENDING)
+  remarks          String?
+  reviewedById     String?
+  reviewedAt       DateTime?
+  autoApproved     Boolean    @default(false)
+  // eKYC results (null = not checked).
+  panVerified      Boolean?
+  panName          String?
+  panNameScore     Int?
+  aadhaarVerified  Boolean    @default(false)
+  aadhaarName      String?
+  aadhaarNameScore Int?
+  ekycData         Json? // name/dob/gender/address returned by the Aadhaar OTP eKYC (no Aadhaar number)
+  verificationNote String?
+
+  documents KycDocument[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([userId])
   @@index([status])
+  @@index([aadhaarHash])
+  @@index([panNumber])
+}
+
+// Uploaded KYC files. Stored encrypted by services/storage.ts; never served publicly.
+// kycRequestId is null while the file is a draft (uploaded, not yet submitted).
+model KycDocument {
+  id           String      @id @default(uuid())
+  userId       String
+  kycRequestId String?
+  kycRequest   KycRequest? @relation(fields: [kycRequestId], references: [id])
+  type         String // PAN_CARD, AADHAAR_FRONT, AADHAAR_BACK, PHOTO, SHOP_PHOTO, BANK_PROOF
+  fileName     String
+  mimeType     String
+  sizeBytes    Int
+  storageKey   String      @unique
+  sha256       String
+  createdAt    DateTime    @default(now())
+
+  @@index([userId])
+  @@index([kycRequestId])
+}
+
+// One Aadhaar OTP eKYC attempt (vendor reference + result). Holds no readable Aadhaar.
+model EkycSession {
+  id           String   @id @default(uuid())
+  userId       String
+  vendorRefId  String
+  aadhaarLast4 String
+  aadhaarHash  String
+  status       String   @default("OTP_SENT") // OTP_SENT, VERIFIED, FAILED
+  attempts     Int      @default(0)
+  result       Json?
+  error        String?
+  expiresAt    DateTime
+  usedAt       DateTime?
+  createdAt    DateTime @default(now())
+
+  @@index([userId])
+}
+
+// eKYC vendor (PAN verification + Aadhaar OTP). One active row; OFF = manual review only.
+model EkycConfig {
+  id          String   @id @default(uuid())
+  mode        String   @default("OFF") // OFF, MOCK, HTTP
+  name        String   @default("eKYC vendor")
+  apiKey      String   @default("")
+  apiSecret   String   @default("")
+  autoApprove Boolean  @default(false)
+  httpConfig  Json?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model Complaint {

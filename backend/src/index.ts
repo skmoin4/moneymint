@@ -39,6 +39,7 @@ import { messagingRouter } from "./routes/messaging";
 import { startPartnerCallbackWorker } from "./services/partnerCallbacks";
 import { providerCallbackRouter } from "./routes/providerCallback";
 import { startStatusPoller } from "./services/statusPoller";
+import { backfillLegacyAadhaar } from "./services/kyc/kyc";
 import { errorHandler } from "./middleware/errorHandler";
 import { apiLimiter } from "./middleware/rateLimiters";
 
@@ -118,5 +119,6 @@ const port = process.env.PORT || 4000;
 app.listen(port, () => {
   console.log(`Server running on http://localhost:${port}`);
   startStatusPoller();
+  backfillLegacyAadhaar().catch((err) => console.error("KYC backfill failed", err));
   startPartnerCallbackWorker();
 });
