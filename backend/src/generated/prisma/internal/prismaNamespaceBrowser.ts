@@ -103,7 +103,9 @@ export const ModelName = {
   JobLease: 'JobLease',
   AlertState: 'AlertState',
   AlertEvent: 'AlertEvent',
-  IntegrationConfig: 'IntegrationConfig'
+  IntegrationConfig: 'IntegrationConfig',
+  PayoutAccount: 'PayoutAccount',
+  Payout: 'Payout'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -952,6 +954,49 @@ export const IntegrationConfigScalarFieldEnum = {
 } as const
 
 export type IntegrationConfigScalarFieldEnum = (typeof IntegrationConfigScalarFieldEnum)[keyof typeof IntegrationConfigScalarFieldEnum]
+
+
+export const PayoutAccountScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  accountNumber: 'accountNumber',
+  ifsc: 'ifsc',
+  holderName: 'holderName',
+  bankName: 'bankName',
+  verified: 'verified',
+  verifiedName: 'verifiedName',
+  nameScore: 'nameScore',
+  verifiedAt: 'verifiedAt',
+  isActive: 'isActive',
+  createdAt: 'createdAt'
+} as const
+
+export type PayoutAccountScalarFieldEnum = (typeof PayoutAccountScalarFieldEnum)[keyof typeof PayoutAccountScalarFieldEnum]
+
+
+export const PayoutScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  accountId: 'accountId',
+  amount: 'amount',
+  fee: 'fee',
+  mode: 'mode',
+  status: 'status',
+  needsApproval: 'needsApproval',
+  vendorRef: 'vendorRef',
+  utr: 'utr',
+  failureReason: 'failureReason',
+  remarks: 'remarks',
+  approvedById: 'approvedById',
+  clientRef: 'clientRef',
+  statusChecks: 'statusChecks',
+  lastCheckAt: 'lastCheckAt',
+  settledAt: 'settledAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PayoutScalarFieldEnum = (typeof PayoutScalarFieldEnum)[keyof typeof PayoutScalarFieldEnum]
 
 
 export const SortOrder = {

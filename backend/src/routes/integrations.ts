@@ -6,6 +6,7 @@ import { logActivity } from "../utils/activityLog";
 import { integrationView, saveIntegration, type IntegrationKind } from "../services/integrations/config";
 import { IFSC_RE, bankVerifyConfigSchema, verifyBankAccount } from "../services/bankVerify";
 import { nameMatchScore } from "../services/kyc/identity";
+import { newCallbackToken, payoutConfigSchema } from "../services/payouts";
 
 // Admin → Integrations: bank verification, payouts, WhatsApp, email — each a vendor set up
 // as data. Secrets are write-only (leave empty to keep the stored one).
@@ -15,6 +16,7 @@ integrationsRouter.use(authenticate, authorize("ADMIN"));
 type KindDef = { schema: ZodType<unknown>; modes: string[] };
 export const KINDS: Partial<Record<IntegrationKind, KindDef>> = {
   BANK_VERIFY: { schema: bankVerifyConfigSchema as ZodType<unknown>, modes: ["OFF", "MOCK", "HTTP"] },
+  PAYOUT: { schema: payoutConfigSchema as ZodType<unknown>, modes: ["OFF", "MOCK", "HTTP"] },
 };
 
 /** Lets later modules (payouts, messaging) register their integration. */
@@ -31,7 +33,11 @@ function kindOf(raw: string) {
 
 integrationsRouter.get("/:kind", async (req, res) => {
   const { kind, def } = kindOf(String(req.params.kind));
-  res.json({ ...(await integrationView(kind, def.schema)), modes: def.modes });
+  const view = await integrationView(kind, def.schema);
+  const extra: Record<string, string> = {};
+  const token = (view.config as { callbackToken?: string }).callbackToken;
+  if (kind === "PAYOUT" && token) extra.webhookUrl = `${(process.env.PUBLIC_API_URL || "http://localhost:4000").replace(/\/$/, "")}/callback/payout/${token}`;
+  res.json({ ...view, modes: def.modes, ...extra });
 });
 
 const saveSchema = z.object({
@@ -50,7 +56,9 @@ integrationsRouter.put("/:kind", async (req, res) => {
   if (parsed.data.mode === "MOCK" && process.env.NODE_ENV === "production") throw new HttpError(400, "Test mode is not allowed on the live server");
   const cfg = def.schema.safeParse(parsed.data.config ?? {});
   if (!cfg.success) throw new HttpError(400, `Settings: ${cfg.error.issues.map((i) => `${i.path.join(".")} ${i.message}`).join("; ")}`);
-  await saveIntegration(kind, { ...parsed.data, config: cfg.data });
+  const config = cfg.data as Record<string, unknown>;
+  if (kind === "PAYOUT" && !config.callbackToken) config.callbackToken = newCallbackToken();
+  await saveIntegration(kind, { ...parsed.data, config });
   await logActivity(req, "INTEGRATION_UPDATED", { userId: req.user!.userId, details: `${kind} → ${parsed.data.mode}` });
   res.json({ ok: true });
 });

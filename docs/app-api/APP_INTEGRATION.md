@@ -100,6 +100,7 @@ Call again whenever FCM rotates the token.
 | `COMPLAINT` | Reply / status change on a ticket | — | Complaints |
 | `ANNOUNCEMENT` | Broadcast from the admin | — | Notifications |
 | `KYC` | KYC approved / rejected | `status` | KYC screen |
+| `PAYOUT` | Withdrawal settled / rejected | `payoutId`, `status` | Withdrawals |
 
 On any push, refresh `/broadcast/my-notifications` (the bell) and, for `TRANSACTION`, the
 transaction if its screen is open. Android notifications are sent with high priority.
@@ -249,6 +250,15 @@ the distributor approves it. List with `GET /balance-requests`. A UTR can be use
    pincode, shopName?, ekycSessionId?}`. `request.status` may already be APPROVED (instant eKYC).
 5. Never store or log the Aadhaar number in the app; the server never sends it back.
 6. A push with `data.type = KYC` arrives on approval/rejection — refresh `/kyc/me`.
+
+## 10b. Withdraw to bank
+
+`GET /payouts/config` (show only when `available`). Accounts: `GET/POST/DELETE /payouts/accounts`
+(the user's own account; verified with the bank when `accountVerification.available` — fee shown
+first). Withdraw: `POST /payouts {accountId, amount, mode, clientRef, pin?}` → show by
+`payout.status` (SUCCESS / PROCESSING / REQUESTED = waiting for approval, amount held / FAILED =
+refunded). A push `data.type = PAYOUT` (with `payoutId`, `status`) arrives when it settles.
+History: `GET /payouts`.
 
 ## 11. Not available yet
 

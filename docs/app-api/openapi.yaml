@@ -936,7 +936,7 @@ paths:
                   error: { type: [string, "null"] }
                   fee: { type: number }
         "400": { $ref: "#/components/responses/Error" }
-        "502": { description: The bank check gave no answer — no fee kept, try again, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "502": { description: "The bank check gave no answer — no fee kept; try again", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 
   /dmt/bank-verification:
     get:
@@ -1023,6 +1023,109 @@ paths:
       responses:
         "201": { $ref: "#/components/responses/TransactionResult" }
         "403": { $ref: "#/components/responses/KycRequired" }
+
+  # ---------------------------------------------------------------- Withdraw to bank (payouts)
+  /payouts/config:
+    get:
+      operationId: getPayoutsConfig
+      tags: [Withdraw]
+      summary: Whether withdrawals are available, limits, fee, approval rule
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  available: { type: boolean }
+                  minAmount: { type: number }
+                  maxAmount: { type: number }
+                  dailyLimit: { type: number }
+                  feeType: { type: string, enum: [FLAT, PERCENT] }
+                  feeValue: { type: number }
+                  approval: { type: string, enum: [ALL, ABOVE, NONE] }
+                  autoApproveUpTo: { type: number }
+                  requireKyc: { type: boolean }
+                  accountVerification: { type: object, properties: { available: { type: boolean }, fee: { type: number }, required: { type: boolean } } }
+
+  /payouts/accounts:
+    get:
+      operationId: getPayoutAccounts
+      tags: [Withdraw]
+      summary: The user's own bank accounts for withdrawals
+      responses:
+        "200":
+          description: Accounts
+          content: { application/json: { schema: { type: object, properties: { accounts: { type: array, items: { $ref: "#/components/schemas/PayoutAccount" } } } } } }
+    post:
+      operationId: postPayoutAccount
+      tags: [Withdraw]
+      summary: Add an own bank account (verified with the bank when available; fee from config)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accountNumber, ifsc, holderName]
+              properties:
+                accountNumber: { type: string, pattern: "^\\d{6,18}$" }
+                ifsc: { type: string, pattern: "^[A-Za-z]{4}0[A-Za-z0-9]{6}$" }
+                holderName: { type: string, minLength: 3 }
+                bankName: { type: string }
+      responses:
+        "201": { description: Added, content: { application/json: { schema: { type: object, properties: { account: { $ref: "#/components/schemas/PayoutAccount" } } } } } }
+        "400": { $ref: "#/components/responses/Error" }
+        "409": { $ref: "#/components/responses/Error" }
+        "502": { description: Bank check gave no answer — no fee kept, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /payouts/accounts/{id}:
+    delete:
+      operationId: deletePayoutAccount
+      tags: [Withdraw]
+      summary: Remove a bank account
+      parameters: [{ name: id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+
+  /payouts:
+    get:
+      operationId: getPayouts
+      tags: [Withdraw]
+      summary: The user's withdrawals, newest first
+      parameters: [{ $ref: "#/components/parameters/Page" }]
+      responses:
+        "200":
+          description: Withdrawals
+          content: { application/json: { schema: { type: object, properties: { payouts: { type: array, items: { $ref: "#/components/schemas/Payout" } }, total: { type: integer } } } } }
+    post:
+      operationId: postPayout
+      tags: [Withdraw]
+      summary: Withdraw wallet balance to an own bank account
+      description: |
+        Amount + fee are taken from the wallet at once. `payout.status`: SUCCESS, PROCESSING (bank
+        confirming — push `PAYOUT` when done), REQUESTED (waiting for admin approval — amount held),
+        FAILED (already refunded). Send a new `clientRef` per withdrawal; reuse it on retry.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [accountId, amount]
+              properties:
+                accountId: { type: string }
+                amount: { type: number }
+                mode: { type: string, enum: [IMPS, NEFT], default: IMPS }
+                pin: { type: string, description: "Required when /auth/pin/status says pinEnabled" }
+                clientRef: { type: string, minLength: 8, maxLength: 64 }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { type: object, properties: { payout: { $ref: "#/components/schemas/Payout" } } } } } }
+        "200": { description: Repeat of the same clientRef — the original withdrawal, content: { application/json: { schema: { type: object, properties: { payout: { $ref: "#/components/schemas/Payout" }, duplicate: { type: boolean } } } } } }
+        "400": { $ref: "#/components/responses/PaymentError" }
+        "403": { $ref: "#/components/responses/KycRequired" }
+        "423": { $ref: "#/components/responses/PinError" }
 
   # ---------------------------------------------------------------- KYC
   /kyc/me:
@@ -1541,7 +1644,7 @@ components:
       required: [error]
       properties:
         error: { type: string, description: Human-readable message to show }
-        code: { type: string, description: "Machine-readable code where provided (PIN_REQUIRED, PIN_INCORRECT, PIN_LOCKED, PIN_NOT_SET, KYC_REQUIRED, TWO_FACTOR_INVALID, TWO_FACTOR_SETUP_REQUIRED, BENEFICIARY_NOT_VERIFIED, BENEFICIARY_INVALID)" }
+        code: { type: string, description: "Machine-readable code where provided (PIN_REQUIRED, PIN_INCORRECT, PIN_LOCKED, PIN_NOT_SET, KYC_REQUIRED, TWO_FACTOR_INVALID, TWO_FACTOR_SETUP_REQUIRED, BENEFICIARY_NOT_VERIFIED, BENEFICIARY_INVALID, ACCOUNT_NOT_VERIFIED)" }
 
     Money:
       type: [string, number]
@@ -1555,7 +1658,7 @@ components:
 
     LedgerReferenceType:
       type: string
-      enum: [RECHARGE, BBPS, DMT, AEPS, FUND_TRANSFER, COMMISSION, REFUND, ADJUSTMENT, RENT, CASHBACK, REFERRAL_REWARD, WALLET_TOPUP, SURCHARGE, GATEWAY_CHARGE, BALANCE_REQUEST]
+      enum: [RECHARGE, BBPS, DMT, AEPS, FUND_TRANSFER, COMMISSION, REFUND, ADJUSTMENT, RENT, CASHBACK, REFERRAL_REWARD, WALLET_TOPUP, SURCHARGE, GATEWAY_CHARGE, BALANCE_REQUEST, BANK_VERIFICATION, PAYOUT, PAYOUT_FEE]
 
     SessionUser:
       type: object
@@ -1696,6 +1799,30 @@ components:
         createdAt: { type: string, format: date-time }
         reviewedAt: { type: [string, "null"], format: date-time }
         documents: { type: array, items: { $ref: "#/components/schemas/KycDocument" } }
+
+    PayoutAccount:
+      type: object
+      properties:
+        id: { type: string }
+        accountNumber: { type: string }
+        ifsc: { type: string }
+        holderName: { type: string }
+        bankName: { type: string }
+        verified: { type: [boolean, "null"] }
+        verifiedName: { type: [string, "null"] }
+        nameMatchesKyc: { type: [boolean, "null"], description: "false = withdrawals to it always need admin approval" }
+
+    Payout:
+      type: object
+      properties:
+        id: { type: string }
+        amount: { type: number }
+        fee: { type: number }
+        mode: { type: string }
+        status: { type: string, enum: [REQUESTED, PROCESSING, SUCCESS, FAILED, REJECTED] }
+        utr: { type: [string, "null"] }
+        failureReason: { type: [string, "null"] }
+        createdAt: { type: string, format: date-time }
 
     KycDocument:
       type: object

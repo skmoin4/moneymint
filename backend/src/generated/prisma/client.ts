@@ -304,3 +304,13 @@ export type AlertEvent = Prisma.AlertEventModel
  * 
  */
 export type IntegrationConfig = Prisma.IntegrationConfigModel
+/**
+ * Model PayoutAccount
+ * 
+ */
+export type PayoutAccount = Prisma.PayoutAccountModel
+/**
+ * Model Payout
+ * 
+ */
+export type Payout = Prisma.PayoutModel

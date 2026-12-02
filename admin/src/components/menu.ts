@@ -88,6 +88,8 @@ export const MENU: MenuItem[] = [
       { to: "/add-money", label: "Add Money", roles: ALL },
       { to: "/transfer", label: "Transfer Balance", roles: MANAGERS },
       { to: "/balance-requests", label: "Balance Requests", roles: ALL },
+      { to: "/withdraw", label: "Withdraw to Bank", roles: NON_ADMIN },
+      { to: "/payouts", label: "Payouts", roles: MANAGERS },
       { to: "/payment-summary", label: "Main Payment Summary", roles: ADMIN },
       { to: "/ledger", label: "Account Ledger", roles: ALL },
       { to: "/bank-details", label: "Bank Details", roles: MANAGERS },

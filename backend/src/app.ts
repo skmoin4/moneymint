@@ -38,6 +38,7 @@ import { reportsRouter } from "./routes/reports";
 import { messagingRouter } from "./routes/messaging";
 import { systemHealthRouter } from "./routes/systemHealth";
 import { integrationsRouter } from "./routes/integrations";
+import { adminPayoutsRouter, payoutWebhookRouter, payoutsRouter } from "./routes/payouts";
 import { providerCallbackRouter } from "./routes/providerCallback";
 import { errorHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
@@ -74,6 +75,8 @@ export function createApp() {
   // Vendor callbacks arrive in bursts from a few vendor IPs; they authenticate with a
   // per-provider token, so they sit outside the per-IP API rate limit.
   app.use("/callback", providerCallbackRouter);
+  // Payout vendor webhooks (secret token in the URL).
+  app.use("/callback/payout", express.urlencoded({ extended: false }), payoutWebhookRouter);
   // Partner (API user) API: token + IP whitelist auth and its own per-token rate limit.
   app.use("/api/v1", express.urlencoded({ extended: false }), partnerApiRouter);
   app.use(apiLimiter);
@@ -119,6 +122,8 @@ export function createApp() {
   app.use("/messaging", messagingRouter);
   app.use("/admin/system-health", systemHealthRouter);
   app.use("/admin/integrations", integrationsRouter);
+  app.use("/payouts", payoutsRouter);
+  app.use("/admin/payouts", adminPayoutsRouter);
 
   app.use(errorHandler);
   return app;

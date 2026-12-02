@@ -109,7 +109,24 @@ export async function runChecks(): Promise<CheckResult[]> {
     problem: stale.length ? { level: "critical", message: `Background job(s) stopped: ${stale.map((j) => j.name).join(", ")}` } : null,
   });
 
-  // 8. Server errors (500s) in the last 15 minutes.
+  // 8. Withdrawals waiting for approval or stuck at the payout vendor.
+  const [waiting, stuckPayouts] = await Promise.all([
+    prisma.payout.count({ where: { status: "REQUESTED", createdAt: { lt: new Date(now - 60 * 60_000) } } }),
+    prisma.payout.count({ where: { status: "PROCESSING", createdAt: { lt: new Date(now - 6 * 3600_000) } } }),
+  ]);
+  out.push({
+    key: "payouts",
+    label: "Withdrawals (payouts)",
+    detail: `${waiting} waiting > 1 h for approval, ${stuckPayouts} processing > 6 h`,
+    problem:
+      stuckPayouts > 0
+        ? { level: "critical", message: `${stuckPayouts} withdrawal(s) stuck at the payout vendor for over 6 hours — check Payouts` }
+        : waiting > 0
+          ? { level: "warning", message: `${waiting} withdrawal request(s) waiting for approval for over an hour` }
+          : null,
+  });
+
+  // 9. Server errors (500s) in the last 15 minutes.
   const lastErr = await prisma.systemSetting.findUnique({ where: { key: "lastServerErrorAt" } });
   const recentErr = lastErr && now - new Date(lastErr.value).getTime() < 15 * 60_000;
   const errState = await prisma.alertState.findUnique({ where: { key: "server-errors" } });

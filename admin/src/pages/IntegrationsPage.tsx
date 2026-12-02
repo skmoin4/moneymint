@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { api } from "../api/client";
 import { PageHeader } from "../components/ui/PageHeader";
 import { Panel } from "../components/ui/Card";
@@ -62,7 +62,71 @@ const BANK_VERIFY: KindDef = {
   test: <BankTest />,
 };
 
-const KINDS: KindDef[] = [BANK_VERIFY];
+function PayoutWebhook() {
+  const [url, setUrl] = useState<string | null>(null);
+  useEffect(() => {
+    api.get("/admin/integrations/payout").then((r) => setUrl(r.data.webhookUrl ?? null));
+  }, []);
+  return (
+    <Panel title="Webhook for the payout vendor">
+      <p className="text-[13px] text-ink-600">
+        Give this URL to the vendor for status updates (it carries a secret — keep it private):{" "}
+        <code className="select-all break-all text-ink-800">{url ?? "saved after the first Save"}</code>
+      </p>
+      <p className="mt-1 text-[12px] text-ink-500">Payouts without a webhook are also checked automatically every few minutes with the status API.</p>
+    </Panel>
+  );
+}
+
+const PAYOUT: KindDef = {
+  kind: "PAYOUT",
+  title: "Payouts (wallet to bank)",
+  description:
+    "Lets retailers and distributors withdraw their wallet balance to their own verified bank account. Vendors: RazorpayX Payouts, Cashfree Payouts, Decentro. The money is held from the wallet when requested and refunded automatically if the bank transfer fails or is rejected.",
+  modeLabels: { OFF: "Off", MOCK: "Test mode (no real transfer)", HTTP: "Live — HTTP vendor" },
+  modeHelp: { MOCK: "Test rules: account ending 2222 = transfer fails; ending 3333 = pending, then success on the next status check." },
+  fields: [
+    { key: "feeType", label: "Fee type", type: "select", options: [["FLAT", "Flat ₹"], ["PERCENT", "% of amount"]] },
+    { key: "feeValue", label: "Fee value", type: "number" },
+    { key: "minAmount", label: "Minimum per withdrawal (₹)", type: "number" },
+    { key: "maxAmount", label: "Maximum per withdrawal (₹)", type: "number" },
+    { key: "dailyLimit", label: "Daily limit per user (₹)", type: "number" },
+    { key: "approval", label: "Admin approval", type: "select", options: [["ALL", "Every withdrawal"], ["ABOVE", "Only above an amount"], ["NONE", "None (automatic)"]] },
+    { key: "autoApproveUpTo", label: "Automatic up to (₹)", type: "number", hint: "With 'Only above an amount'" },
+    { key: "requireKyc", label: "Approved KYC required", type: "checkbox" },
+    { key: "requireVerifiedAccount", label: "Only bank-verified accounts (needs Bank verification on)", type: "checkbox", hint: "Accounts whose bank name differs from the KYC name always need approval." },
+    { key: "webhookRefParam", label: "Webhook: our reference parameter", type: "text", modes: ["HTTP"] },
+    { key: "webhookStatusParam", label: "Webhook: status parameter", type: "text", modes: ["HTTP"] },
+    { key: "webhookUtrParam", label: "Webhook: UTR parameter", type: "text", modes: ["HTTP"] },
+  ],
+  calls: [
+    {
+      key: "transfer",
+      title: "Send money",
+      placeholders: "{ref} {account} {ifsc} {name} {amount} {amountpaise} {mode} {apikey} {apisecret}",
+      extra: [
+        { key: "statusField", label: "Status field", placeholder: "status" },
+        { key: "failureValues", label: "Failure values", placeholder: "FAILED,REVERSED" },
+        { key: "utrField", label: "UTR field", placeholder: "utr" },
+        { key: "vendorRefField", label: "Vendor id field", placeholder: "id" },
+      ],
+    },
+    {
+      key: "status",
+      title: "Check status",
+      placeholders: "{ref} {vendorref} {apikey} {apisecret}",
+      extra: [
+        { key: "statusField", label: "Status field", placeholder: "status" },
+        { key: "failureValues", label: "Failure values", placeholder: "FAILED,REVERSED" },
+        { key: "utrField", label: "UTR field", placeholder: "utr" },
+      ],
+    },
+  ],
+  apiSecretLabel: "API secret",
+  test: <PayoutWebhook />,
+};
+
+const KINDS: KindDef[] = [BANK_VERIFY, PAYOUT];
 
 export function IntegrationsPage() {
   const [tab, setTab] = useState(KINDS[0].kind);

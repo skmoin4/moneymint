@@ -16,6 +16,8 @@ import { RoutingPage } from "./pages/RoutingPage";
 import { AccountSecurityPage } from "./pages/AccountSecurityPage";
 import { SystemHealthPage } from "./pages/SystemHealthPage";
 import { IntegrationsPage } from "./pages/IntegrationsPage";
+import { WithdrawPage } from "./pages/WithdrawPage";
+import { PayoutsPage } from "./pages/PayoutsPage";
 import { RoleGuard } from "./components/RoleGuard";
 import { ComplaintsPage } from "./pages/ComplaintsPage";
 import { UsersPage } from "./pages/UsersPage";
@@ -69,6 +71,8 @@ function App() {
               <Route path="/account-security" element={<AccountSecurityPage />} />
               <Route path="/system-health" element={<SystemHealthPage />} />
               <Route path="/integrations" element={<IntegrationsPage />} />
+              <Route path="/withdraw" element={<WithdrawPage />} />
+              <Route path="/payouts" element={<PayoutsPage />} />
               <Route path="/complaints" element={<ComplaintsPage />} />
               <Route path="/transactions" element={<TransactionsPage />} />
               <Route path="/ledger" element={<LedgerPage />} />

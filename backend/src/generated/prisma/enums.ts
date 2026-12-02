@@ -52,7 +52,9 @@ export const LedgerReferenceType = {
   SURCHARGE: 'SURCHARGE',
   GATEWAY_CHARGE: 'GATEWAY_CHARGE',
   BALANCE_REQUEST: 'BALANCE_REQUEST',
-  BANK_VERIFICATION: 'BANK_VERIFICATION'
+  BANK_VERIFICATION: 'BANK_VERIFICATION',
+  PAYOUT: 'PAYOUT',
+  PAYOUT_FEE: 'PAYOUT_FEE'
 } as const
 
 export type LedgerReferenceType = (typeof LedgerReferenceType)[keyof typeof LedgerReferenceType]

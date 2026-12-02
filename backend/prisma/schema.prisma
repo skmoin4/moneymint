@@ -45,6 +45,8 @@ enum LedgerReferenceType {
   GATEWAY_CHARGE
   BALANCE_REQUEST
   BANK_VERIFICATION
+  PAYOUT
+  PAYOUT_FEE
 }
 
 enum TransactionStatus {
@@ -1095,4 +1097,53 @@ model IntegrationConfig {
   apiSecret String   @default("")
   config    Json?
   updatedAt DateTime @updatedAt
+}
+
+// A user's own bank account for withdrawals (payouts). Verified by penny-drop; the holder
+// name must match the user's KYC name, otherwise payouts to it always need admin approval.
+model PayoutAccount {
+  id            String    @id @default(uuid())
+  userId        String
+  accountNumber String
+  ifsc          String
+  holderName    String
+  bankName      String    @default("")
+  verified      Boolean?
+  verifiedName  String?
+  nameScore     Int? // match with the user's KYC name
+  verifiedAt    DateTime?
+  isActive      Boolean   @default(true)
+  createdAt     DateTime  @default(now())
+
+  @@unique([userId, accountNumber, ifsc])
+  @@index([userId])
+}
+
+// Wallet → bank withdrawal (services/payouts.ts). REQUESTED (money held, waiting for
+// approval) → PROCESSING (sent to the payout vendor) → SUCCESS | FAILED (refunded);
+// REQUESTED → REJECTED (refunded). Status changes are claimed atomically.
+model Payout {
+  id            String    @id @default(uuid())
+  userId        String
+  accountId     String
+  amount        Decimal   @db.Decimal(14, 2)
+  fee           Decimal   @default(0) @db.Decimal(14, 2)
+  mode          String    @default("IMPS")
+  status        String    @default("REQUESTED")
+  needsApproval Boolean   @default(true)
+  vendorRef     String?
+  utr           String?
+  failureReason String?
+  remarks       String?
+  approvedById  String?
+  clientRef     String?
+  statusChecks  Int       @default(0)
+  lastCheckAt   DateTime?
+  settledAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@unique([userId, clientRef])
+  @@index([status])
+  @@index([userId])
 }
