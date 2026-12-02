@@ -100,7 +100,9 @@ export const ModelName = {
   RoutingRule: 'RoutingRule',
   LoginChallenge: 'LoginChallenge',
   RateLimitHit: 'RateLimitHit',
-  JobLease: 'JobLease'
+  JobLease: 'JobLease',
+  AlertState: 'AlertState',
+  AlertEvent: 'AlertEvent'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -907,6 +909,30 @@ export const JobLeaseScalarFieldEnum = {
 } as const
 
 export type JobLeaseScalarFieldEnum = (typeof JobLeaseScalarFieldEnum)[keyof typeof JobLeaseScalarFieldEnum]
+
+
+export const AlertStateScalarFieldEnum = {
+  key: 'key',
+  active: 'active',
+  level: 'level',
+  message: 'message',
+  lastSentAt: 'lastSentAt',
+  changedAt: 'changedAt'
+} as const
+
+export type AlertStateScalarFieldEnum = (typeof AlertStateScalarFieldEnum)[keyof typeof AlertStateScalarFieldEnum]
+
+
+export const AlertEventScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  level: 'level',
+  message: 'message',
+  delivered: 'delivered',
+  createdAt: 'createdAt'
+} as const
+
+export type AlertEventScalarFieldEnum = (typeof AlertEventScalarFieldEnum)[keyof typeof AlertEventScalarFieldEnum]
 
 
 export const SortOrder = {

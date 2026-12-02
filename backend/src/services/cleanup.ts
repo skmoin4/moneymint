@@ -7,4 +7,5 @@ export async function cleanupExpired() {
   await cleanupRateLimits();
   await prisma.loginChallenge.deleteMany({ where: { expiresAt: { lt: dayAgo } } });
   await prisma.ekycSession.deleteMany({ where: { expiresAt: { lt: dayAgo }, usedAt: null } });
+  await prisma.alertEvent.deleteMany({ where: { createdAt: { lt: new Date(Date.now() - 30 * 24 * 3600_000) } } });
 }

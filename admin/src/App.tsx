@@ -14,6 +14,7 @@ import { KycPage } from "./pages/KycPage";
 import { MyKycPage } from "./pages/MyKycPage";
 import { RoutingPage } from "./pages/RoutingPage";
 import { AccountSecurityPage } from "./pages/AccountSecurityPage";
+import { SystemHealthPage } from "./pages/SystemHealthPage";
 import { RoleGuard } from "./components/RoleGuard";
 import { ComplaintsPage } from "./pages/ComplaintsPage";
 import { UsersPage } from "./pages/UsersPage";
@@ -65,6 +66,7 @@ function App() {
               <Route path="/my-kyc" element={<MyKycPage />} />
               <Route path="/api-routing" element={<RoutingPage />} />
               <Route path="/account-security" element={<AccountSecurityPage />} />
+              <Route path="/system-health" element={<SystemHealthPage />} />
               <Route path="/complaints" element={<ComplaintsPage />} />
               <Route path="/transactions" element={<TransactionsPage />} />
               <Route path="/ledger" element={<LedgerPage />} />

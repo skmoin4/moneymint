@@ -36,6 +36,7 @@ import { apiAccessRouter } from "./routes/apiAccess";
 import { appMetaRouter } from "./routes/appMeta";
 import { reportsRouter } from "./routes/reports";
 import { messagingRouter } from "./routes/messaging";
+import { systemHealthRouter } from "./routes/systemHealth";
 import { providerCallbackRouter } from "./routes/providerCallback";
 import { errorHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
@@ -115,6 +116,7 @@ export function createApp() {
   app.use("/app", appMetaRouter);
   app.use("/reports", reportsRouter);
   app.use("/messaging", messagingRouter);
+  app.use("/admin/system-health", systemHealthRouter);
 
   app.use(errorHandler);
   return app;

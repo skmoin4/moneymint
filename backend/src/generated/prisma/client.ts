@@ -289,3 +289,13 @@ export type RateLimitHit = Prisma.RateLimitHitModel
  * 
  */
 export type JobLease = Prisma.JobLeaseModel
+/**
+ * Model AlertState
+ * 
+ */
+export type AlertState = Prisma.AlertStateModel
+/**
+ * Model AlertEvent
+ * 
+ */
+export type AlertEvent = Prisma.AlertEventModel

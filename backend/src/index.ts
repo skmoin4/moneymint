@@ -19,6 +19,7 @@ const { startStatusPoller } = require("./services/statusPoller") as typeof impor
 const { backfillLegacyAadhaar } = require("./services/kyc/kyc") as typeof import("./services/kyc/kyc");
 const { startExclusiveJob } = require("./services/jobLock") as typeof import("./services/jobLock");
 const { cleanupExpired } = require("./services/cleanup") as typeof import("./services/cleanup");
+const { monitorTick } = require("./services/monitor") as typeof import("./services/monitor");
 
 const app = createApp();
 const port = Number(process.env.PORT || 4000);
@@ -28,6 +29,7 @@ const server = app.listen(port, () => {
   backfillLegacyAadhaar().catch((err) => console.error("KYC backfill failed", err));
   startPartnerCallbackWorker();
   startExclusiveJob("cleanup", 10 * 60_000, cleanupExpired);
+  if (process.env.DISABLE_MONITOR !== "true") startExclusiveJob("monitor", 5 * 60_000, monitorTick);
 });
 
 // Graceful stop (deploys, restarts): finish requests in flight — a recharge being sent to a

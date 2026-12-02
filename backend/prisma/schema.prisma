@@ -1054,3 +1054,25 @@ model JobLease {
   owner     String
   expiresAt DateTime
 }
+
+// Monitoring (services/monitor.ts): current state of each alert, so a problem is reported
+// once (repeated every ALERT_REPEAT_MINUTES while it lasts) and "resolved" when it clears.
+model AlertState {
+  key        String    @id
+  active     Boolean   @default(false)
+  level      String    @default("warning") // warning, critical
+  message    String    @default("")
+  lastSentAt DateTime?
+  changedAt  DateTime  @default(now())
+}
+
+model AlertEvent {
+  id        String   @id @default(uuid())
+  key       String
+  level     String // warning, critical, resolved, test
+  message   String
+  delivered Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
