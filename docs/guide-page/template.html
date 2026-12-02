@@ -1,0 +1,146 @@
+<title>MoneyMint Panel Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+  /* Layout: panel-style dark rail of sections on the left (wide screens), reading column on the right. */
+  :root {
+    --bg: #f3f3f4;
+    --paper: #ffffff;
+    --ink: #262b30;
+    --ink-2: #555c63;
+    --ink-3: #6b737b;
+    --line: #e7eaec;
+    --brand: #138a72;
+    --brand-bright: #1ab394;
+    --brand-tint: #e8f7f3;
+    --rail: #2f4050;
+    --rail-ink: #a7b1c2;
+    --rail-ink-strong: #ffffff;
+    --warn-tint: #fff6ec;
+    --warn-ink: #8a5310;
+    --yes: #138a72;
+    --no: #9aa1a8;
+    --font: "Open Sans", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161a1e; --paper: #1f2429; --ink: #e6e9ec; --ink-2: #c3c9cf; --ink-3: #98a0a8; --line: #323940;
+      --brand: #4fd1b3; --brand-bright: #1ab394; --brand-tint: #17352e; --rail: #12171b; --rail-ink: #93a0ad; --rail-ink-strong: #ffffff;
+      --warn-tint: #3a2c19; --warn-ink: #f2c189; --yes: #4fd1b3; --no: #6f777e; color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161a1e; --paper: #1f2429; --ink: #e6e9ec; --ink-2: #c3c9cf; --ink-3: #98a0a8; --line: #323940;
+    --brand: #4fd1b3; --brand-bright: #1ab394; --brand-tint: #17352e; --rail: #12171b; --rail-ink: #93a0ad; --rail-ink-strong: #ffffff;
+    --warn-tint: #3a2c19; --warn-ink: #f2c189; --yes: #4fd1b3; --no: #6f777e; color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  body { background: var(--bg); color: var(--ink); font: 15px/1.65 var(--font); }
+  .top {
+    background: var(--rail); color: var(--rail-ink-strong);
+    margin-top: calc(-1 * env(safe-area-inset-top, 0px));
+    padding-top: calc(env(safe-area-inset-top, 0px) + 28px); padding-bottom: 28px;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  .brandmark { display: flex; align-items: center; gap: 12px; }
+  .coin { width: 44px; height: 44px; border-radius: 50%; border: 3px solid var(--brand-bright); display: grid; place-items: center; font-weight: 700; color: var(--brand-bright); flex: none; }
+  .top h1 { margin: 0; font-size: 1.6rem; font-weight: 700; text-wrap: balance; letter-spacing: -0.01em; }
+  .top h1 span { color: var(--brand-bright); }
+  .top p { margin: 6px 0 0; color: var(--rail-ink); max-width: 62ch; }
+  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 28px; padding-block: 28px 64px; }
+  nav.toc { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); align-self: start; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 14px 0; max-height: calc(100vh - 32px); overflow: auto; }
+  nav.toc .label { font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3); padding: 0 16px 6px; font-weight: 600; }
+  nav.toc ol { list-style: none; margin: 0; padding: 0; counter-reset: s; }
+  nav.toc a { display: block; padding: 5px 16px; color: var(--ink-2); text-decoration: none; font-size: 13.5px; border-left: 3px solid transparent; }
+  nav.toc a:hover, nav.toc a:focus-visible { color: var(--brand); background: var(--brand-tint); border-left-color: var(--brand-bright); outline: none; }
+  main { min-width: 0; }
+  .sec { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 8px 28px 22px; margin-bottom: 18px; scroll-margin-top: 16px; }
+  h2 { font-size: 1.3rem; font-weight: 700; margin: 18px 0 10px; display: flex; align-items: center; gap: 10px; text-wrap: balance; }
+  h2 .num { flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--brand-tint); color: var(--brand); font-size: 14px; display: grid; place-items: center; font-variant-numeric: tabular-nums; }
+  h3 { font-size: 1.05rem; font-weight: 700; margin: 22px 0 6px; color: var(--ink); scroll-margin-top: 16px; }
+  p, li { max-width: 72ch; color: var(--ink-2); }
+  strong { color: var(--ink); font-weight: 600; }
+  a { color: var(--brand); }
+  code { font-family: var(--mono); font-size: 0.86em; background: var(--bg); border: 1px solid var(--line); border-radius: 3px; padding: 0 4px; overflow-wrap: anywhere; }
+  ul, ol { padding-left: 1.3em; }
+  li { margin: 4px 0; }
+  li::marker { color: var(--brand); }
+  figure { margin: 16px 0 18px; }
+  figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 4px; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+  figcaption { font-size: 12.5px; color: var(--ink-3); margin-top: 6px; }
+  .note { background: var(--warn-tint); color: var(--warn-ink); border-radius: 4px; padding: 10px 14px; margin: 14px 0; font-size: 14px; }
+  .note strong, .note code { color: inherit; }
+  .tablewrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 4px; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--bg); font-weight: 600; color: var(--ink); white-space: nowrap; }
+  tr:last-child td { border-bottom: 0; }
+  td.yes { color: var(--yes); font-weight: 600; }
+  td.no { color: var(--no); }
+  .checklist { list-style: none; padding: 0; }
+  .checklist label { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+  .checklist input { margin-top: 5px; accent-color: var(--brand-bright); width: 16px; height: 16px; flex: none; }
+  .checklist input:checked + span { color: var(--ink-3); text-decoration: line-through; }
+  .reset { font: 600 12.5px var(--font); color: var(--brand); background: none; border: 1px solid var(--line); border-radius: 3px; padding: 4px 10px; cursor: pointer; }
+  .foot { font-size: 13px; color: var(--ink-3); }
+  @media (max-width: 860px) {
+    .layout { grid-template-columns: minmax(0, 1fr); }
+    nav.toc { position: static; max-height: none; }
+    .sec { padding: 4px 16px 16px; }
+  }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brandmark">
+      <div class="coin" aria-hidden="true">₹M</div>
+      <div>
+        <h1>Money<span>Mint</span> Panel Guide</h1>
+        <p>Admin, Master Distributor, Distributor aur Retailer ke liye panel chalane ki poori jaankari — Hinglish me, step by step.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap layout">
+  <nav class="toc" aria-label="Sections">
+    <div class="label">Is guide me</div>
+    <ol>{{TOC}}</ol>
+  </nav>
+  <main>
+{{BODY}}
+  </main>
+</div>
+
+<script>
+  // Checklist ticks are remembered on this device only (handy for the daily routine).
+  (function () {
+    const today = new Date().toISOString().slice(0, 10);
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem("mm-guide-checks") || "{}"); } catch (e) { saved = {}; }
+    if (saved.day !== today) saved = { day: today, ticks: {} };
+    document.querySelectorAll(".checklist input").forEach((box) => {
+      box.checked = Boolean(saved.ticks && saved.ticks[box.dataset.key]);
+      box.addEventListener("change", () => {
+        saved.ticks[box.dataset.key] = box.checked;
+        try { localStorage.setItem("mm-guide-checks", JSON.stringify(saved)); } catch (e) {}
+      });
+    });
+    const lists = document.querySelectorAll(".checklist");
+    const last = lists[lists.length - 1];
+    if (last) {
+      const btn = document.createElement("button");
+      btn.className = "reset"; btn.type = "button"; btn.textContent = "Clear ticks";
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".checklist input").forEach((b) => (b.checked = false));
+        saved = { day: today, ticks: {} };
+        try { localStorage.setItem("mm-guide-checks", JSON.stringify(saved)); } catch (e) {}
+      });
+      last.after(btn);
+    }
+  })();
+</script>

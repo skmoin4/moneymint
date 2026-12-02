@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import { CheckCircle2, XCircle, Receipt as ReceiptIcon, FileSearch } from "lucide-react";
 import { api } from "../api/client";
 import { PageHeader } from "../components/ui/PageHeader";
@@ -29,6 +29,7 @@ interface PayResult {
 const BILL_OPERATOR_TYPES = ["ELECTRICITY", "GAS", "WATER"];
 
 export function BillPaymentPage() {
+  const payRef = useRef({ key: "", ref: "" });
   const [operators, setOperators] = useState<Operator[]>([]);
   const [operatorCode, setOperatorCode] = useState("");
   const [consumerNumber, setConsumerNumber] = useState("");
@@ -69,12 +70,18 @@ export function BillPaymentPage() {
     setError("");
     setPaying(true);
     try {
+      // Same details again (e.g. after a lost reply) → same request id → the original
+      // transaction comes back instead of paying twice.
+      const key = `${operatorCode}|${consumerNumber}|${bill.dueAmount}`;
+      if (payRef.current.key !== key) payRef.current = { key, ref: `web-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
       const res = await api.post("/bbps/pay", {
         operatorCode,
         consumerNumber,
         amount: bill.dueAmount,
+        clientRef: payRef.current.ref,
       });
       setResult(res.data.transaction);
+      payRef.current = { key: "", ref: "" };
       setBill(null);
       setConsumerNumber("");
     } catch (err: any) {

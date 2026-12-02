@@ -19,6 +19,8 @@ payment, DMT money transfer, AEPS. Wallet per user; every rupee movement is in a
 - `backend/API.md` — API reference (all endpoints). `LAUNCH_CHECKLIST.md` — vendors/licences still needed.
 - `deploy/` + `DEPLOYMENT.md` — Docker production stack, backups, deploy script, test server.
 - `docs/PROGRESS.md` — dated log of everything built, decisions, and test results.
+- `docs/PANEL_GUIDE.md` — Hinglish user guide for the owner/staff; update it (and its screenshots) when a
+  panel page changes.
 
 ## Working with the owner
 
@@ -198,6 +200,8 @@ Done (steps 1–4, plus admin redesign):
 - Step C — load test (`scripts/load-test.mjs`): settlement retries transient DB errors, cluster mode
   (`API_WORKERS`), contended writes (commission credits, vendor float) moved to the end of settlement:
   ~35 → ~70 recharges/s on 4 cores; server sizing in DEPLOYMENT.md §1.
+- Step D — `docs/PANEL_GUIDE.md` (Hinglish user guide by role, screenshots in `docs/guide/`, shareable page via
+  `docs/guide-page/build.py`); panel Recharge shows only recharge operators; panel payments send `clientRef`.
 - Step 5 — `app/` Flutter reference app (analyze clean, unit tests pass; end-to-end UI run and
   APK build were not finished — the owner then decided an external developer builds the app).
 

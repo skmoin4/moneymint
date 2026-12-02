@@ -1,4 +1,4 @@
-import { type FormEvent, useEffect, useState } from "react";
+import { type FormEvent, useEffect, useRef, useState } from "react";
 import {
   Search,
   UserCheck,
@@ -41,6 +41,7 @@ interface TransferResult {
 }
 
 export function DmtPage() {
+  const payRef = useRef({ key: "", ref: "" });
   const [searchMobile, setSearchMobile] = useState("");
   const [searching, setSearching] = useState(false);
   const [searched, setSearched] = useState(false);
@@ -169,13 +170,19 @@ export function DmtPage() {
     setError("");
     setResult(null);
     try {
+      // Same details again (e.g. after a lost reply) → same request id → the original
+      // transaction comes back instead of paying twice.
+      const key = `${remitter.id}|${beneficiaryId}|${amount}|${mode}`;
+      if (payRef.current.key !== key) payRef.current = { key, ref: `web-${Date.now()}-${Math.random().toString(36).slice(2, 8)}` };
       const res = await api.post("/dmt/transfer", {
         remitterId: remitter.id,
         beneficiaryId,
         amount: Number(amount),
         mode,
+        clientRef: payRef.current.ref,
       });
       setResult(res.data.transaction);
+      payRef.current = { key: "", ref: "" };
       setAmount("");
     } catch (err: any) {
       setError(err.response?.data?.error || "Transfer failed.");

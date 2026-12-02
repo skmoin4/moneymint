@@ -5,6 +5,20 @@ and what the owner must do. Update together with "Current status" in `CLAUDE.md`
 
 ---
 
+## 2026-12-02 — Step D: panel user guide (Hinglish)
+
+- `docs/PANEL_GUIDE.md` — guide for the owner and staff, by role: login & 2FA & active sessions, who can do
+  what (table), admin daily work (dashboard, pendings — never fail a pending on a guess, complaints), building
+  the network, KYC review, commission packs (differential example, slabs, surcharge, TDS), money (transfer,
+  balance requests, top-up, payouts), adding a vendor in 4 steps (Add API → API Parsing Setting → Provider API
+  Setting → API Routing), transactions/refund/reports, integrations table, System Health/Security/Settings,
+  distributor/MD and retailer sections, daily/weekly checklist, FAQ. 21 screenshots in `docs/guide/`.
+- Shareable page built from it (`docs/guide-page/build.py` + `template.html`; screenshots published beside it).
+- Found while writing it and fixed: the panel's **Recharge** page listed every operator (AEPS, DMT, bills) —
+  now only prepaid/postpaid/DTH/FASTag/OTT, with the number label per type (Subscriber ID, Vehicle number);
+  the panel's Recharge, Bill Payment and Money Transfer now send a `clientRef` (same details again after a lost
+  reply → the original transaction, never a second payment). Checked in the browser.
+
 ## 2026-12-02 — Step C: load test (capacity of one server)
 
 - **Script** `backend/scripts/load-test.mjs` (setup in its header): fresh DB, 200 retailers under 10

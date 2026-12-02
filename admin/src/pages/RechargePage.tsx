@@ -10,7 +10,17 @@ interface Operator {
   id: string;
   name: string;
   code: string;
+  type: string;
 }
+
+// Services on this page; bills, money transfer and AEPS have their own pages.
+const RECHARGE_TYPES = ["PREPAID", "POSTPAID", "DTH", "FASTAG", "OTT"];
+const NUMBER_LABEL: Record<string, [string, string]> = {
+  DTH: ["Subscriber ID", "Customer / subscriber ID"],
+  FASTAG: ["Vehicle number", "e.g. MH12AB1234"],
+  OTT: ["Mobile number", "Registered mobile number"],
+};
+const newRef = () => `web-rc-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 
 interface RechargeResult {
   status: string;
@@ -27,15 +37,21 @@ export function RechargePage() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<RechargeResult | null>(null);
   const [error, setError] = useState("");
+  // Same request id until it succeeds: pressing Recharge again after a lost reply returns the
+  // original transaction instead of recharging twice.
+  const [clientRef, setClientRef] = useState(newRef);
 
   useEffect(() => {
     api.get("/operators", { params: { activeOnly: 1 } }).then((res) => {
-      setOperators(res.data.operators);
-      if (res.data.operators.length > 0) {
-        setOperatorCode(res.data.operators[0].code);
-      }
+      const list = (res.data.operators as Operator[])
+        .filter((o) => RECHARGE_TYPES.includes(o.type))
+        .sort((a, b) => RECHARGE_TYPES.indexOf(a.type) - RECHARGE_TYPES.indexOf(b.type) || a.name.localeCompare(b.name));
+      setOperators(list);
+      if (list.length > 0) setOperatorCode(list[0].code);
     });
   }, []);
+  const opType = operators.find((o) => o.code === operatorCode)?.type ?? "PREPAID";
+  const [numberLabel, numberPlaceholder] = NUMBER_LABEL[opType] ?? ["Mobile Number", "10-digit mobile number"];
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -47,10 +63,12 @@ export function RechargePage() {
         operatorCode,
         mobileNumber,
         amount: Number(amount),
+        clientRef,
       });
       setResult(res.data.transaction);
       setMobileNumber("");
       setAmount("");
+      setClientRef(newRef());
     } catch (err: any) {
       setError(err.response?.data?.error || "Recharge failed. Please try again.");
     } finally {
@@ -78,7 +96,10 @@ export function RechargePage() {
             <FormField label="Operator">
               <select
                 value={operatorCode}
-                onChange={(e) => setOperatorCode(e.target.value)}
+                onChange={(e) => {
+                  setOperatorCode(e.target.value);
+                  setClientRef(newRef());
+                }}
                 className={inputClasses}
                 required
               >
@@ -90,12 +111,15 @@ export function RechargePage() {
               </select>
             </FormField>
 
-            <FormField label="Mobile Number">
+            <FormField label={numberLabel}>
               <input
                 type="text"
                 value={mobileNumber}
-                onChange={(e) => setMobileNumber(e.target.value)}
-                placeholder="10-digit mobile number"
+                onChange={(e) => {
+                  setMobileNumber(e.target.value);
+                  setClientRef(newRef());
+                }}
+                placeholder={numberPlaceholder}
                 className={inputClasses}
                 required
               />
@@ -105,7 +129,10 @@ export function RechargePage() {
               <input
                 type="number"
                 value={amount}
-                onChange={(e) => setAmount(e.target.value)}
+                onChange={(e) => {
+                  setAmount(e.target.value);
+                  setClientRef(newRef());
+                }}
                 min="1"
                 step="1"
                 className={inputClasses}
