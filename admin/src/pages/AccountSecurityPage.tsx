@@ -71,6 +71,7 @@ export function AccountSecurityPage() {
   const [disableCode, setDisableCode] = useState("");
   const [renewCode, setRenewCode] = useState("");
   const [policy, setPolicy] = useState<string[]>([]);
+  const [pw, setPw] = useState({ current: "", next: "", again: "" });
 
   const load = () => {
     api.get("/auth/2fa/status").then((r) => {
@@ -140,10 +141,21 @@ export function AccountSecurityPage() {
       load();
     });
 
+  const changePassword = (e: FormEvent) => {
+    e.preventDefault();
+    if (pw.next !== pw.again) return setMsg({ ok: false, text: "The new passwords don't match" });
+    return run(async () => {
+      const r = await api.post("/auth/password/change", { currentPassword: pw.current, newPassword: pw.next });
+      localStorage.setItem("token", r.data.token);
+      setPw({ current: "", next: "", again: "" });
+      setMsg({ ok: true, text: "Password changed. Other devices were logged out." });
+    });
+  };
+
   if (!status) return <PageLoader />;
   return (
     <div>
-      <PageHeader title="Login Security" subtitle="Two-factor login with an authenticator app (Google Authenticator, Microsoft Authenticator, Authy)." />
+      <PageHeader title="Login Security" subtitle="Password and two-factor login with an authenticator app (Google Authenticator, Microsoft Authenticator, Authy)." />
       {user?.twoFactorSetupRequired && (
         <div className="mb-4 flex items-center gap-2 rounded-sm border border-[#f8ac59] bg-[#fff6ec] px-3 py-2 text-[13px] text-[#9a5b10]">
           <ShieldAlert size={16} /> Your administrator requires two-factor login for your account. Set it up below to continue using the panel.
@@ -227,6 +239,17 @@ export function AccountSecurityPage() {
             )}
           </div>
         )}
+      </Panel>
+
+      <Panel title="Change password">
+        <form onSubmit={changePassword} className="flex flex-wrap items-end gap-2 text-[13px]">
+          <input type="password" value={pw.current} onChange={(e) => setPw({ ...pw, current: e.target.value })} placeholder="Current password" className={`${inputClasses} w-48`} required autoComplete="current-password" />
+          <input type="password" value={pw.next} onChange={(e) => setPw({ ...pw, next: e.target.value })} placeholder="New password (8+ characters)" className={`${inputClasses} w-56`} required minLength={8} autoComplete="new-password" />
+          <input type="password" value={pw.again} onChange={(e) => setPw({ ...pw, again: e.target.value })} placeholder="New password again" className={`${inputClasses} w-48`} required minLength={8} autoComplete="new-password" />
+          <Button type="submit" loading={busy}>
+            Change password
+          </Button>
+        </form>
       </Panel>
 
       {user?.role === "ADMIN" && (

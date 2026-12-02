@@ -1,0 +1,15 @@
+# The admin panel (static build) served by Caddy, which is also the HTTPS front door for the API.
+FROM node:22-bookworm-slim AS panel
+WORKDIR /panel
+COPY admin/package.json admin/package-lock.json ./
+RUN npm ci
+COPY admin/ ./
+ARG VITE_API_URL
+ARG VITE_SUPPORT_PHONE=""
+ARG VITE_SUPPORT_EMAIL=""
+ENV VITE_API_URL=$VITE_API_URL VITE_SUPPORT_PHONE=$VITE_SUPPORT_PHONE VITE_SUPPORT_EMAIL=$VITE_SUPPORT_EMAIL
+RUN test -n "$VITE_API_URL" && npx vite build
+
+FROM caddy:2-alpine
+COPY --from=panel /panel/dist /srv/panel
+COPY deploy/Caddyfile /etc/caddy/Caddyfile

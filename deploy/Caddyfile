@@ -1,0 +1,44 @@
+# Caddy gets and renews Let's Encrypt certificates automatically for both domains.
+# Set PANEL_DOMAIN, API_DOMAIN and ACME_EMAIL in deploy/.env. CADDY_GLOBAL is for local tests only
+# (e.g. "local_certs" = self-signed certificates instead of Let's Encrypt).
+{
+	email {$ACME_EMAIL}
+	{$CADDY_GLOBAL}
+}
+
+(security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
+{$PANEL_DOMAIN} {
+	import security_headers
+	header {
+		X-Frame-Options "DENY"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; connect-src 'self' https://{$API_DOMAIN} https://lumberjack.razorpay.com; img-src 'self' data: blob: https:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; script-src 'self' https://checkout.razorpay.com; frame-src blob: https://api.razorpay.com https://checkout.razorpay.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+	}
+	root * /srv/panel
+	encode zstd gzip
+	@assets path /assets/*
+	header @assets Cache-Control "public, max-age=31536000, immutable"
+	@html not path /assets/*
+	header @html Cache-Control "no-cache"
+	try_files {path} /index.html
+	file_server
+}
+
+{$API_DOMAIN} {
+	import security_headers
+	encode zstd gzip
+	request_body {
+		max_size 12MB
+	}
+	reverse_proxy api:4000 {
+		header_up X-Request-Id {http.request.uuid}
+	}
+}

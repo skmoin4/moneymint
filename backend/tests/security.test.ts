@@ -9,6 +9,8 @@ import { PostgresRateLimitStore } from "../src/middleware/rateLimitStore";
 import { safeFetch } from "../src/utils/safeFetch";
 import { encryptText, decryptText, encryptBuffer, decryptBuffer } from "../src/services/crypto";
 import { api, login, resetDb, seed, startServers, stopServers } from "./helpers";
+import { validateEnv } from "../src/config/env";
+import { sendRecharge, ProviderDownError } from "../src/services/providerClient";
 
 before(startServers);
 after(stopServers);
@@ -45,6 +47,40 @@ describe("unit: TOTP, identity, encryption", () => {
     const blob = encryptBuffer(Buffer.from("document"));
     blob[blob.length - 1] ^= 1;
     assert.throws(() => decryptBuffer(blob));
+  });
+});
+
+describe("live-server configuration", () => {
+  const good = {
+    NODE_ENV: "production",
+    DATABASE_URL: "postgresql://u:p@db/x",
+    JWT_SECRET: "a".repeat(32),
+    DATA_ENCRYPTION_KEY: "11".repeat(32),
+    CORS_ORIGIN: "https://panel.example.in",
+    PUBLIC_API_URL: "https://api.example.in",
+    TRUST_PROXY: "1",
+  };
+  it("accepts a complete production config", () => {
+    assert.equal(validateEnv(good as NodeJS.ProcessEnv).mode, "production");
+  });
+  it("refuses test switches and weak secrets on a live server, allows test switches on staging", () => {
+    assert.throws(() => validateEnv({ ...good, ENABLE_MOCK_PAYMENTS: "true" } as NodeJS.ProcessEnv), /ENABLE_MOCK_PAYMENTS/);
+    assert.throws(() => validateEnv({ ...good, DEV_FIXED_OTP: "123456" } as NodeJS.ProcessEnv), /DEV_FIXED_OTP/);
+    assert.throws(() => validateEnv({ ...good, JWT_SECRET: "short" } as NodeJS.ProcessEnv), /JWT_SECRET/);
+    assert.throws(() => validateEnv({ ...good, PUBLIC_API_URL: "http://api" } as NodeJS.ProcessEnv), /https/);
+    assert.equal(validateEnv({ ...good, NODE_ENV: "staging", ENABLE_MOCK_PAYMENTS: "true", DEV_FIXED_OTP: "123456" } as NodeJS.ProcessEnv).mode, "staging");
+  });
+  it("a MOCK (simulated) vendor never answers on a live server", async () => {
+    const before = process.env.NODE_ENV;
+    process.env.NODE_ENV = "production";
+    try {
+      await assert.rejects(
+        sendRecharge({ id: "x", name: "Mock", code: "MOCK1", integrationType: "MOCK" } as never, { transactionId: "t", mobile: "9800000000", amount: 10, opcode: "JIO" }),
+        (e: unknown) => e instanceof ProviderDownError
+      );
+    } finally {
+      process.env.NODE_ENV = before;
+    }
   });
 });
 

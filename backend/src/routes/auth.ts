@@ -397,6 +397,26 @@ authRouter.post("/2fa/reset/:userId", authenticate, async (req, res) => {
 // Forgot Password — same OTP machinery as login, just a different `purpose` so a
 // password-reset OTP can never be replayed to log in (or vice versa) and doesn't
 // share the 45s cooldown/attempt-counter with an in-flight login OTP.
+const changePasswordSchema = z.object({
+  currentPassword: z.string().min(1),
+  newPassword: z.string().min(8, "New password must be at least 8 characters").max(100),
+});
+
+// Change password while logged in. Other devices are logged out; this one gets a new token.
+authRouter.post("/password/change", authLimiter, authenticate, async (req, res) => {
+  const parsed = changePasswordSchema.safeParse(req.body);
+  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0].message);
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.userId } });
+  if (!(await bcrypt.compare(parsed.data.currentPassword, user.passwordHash))) throw new HttpError(400, "Current password is wrong");
+  if (parsed.data.currentPassword === parsed.data.newPassword) throw new HttpError(400, "Choose a different password");
+  const updated = await prisma.user.update({
+    where: { id: user.id },
+    data: { passwordHash: await bcrypt.hash(parsed.data.newPassword, 10), tokenVersion: { increment: 1 } },
+  });
+  await logActivity(req, "PASSWORD_CHANGED", { userId: user.id });
+  res.json({ token: signToken({ userId: updated.id, role: updated.role, tokenVersion: updated.tokenVersion }) });
+});
+
 authRouter.post("/password/reset-request", authLimiter, async (req, res) => {
   const parsed = otpRequestSchema.safeParse(req.body);
   if (!parsed.success) {

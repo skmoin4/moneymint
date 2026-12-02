@@ -38,6 +38,7 @@ import { reportsRouter } from "./routes/reports";
 import { messagingRouter } from "./routes/messaging";
 import { providerCallbackRouter } from "./routes/providerCallback";
 import { errorHandler } from "./middleware/errorHandler";
+import { requestLog } from "./middleware/requestLog";
 import { apiLimiter } from "./middleware/rateLimiters";
 
 
@@ -52,6 +53,7 @@ export function createApp() {
     app.set("trust proxy", /^\d+$/.test(v) ? Number(v) : v);
   }
 
+  app.use(requestLog);
   app.use(helmet());
   app.use(
     cors({

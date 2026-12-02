@@ -324,6 +324,8 @@ async function httpCall(provider: ProviderTarget, cfg: HttpConfig, spec: HttpCal
 // a later status check. "0000000000" always fails, for deterministic refund testing.
 
 async function mockRecharge(provider: ProviderTarget, req: RechargeRequest): Promise<ProviderResult> {
+  // The simulator answers SUCCESS without any real recharge — never on a live server.
+  if (process.env.NODE_ENV === "production") throw new ProviderDownError(`${provider.code} is a test (MOCK) vendor — disabled on the live server`);
   await new Promise((r) => setTimeout(r, 150 + Math.random() * 250));
   if (Math.random() < 0.1) {
     await logCall({ provider, cfg: null, transactionId: req.transactionId, kind: "REQUEST", url: `mock://${provider.code}`, parsedStatus: "ERROR", responseBody: "Simulated: unreachable" });
@@ -339,6 +341,7 @@ async function mockRecharge(provider: ProviderTarget, req: RechargeRequest): Pro
 }
 
 async function mockStatusCheck(provider: ProviderTarget, req: StatusCheckRequest): Promise<ProviderResult> {
+  if (process.env.NODE_ENV === "production") throw new ProviderDownError(`${provider.code} is a test (MOCK) vendor — disabled on the live server`);
   const ageSeconds = (Date.now() - req.createdAt.getTime()) / 1000;
   const status: ProviderStatus = ageSeconds < 20 ? "PENDING" : Math.random() < 0.85 ? "SUCCESS" : "FAILED";
   const providerRefId = status === "SUCCESS" ? `OP${Math.floor(Math.random() * 1e10)}` : null;
