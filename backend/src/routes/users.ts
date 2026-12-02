@@ -7,6 +7,7 @@ import { HttpError } from "../utils/httpError";
 import { logActivity } from "../utils/activityLog";
 import { generateReferralCode } from "../utils/referral";
 import { getDescendantUserIds } from "../utils/hierarchy";
+import type { Prisma } from "../generated/prisma/client";
 
 export const usersRouter = Router();
 
@@ -14,21 +15,40 @@ usersRouter.use(authenticate);
 
 const ROLE_ORDER = ["ADMIN", "MASTER_DISTRIBUTOR", "DISTRIBUTOR", "RETAILER"] as const;
 
+// Users below the caller. scope=direct (default — used by transfer / Q recharge forms) or
+// scope=downline (every level; for the admin that is every user). Optional filters: search
+// (name/mobile), role, status, parentId; page/pageSize turn on paging (otherwise all rows).
 usersRouter.get("/", async (req, res) => {
-  const search = req.query.search;
-  const where: Record<string, unknown> = { parentId: req.user!.userId };
-  if (typeof search === "string" && search.trim()) {
+  const q = req.query as Record<string, string | undefined>;
+  const me = req.user!;
+  const downline = q.scope === "downline";
+  const where: Prisma.UserWhereInput = {};
+  if (!downline) where.parentId = me.userId;
+  else if (me.role === "ADMIN") where.id = { not: me.userId };
+  else where.id = { in: await getDescendantUserIds(me.userId) };
+  const search = q.search?.trim();
+  if (search) {
     where.OR = [
-      { name: { contains: search.trim(), mode: "insensitive" } },
-      { phone: { contains: search.trim(), mode: "insensitive" } },
+      { name: { contains: search, mode: "insensitive" } },
+      { phone: { contains: search } },
     ];
   }
+  if (q.role && (ROLE_ORDER as readonly string[]).includes(q.role)) where.role = q.role as (typeof ROLE_ORDER)[number];
+  if (q.status && ["ACTIVE", "INACTIVE", "SUSPENDED"].includes(q.status)) where.status = q.status as "ACTIVE";
+  if (q.parentId) where.parentId = q.parentId;
 
-  const users = await prisma.user.findMany({
-    where,
-    include: { wallet: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const paged = q.page !== undefined;
+  const pageSize = Math.min(100, Math.max(1, Number(q.pageSize) || 50));
+  const page = Math.max(1, Number(q.page) || 1);
+  const [users, total] = await Promise.all([
+    prisma.user.findMany({
+      where,
+      include: { wallet: true, parent: { select: { id: true, name: true, phone: true, role: true } }, _count: { select: { children: true } } },
+      orderBy: { createdAt: "desc" },
+      ...(paged ? { skip: (page - 1) * pageSize, take: pageSize } : {}),
+    }),
+    paged ? prisma.user.count({ where }) : Promise.resolve(0),
+  ]);
   res.json({
     users: users.map((u) => ({
       id: u.id,
@@ -41,8 +61,13 @@ usersRouter.get("/", async (req, res) => {
       commissionPackId: u.commissionPackId,
       referralCode: u.referralCode,
       twoFactorEnabled: u.totpEnabled,
+      kycStatus: u.kycStatus,
+      parent: u.parent,
+      directUsers: u._count.children,
+      isDirect: u.parentId === me.userId,
       createdAt: u.createdAt,
     })),
+    ...(paged ? { total, page, pageSize } : {}),
   });
 });
 
@@ -186,9 +211,10 @@ usersRouter.patch(
       throw new HttpError(400, JSON.stringify(parsed.error.flatten()));
     }
 
+    // The direct parent sets the pack (it decides the margin it passes down); the admin can set any.
     const target = await prisma.user.findUnique({ where: { id: String(req.params.id) } });
-    if (!target || target.parentId !== req.user!.userId) {
-      throw new HttpError(403, "You can only manage users in your own downline");
+    if (!target || (target.parentId !== req.user!.userId && req.user!.role !== "ADMIN")) {
+      throw new HttpError(403, "Only the user's direct parent (or the admin) can change their commission pack");
     }
 
     const updated = await prisma.user.update({

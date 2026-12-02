@@ -10,6 +10,7 @@ import { Badge } from "../components/ui/Badge";
 import { EmptyState } from "../components/ui/EmptyState";
 import { FormField, inputClasses } from "../components/ui/FormField";
 import { Table, THead, Th, Td, Tr } from "../components/ui/Table";
+import { Pagination } from "../components/ui/Pagination";
 
 const ROLE_ORDER = ["ADMIN", "MASTER_DISTRIBUTOR", "DISTRIBUTOR", "RETAILER"];
 
@@ -25,6 +26,10 @@ interface DownlineUser {
   referralCode: string | null;
   createdAt: string;
   twoFactorEnabled?: boolean;
+  kycStatus?: string;
+  parent?: { id: string; name: string; phone: string; role: string } | null;
+  directUsers?: number;
+  isDirect?: boolean;
 }
 
 interface Pack {
@@ -55,6 +60,12 @@ export function UsersPage() {
   const urlSearch = searchParams.get("search") ?? "";
   const [searchInput, setSearchInput] = useState(urlSearch);
   const [search, setSearch] = useState(urlSearch);
+  const [scope, setScope] = useState<"downline" | "direct">("downline");
+  const [roleFilter, setRoleFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState("");
+  const [parentFilter, setParentFilter] = useState<{ id: string; name: string } | null>(null);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
 
   // The top bar's "Search User" navigates here with ?search=; follow it while mounted.
   useEffect(() => {
@@ -70,16 +81,20 @@ export function UsersPage() {
   function loadUsers() {
     setLoading(true);
     Promise.all([
-      api.get("/users", { params: { search } }),
+      api.get("/users", {
+        params: { search, scope, role: roleFilter || undefined, status: statusFilter || undefined, parentId: parentFilter?.id, page, pageSize: 50 },
+      }),
       api.get("/commission-slabs"),
     ]).then(([usersRes, packsRes]) => {
       setUsers(usersRes.data.users);
+      setTotal(usersRes.data.total ?? usersRes.data.users.length);
       setPacks(packsRes.data.packs);
       setLoading(false);
     });
   }
 
-  useEffect(loadUsers, [search]);
+  useEffect(loadUsers, [search, scope, roleFilter, statusFilter, parentFilter, page]);
+  useEffect(() => setPage(1), [search, scope, roleFilter, statusFilter, parentFilter]);
 
   async function assignCommission(userId: string, commissionPackId: string) {
     await api.patch(`/users/${userId}/commission`, {
@@ -208,9 +223,34 @@ export function UsersPage() {
 
         <div>
           <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-500">
-              Your Downline
-            </h2>
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-semibold uppercase tracking-wide text-ink-500">
+                {currentUser?.role === "ADMIN" && scope === "downline" ? "All Users" : "Your Downline"} ({total})
+              </h2>
+              <select value={scope} onChange={(e) => setScope(e.target.value as "downline" | "direct")} className="rounded-[2px] border border-ink-200 bg-white px-2 py-1 text-[12px]" aria-label="Which users">
+                <option value="downline">Everyone below me</option>
+                <option value="direct">Only my direct users</option>
+              </select>
+              <select value={roleFilter} onChange={(e) => setRoleFilter(e.target.value)} className="rounded-[2px] border border-ink-200 bg-white px-2 py-1 text-[12px]" aria-label="Role">
+                <option value="">All roles</option>
+                {rolesBelow(currentUser?.role || "").map((r) => (
+                  <option key={r} value={r}>
+                    {r.replace("_", " ")}
+                  </option>
+                ))}
+              </select>
+              <select value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)} className="rounded-[2px] border border-ink-200 bg-white px-2 py-1 text-[12px]" aria-label="Status">
+                <option value="">All statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+                <option value="SUSPENDED">Suspended</option>
+              </select>
+              {parentFilter && (
+                <button onClick={() => setParentFilter(null)} className="rounded-[2px] bg-ink-100 px-2 py-1 text-[12px] text-ink-700">
+                  Under {parentFilter.name} ✕
+                </button>
+              )}
+            </div>
             <div className="relative w-56">
               <Search
                 size={14}
@@ -238,6 +278,7 @@ export function UsersPage() {
                 <Th>Name</Th>
                 <Th>Phone</Th>
                 <Th>Role</Th>
+                <Th>Under</Th>
                 <Th>Status</Th>
                 <Th>Wallet Balance</Th>
                 <Th>Commission Pack</Th>
@@ -249,7 +290,15 @@ export function UsersPage() {
                   <Tr key={u.id}>
                     <Td className="font-medium text-ink-900">{u.name}</Td>
                     <Td>{u.phone}</Td>
-                    <Td className="text-ink-500">{u.role.replace("_", " ")}</Td>
+                    <Td className="text-ink-500">
+                      {u.role.replace("_", " ")}
+                      {!!u.directUsers && (
+                        <button onClick={() => setParentFilter({ id: u.id, name: u.name })} className="block text-[11px] text-brand-600 hover:underline">
+                          {u.directUsers} user(s) under →
+                        </button>
+                      )}
+                    </Td>
+                    <Td className="text-[12px] text-ink-500">{u.parent ? `${u.parent.name} (${u.parent.phone})` : "-"}</Td>
                     <Td>
                       <div className="flex items-center gap-1.5">
                         <Badge>{u.status}</Badge>
@@ -283,9 +332,11 @@ export function UsersPage() {
                     <Td>₹{u.walletBalance}</Td>
                     <Td>
                       <select
-                        className="rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-xs text-ink-700 outline-none focus:border-brand-500"
+                        className="rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-xs text-ink-700 outline-none focus:border-brand-500 disabled:opacity-60"
                         value={u.commissionPackId ?? ""}
                         onChange={(e) => assignCommission(u.id, e.target.value)}
+                        disabled={!u.isDirect && currentUser?.role !== "ADMIN"}
+                        title={!u.isDirect && currentUser?.role !== "ADMIN" ? "Only their direct parent sets the pack" : undefined}
                       >
                         <option value="">No commission</option>
                         {packs.map((p) => (
@@ -304,6 +355,7 @@ export function UsersPage() {
               </tbody>
             </Table>
           )}
+          {!loading && <Pagination page={page} pageSize={50} total={total} onPageChange={setPage} />}
         </div>
       </div>
     </div>
