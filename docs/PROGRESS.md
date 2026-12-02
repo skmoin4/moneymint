@@ -5,6 +5,33 @@ and what the owner must do. Update together with "Current status" in `CLAUDE.md`
 
 ---
 
+## 2026-12-02 — Step C: load test (capacity of one server)
+
+- **Script** `backend/scripts/load-test.mjs` (setup in its header): fresh DB, 200 retailers under 10
+  distributors and one MD, commission packs, an HTTP vendor answering in 300 ms (95% success), virtual
+  retailers doing recharges + balance/history reads at rising concurrency; reports recharges/second,
+  p50/p95/p99, errors, API and DB CPU; checks ledger = wallets and no duplicates.
+- **Findings and fixes** (same 4-core machine for app, DB and load generator):
+  - Start: one API process peaked at **~35 recharges/s**; under heavy load 4 settlements failed with
+    "unable to start a transaction" (DB pool busy) after the vendor had already said SUCCESS → stuck PENDING.
+    Fix: settlement retries transient DB errors (P2028/P2034 — safe, the PENDING → final claim applies once)
+    and waits up to 10 s for a connection (`MONEY_TX`); `DB_POOL_SIZE` setting.
+  - CPU profile: ~45% of API CPU is Prisma's per-query work (69 SQL statements per recharge); app logic ~5%.
+    Added **cluster mode** (`API_WORKERS=N` processes sharing the port; crashed workers restart; SIGTERM
+    lets in-flight recharges finish — tested). Jobs/rate limits were already multi-process safe.
+  - With 3 workers it still stalled at ~43/s: 55 of 60 DB connections were **waiting on one row** — the
+    vendor's float balance, locked from early in each settlement until commit; next the Master
+    Distributor's wallet (every recharge in its network credits it). Settlement now works out commission
+    first and does the contended writes **last**: commission credits (user → upline), then the vendor
+    float, right before commit (same lock order everywhere).
+  - Result: 1 worker **~42–48/s**; 3 workers **~60–73/s (~4,000/min)**; with a slow 2-second vendor
+    and 300 concurrent users ~60/s, no errors. Every run: ledger = wallets, no duplicates, nothing stuck.
+  - Admin self-fund, wallet transfers and vendor float top-ups may now be up to ₹100 crore (the ₹1 crore
+    cap from the review is for services).
+- Sizing (DEPLOYMENT.md §1): 2 vCPU + `API_WORKERS=1` to start (~2,500 recharges/min peak); 4 vCPU +
+  `API_WORKERS=2–3` when busy. Beyond ~70/s: batch commission crediting (code change) or a separate DB server.
+- Tests: backend 86/86, e2e walkthrough 22/22.
+
 ## 2026-12-02 — Step B: refresh tokens (stay logged in safely)
 
 - Login (password, OTP, 2FA step, first-admin register) now returns `token` (access JWT, default 30 min,

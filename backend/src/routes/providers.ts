@@ -7,7 +7,7 @@ import { logActivity } from "../utils/activityLog";
 import { PROVIDER_PUBLIC_SELECT } from "../utils/providerSelect";
 import { httpConfigSchema, parseHttpConfig } from "../services/providerConfig";
 import { callbackUrlFor, newCallbackToken, parseReply, interpretStatusValue, renderTemplate } from "../services/providerClient";
-import { moneyAmount } from "../utils/money";
+import { MAX_FLOAT_AMOUNT, moneyAmount } from "../utils/money";
 
 export const providersRouter = Router();
 
@@ -334,7 +334,7 @@ providersRouter.get("/rent-report", async (req, res) => {
 
 const topupSchema = z.object({
   walletSlot: z.union([z.literal(1), z.literal(2)]),
-  amount: moneyAmount(),
+  amount: moneyAmount(MAX_FLOAT_AMOUNT),
   description: z.string().optional(),
 });
 

@@ -88,12 +88,27 @@ export async function distributeCommission(
   tx: Tx,
   params: { transactionId: string; userId: string; operatorId: string; amount: number; label: string; identifier: string }
 ): Promise<number> {
+  const plan = await planCommission(tx, params);
+  await plan.apply();
+  return plan.commission;
+}
+
+/**
+ * The commission chain in two parts: work out every payout now (reads only), credit the wallets
+ * when `apply()` is called. Settlement calls apply() at the very end of its database transaction,
+ * so the upline's wallet rows (one Master Distributor's wallet is touched by every recharge in its
+ * network) stay locked only for the last few statements.
+ */
+export async function planCommission(
+  tx: Tx,
+  params: { transactionId: string; userId: string; operatorId: string; amount: number; label: string; identifier: string }
+): Promise<{ commission: number; apply: () => Promise<void> }> {
   const { transactionId, userId, operatorId, amount, label, identifier } = params;
   const tdsSetting = await tx.systemSetting.findUnique({ where: { key: "commissionTdsPercent" } });
   const tdsPercent = Math.max(0, Math.min(100, Number(tdsSetting?.value ?? 0) || 0));
 
   const user = await loadUserWithPack(tx, userId, operatorId);
-  if (!user) return 0;
+  if (!user) return { commission: 0, apply: async () => {} };
 
   const payouts: { id: string; name: string; role: (typeof user)["role"]; level: number; gross: number }[] = [];
   const ownRate = resolveRate(user.commissionPack, operatorId, amount);
@@ -113,6 +128,7 @@ export async function distributeCommission(
     parentId = upline.parentId;
   }
 
+  const apply = async () => {
   for (const p of payouts) {
     const tds = round2((p.gross * tdsPercent) / 100);
     const net = round2(p.gross - tds);
@@ -138,6 +154,7 @@ export async function distributeCommission(
       data: { transactionId, userId: p.id, level: p.level, role: p.role, gross: p.gross, tds, net },
     });
   }
+  };
 
-  return payouts.find((p) => p.level === 0)?.gross ?? 0;
+  return { commission: payouts.find((p) => p.level === 0)?.gross ?? 0, apply };
 }

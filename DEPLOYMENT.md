@@ -18,6 +18,20 @@ backup (cron) ──▶ deploy/backups/*.tar.age (+ optional off-site bucket)
   Azure Central India, or Indian providers such as E2E Networks.
 - **Size to start:** 2 vCPU, 4 GB RAM, 80 GB SSD, Ubuntu 24.04 LTS (≈ ₹2,000–3,500/month).
   Upgrade the size later without changing anything here.
+- **How much one server handles** (load test, `backend/scripts/load-test.mjs`, 2026-12-02; app,
+  database and the load generator on one 4-core machine, vendor answering in 0.3 s, commission
+  chain of 3 levels, every recharge also reading balance + history now and then):
+
+  | Server | `API_WORKERS` | Recharges / second (peak) | ≈ per minute |
+  |---|---|---|---|
+  | 2 vCPU | 1 | ~40–45 | ~2,500 |
+  | 4 vCPU | 3 | ~60–70 | ~4,000 |
+
+  One recharge per second all day is ~86,000 a day, so a 2 vCPU server comfortably covers the
+  first several thousand retailers; move to 4 vCPU (and `API_WORKERS=2`–`3` in `deploy/.env`) when
+  the System Health page shows the server busy at peak hours. Slow vendors (2 s replies) don't use
+  more of the server — requests just wait longer. Beyond ~70/s, the next step is crediting the
+  commission chain in batches (a code change) or a separate database server.
 - **Test server:** a separate, smaller machine (1–2 vCPU, 2 GB) — never test on the live one.
 - Turn on the provider's **automatic server snapshots** (weekly) in addition to our backups.
 
@@ -158,7 +172,8 @@ live mode.
 
 ## 10. Growing later
 
-- More traffic: a bigger server first. Then several API containers: rate limits and background
+- More traffic: a bigger server first, with `API_WORKERS` raised to match the cores (section 1);
+  give PostgreSQL more memory then (`shared_buffers` ≈ 25% of RAM). Then several API containers: rate limits and background
   jobs are already shared through PostgreSQL; set `STORAGE_DRIVER=s3` for KYC files (copy existing
   ones with `node dist/scripts/copyUploadsToS3.js`) and consider managed PostgreSQL (AWS RDS Mumbai,
   DigitalOcean Managed Postgres Bangalore).

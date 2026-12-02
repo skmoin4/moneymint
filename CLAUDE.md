@@ -48,7 +48,8 @@ Distributor `9000000003`, retailers `9000000011`–`14`, all `pass1234`.
 
 Checks before committing: `cd backend && npx tsc --noEmit && npm test` (+ `npm run test:contract` if an app API changed); `cd admin && npx tsc -b && npx oxlint && npx vite build`
 (oxlint has 2 known pre-existing warnings). Before a release / after money-flow changes also run
-`backend/scripts/e2e-walkthrough.mjs` on a fresh database (setup in its header).
+`backend/scripts/e2e-walkthrough.mjs` on a fresh database (setup in its header); for performance
+changes `backend/scripts/load-test.mjs` (compiled build, fresh DB).
 
 Gotchas:
 - Rate limits: failed logins 30 / 15 min per IP, 10 wrong passwords lock an account for 15 min (counted from
@@ -83,7 +84,9 @@ Gotchas:
 3. Settlement claims a transaction atomically (`updateMany where status='PENDING'`), so a
    provider reply, vendor callback, status check and admin action can never settle twice.
    Same pattern for refunds (SUCCESS → REFUNDED), payouts, payment orders and balance-request
-   approval. Settling/refunding by hand is ADMIN only.
+   approval. Settling/refunding by hand is ADMIN only. Inside settlement, writes to shared rows
+   (upline commission wallets, the vendor float) go LAST (`applySuccessRewardsDeferred().finish`) —
+   they serialise every settlement in a network; keep new shared-row writes there too.
 4. A vendor that may have received a request never gets it re-sent elsewhere: failover only
    on `ProviderDownError` (provably not delivered); timeouts/unknown replies stay PENDING.
 5. Refunds reverse everything from the ledger (commission chain, cashback, referral, vendor float).
@@ -192,6 +195,9 @@ Done (steps 1–4, plus admin redesign):
 - Step B — refresh tokens: 30-min access JWT + rotating refresh token (`services/sessions.ts`, `RefreshToken`),
   `/auth/refresh`, `/auth/logout`, `/auth/sessions` (reuse of an old refresh token revokes the session), panel
   silent refresh + Active sessions, reference app refresh, app docs/spec/contract test (58).
+- Step C — load test (`scripts/load-test.mjs`): settlement retries transient DB errors, cluster mode
+  (`API_WORKERS`), contended writes (commission credits, vendor float) moved to the end of settlement:
+  ~35 → ~70 recharges/s on 4 cores; server sizing in DEPLOYMENT.md §1.
 - Step 5 — `app/` Flutter reference app (analyze clean, unit tests pass; end-to-end UI run and
   APK build were not finished — the owner then decided an external developer builds the app).
 

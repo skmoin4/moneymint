@@ -1,12 +1,12 @@
 import { prisma } from "../config/prisma";
 import { assertKycAllowed } from "./kyc/kyc";
 import { detectCircle, recordRuleHit, resolveRoute } from "./routing";
-import { withWriteConflictRetry } from "../utils/dbRetry";
+import { MONEY_TX, withWriteConflictRetry } from "../utils/dbRetry";
 import { HttpError } from "../utils/httpError";
 import { sendRecharge, checkStatus, ProviderDownError, type ProviderResult, type ProviderTarget } from "./providerClient";
 import { sendSms } from "./sms";
 import { pushToUser } from "./push";
-import { distributeCommission, userRate, vendorMargin } from "./commission";
+import { planCommission, userRate, vendorMargin } from "./commission";
 import { enqueuePartnerCallback } from "./partnerCallbacks";
 import type { Prisma } from "../generated/prisma/client";
 
@@ -32,7 +32,21 @@ interface RewardParams {
  * the best matching promotional cashback offer, and pay the referrer's reward if this
  * user was referred. Returns the commission amount so the caller can persist it.
  */
-export async function applySuccessRewards(
+export async function applySuccessRewards(tx: Prisma.TransactionClient, params: RewardParams): Promise<number> {
+  const { commission, finish } = await applySuccessRewardsDeferred(tx, params);
+  await finish();
+  return commission;
+}
+
+/**
+ * Same, but crediting the commission chain and debiting the vendor float are returned as a step
+ * (`finish`) for the caller to run LAST, right before commit. Every settlement in a network
+ * updates the same Master Distributor wallet and every settlement of a vendor updates that
+ * vendor's single row; holding those locks only for the final statements keeps parallel
+ * settlements from queueing behind each other (load test: 55 of 60 DB connections were waiting
+ * on them). Lock order stays the same everywhere (user → upline wallets → vendor).
+ */
+export async function applySuccessRewardsDeferred(
   tx: Prisma.TransactionClient,
   {
     transactionId,
@@ -44,11 +58,12 @@ export async function applySuccessRewards(
     identifier,
     depleteProviderWallet = true,
   }: RewardParams
-): Promise<number> {
+): Promise<{ commission: number; finish: () => Promise<void> }> {
   // Vendor margin: the vendor deducts amount − margin from our float, so Wallet 1 drops
   // by the net cost and the margin is recorded as platform income on the transaction.
   const margin = await vendorMargin(tx, operatorId, apiProviderId, amount);
-  if (depleteProviderWallet) {
+  const chargeVendorFloat = async () => {
+    if (!depleteProviderWallet) return;
     const cost = Math.round((amount - margin) * 100) / 100;
     const providerWallet = await tx.apiProvider.update({
       where: { id: apiProviderId },
@@ -65,12 +80,13 @@ export async function applySuccessRewards(
         description: margin > 0 ? `${descriptionLabel} settled (${identifier}) — ₹${amount} less ₹${margin} margin` : `${descriptionLabel} settled (${identifier})`,
       },
     });
-  }
+  };
   if (margin > 0) {
     await tx.transaction.update({ where: { id: transactionId }, data: { vendorCommission: margin } });
   }
 
-  const commission = await distributeCommission(tx, {
+  // Worked out now, credited at the end (see planCommission).
+  const { commission, apply: applyCommission } = await planCommission(tx, {
     transactionId,
     userId,
     operatorId,
@@ -149,7 +165,14 @@ export async function applySuccessRewards(
     }
   }
 
-  return commission;
+  // Hot rows last, always in the same order: commission wallets (user → upline), then the vendor.
+  return {
+    commission,
+    finish: async () => {
+      await applyCommission();
+      await chargeVendorFloat();
+    },
+  };
 }
 
 type EngineTransactionType = "RECHARGE" | "BBPS" | "DMT" | "AEPS";
@@ -267,7 +290,7 @@ export async function processProviderTransaction({
     }
 
     return txn;
-  }));
+  }, MONEY_TX));
 
   const dispatched = await dispatchToProviders(transaction.id, identifier, amount, operatorCode, mappings);
   if (!dispatched) {
@@ -435,7 +458,9 @@ export async function settleTransaction(
       return applyAepsOutcome(transactionId, { status: result.success ? "SUCCESS" : "FAILED", rrn: result.providerRefId, vendorRef: null, balance: null, statement: null, message: result.message ?? null });
     }
   }
-  return prisma.$transaction(async (tx) => {
+  // A vendor's answer must not be lost to a busy database: retry the settlement (it applies once —
+  // see the claim below) and wait longer for a connection.
+  return withWriteConflictRetry(() => prisma.$transaction(async (tx) => {
     // Atomic claim: only one settler (reply, callback, status check, admin) can move a
     // transaction out of PENDING. A plain read-then-write would let two of them both pay
     // out commission or both refund.
@@ -485,7 +510,7 @@ export async function settleTransaction(
     const updated = await tx.transaction.update({ where: { id: transactionId }, data: common });
 
     const settledProviderId = apiProviderId ?? txn.apiProviderId;
-    const commission = await applySuccessRewards(tx, {
+    const { commission, finish: creditCommissionAndChargeVendor } = await applySuccessRewardsDeferred(tx, {
       transactionId,
       userId,
       operatorId: txn.operatorId,
@@ -499,8 +524,9 @@ export async function settleTransaction(
 
     const final = commission > 0 ? await tx.transaction.update({ where: { id: transactionId }, data: { commission } }) : updated;
     await enqueuePartnerCallback(tx, transactionId);
+    await creditCommissionAndChargeVendor(); // last: upline wallets and the vendor's row are the contended locks
     return final;
-  });
+  }, MONEY_TX), 5);
 }
 
 /**

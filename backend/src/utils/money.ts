@@ -1,7 +1,9 @@
 import { z } from "zod";
 
-/** Largest single amount any endpoint accepts (₹1 crore); route-specific limits can be lower. */
+/** Largest single amount a service accepts (₹1 crore); route-specific limits can be lower. */
 export const MAX_AMOUNT = 10_000_000;
+/** Float movements (admin self-fund, wallet transfers down the chain, vendor float): ₹100 crore. */
+export const MAX_FLOAT_AMOUNT = 1_000_000_000;
 
 /** True when the number has at most 2 decimal places (whole paise). */
 export const isWholePaise = (n: number) => Number.isFinite(n) && Math.abs(Math.round(n * 100) - n * 100) < 1e-6;
