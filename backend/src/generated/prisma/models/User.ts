@@ -29,11 +29,13 @@ export type AggregateUser = {
 export type UserAvgAggregateOutputType = {
   pinFailedAttempts: number | null
   tokenVersion: number | null
+  totpLastStep: number | null
 }
 
 export type UserSumAggregateOutputType = {
   pinFailedAttempts: number | null
   tokenVersion: number | null
+  totpLastStep: number | null
 }
 
 export type UserMinAggregateOutputType = {
@@ -50,6 +52,10 @@ export type UserMinAggregateOutputType = {
   pinFailedAttempts: number | null
   pinLockedUntil: Date | null
   tokenVersion: number | null
+  totpSecret: string | null
+  totpPendingSecret: string | null
+  totpEnabled: boolean | null
+  totpLastStep: number | null
   referralCode: string | null
   referredById: string | null
   parentId: string | null
@@ -72,6 +78,10 @@ export type UserMaxAggregateOutputType = {
   pinFailedAttempts: number | null
   pinLockedUntil: Date | null
   tokenVersion: number | null
+  totpSecret: string | null
+  totpPendingSecret: string | null
+  totpEnabled: boolean | null
+  totpLastStep: number | null
   referralCode: string | null
   referredById: string | null
   parentId: string | null
@@ -94,6 +104,11 @@ export type UserCountAggregateOutputType = {
   pinFailedAttempts: number
   pinLockedUntil: number
   tokenVersion: number
+  totpSecret: number
+  totpPendingSecret: number
+  totpEnabled: number
+  totpLastStep: number
+  totpRecoveryHashes: number
   referralCode: number
   referredById: number
   parentId: number
@@ -107,11 +122,13 @@ export type UserCountAggregateOutputType = {
 export type UserAvgAggregateInputType = {
   pinFailedAttempts?: true
   tokenVersion?: true
+  totpLastStep?: true
 }
 
 export type UserSumAggregateInputType = {
   pinFailedAttempts?: true
   tokenVersion?: true
+  totpLastStep?: true
 }
 
 export type UserMinAggregateInputType = {
@@ -128,6 +145,10 @@ export type UserMinAggregateInputType = {
   pinFailedAttempts?: true
   pinLockedUntil?: true
   tokenVersion?: true
+  totpSecret?: true
+  totpPendingSecret?: true
+  totpEnabled?: true
+  totpLastStep?: true
   referralCode?: true
   referredById?: true
   parentId?: true
@@ -150,6 +171,10 @@ export type UserMaxAggregateInputType = {
   pinFailedAttempts?: true
   pinLockedUntil?: true
   tokenVersion?: true
+  totpSecret?: true
+  totpPendingSecret?: true
+  totpEnabled?: true
+  totpLastStep?: true
   referralCode?: true
   referredById?: true
   parentId?: true
@@ -172,6 +197,11 @@ export type UserCountAggregateInputType = {
   pinFailedAttempts?: true
   pinLockedUntil?: true
   tokenVersion?: true
+  totpSecret?: true
+  totpPendingSecret?: true
+  totpEnabled?: true
+  totpLastStep?: true
+  totpRecoveryHashes?: true
   referralCode?: true
   referredById?: true
   parentId?: true
@@ -281,6 +311,11 @@ export type UserGroupByOutputType = {
   pinFailedAttempts: number
   pinLockedUntil: Date | null
   tokenVersion: number
+  totpSecret: string | null
+  totpPendingSecret: string | null
+  totpEnabled: boolean
+  totpLastStep: number | null
+  totpRecoveryHashes: string[]
   referralCode: string | null
   referredById: string | null
   parentId: string | null
@@ -326,6 +361,11 @@ export type UserWhereInput = {
   pinFailedAttempts?: Prisma.IntFilter<"User"> | number
   pinLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   tokenVersion?: Prisma.IntFilter<"User"> | number
+  totpSecret?: Prisma.StringNullableFilter<"User"> | string | null
+  totpPendingSecret?: Prisma.StringNullableFilter<"User"> | string | null
+  totpEnabled?: Prisma.BoolFilter<"User"> | boolean
+  totpLastStep?: Prisma.IntNullableFilter<"User"> | number | null
+  totpRecoveryHashes?: Prisma.StringNullableListFilter<"User">
   referralCode?: Prisma.StringNullableFilter<"User"> | string | null
   referredById?: Prisma.StringNullableFilter<"User"> | string | null
   parentId?: Prisma.StringNullableFilter<"User"> | string | null
@@ -366,6 +406,11 @@ export type UserOrderByWithRelationInput = {
   pinFailedAttempts?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  totpSecret?: Prisma.SortOrderInput | Prisma.SortOrder
+  totpPendingSecret?: Prisma.SortOrderInput | Prisma.SortOrder
+  totpEnabled?: Prisma.SortOrder
+  totpLastStep?: Prisma.SortOrderInput | Prisma.SortOrder
+  totpRecoveryHashes?: Prisma.SortOrder
   referralCode?: Prisma.SortOrderInput | Prisma.SortOrder
   referredById?: Prisma.SortOrderInput | Prisma.SortOrder
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -410,6 +455,11 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   pinFailedAttempts?: Prisma.IntFilter<"User"> | number
   pinLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   tokenVersion?: Prisma.IntFilter<"User"> | number
+  totpSecret?: Prisma.StringNullableFilter<"User"> | string | null
+  totpPendingSecret?: Prisma.StringNullableFilter<"User"> | string | null
+  totpEnabled?: Prisma.BoolFilter<"User"> | boolean
+  totpLastStep?: Prisma.IntNullableFilter<"User"> | number | null
+  totpRecoveryHashes?: Prisma.StringNullableListFilter<"User">
   referredById?: Prisma.StringNullableFilter<"User"> | string | null
   parentId?: Prisma.StringNullableFilter<"User"> | string | null
   commissionPackId?: Prisma.StringNullableFilter<"User"> | string | null
@@ -449,6 +499,11 @@ export type UserOrderByWithAggregationInput = {
   pinFailedAttempts?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  totpSecret?: Prisma.SortOrderInput | Prisma.SortOrder
+  totpPendingSecret?: Prisma.SortOrderInput | Prisma.SortOrder
+  totpEnabled?: Prisma.SortOrder
+  totpLastStep?: Prisma.SortOrderInput | Prisma.SortOrder
+  totpRecoveryHashes?: Prisma.SortOrder
   referralCode?: Prisma.SortOrderInput | Prisma.SortOrder
   referredById?: Prisma.SortOrderInput | Prisma.SortOrder
   parentId?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -479,6 +534,11 @@ export type UserScalarWhereWithAggregatesInput = {
   pinFailedAttempts?: Prisma.IntWithAggregatesFilter<"User"> | number
   pinLockedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   tokenVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
+  totpSecret?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  totpPendingSecret?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
+  totpEnabled?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
+  totpLastStep?: Prisma.IntNullableWithAggregatesFilter<"User"> | number | null
+  totpRecoveryHashes?: Prisma.StringNullableListFilter<"User">
   referralCode?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   referredById?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   parentId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
@@ -501,6 +561,11 @@ export type UserCreateInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -538,6 +603,11 @@ export type UserUncheckedCreateInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -575,6 +645,11 @@ export type UserUpdateInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -612,6 +687,11 @@ export type UserUncheckedUpdateInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -649,6 +729,11 @@ export type UserCreateManyInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -671,6 +756,11 @@ export type UserUpdateManyMutationInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -690,12 +780,25 @@ export type UserUncheckedUpdateManyInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   commissionPackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StringNullableListFilter<$PrismaModel = never> = {
+  equals?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel> | null
+  has?: string | Prisma.StringFieldRefInput<$PrismaModel> | null
+  hasEvery?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  hasSome?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
+  isEmpty?: boolean
 }
 
 export type UserNullableScalarRelationFilter = {
@@ -727,6 +830,11 @@ export type UserCountOrderByAggregateInput = {
   pinFailedAttempts?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  totpSecret?: Prisma.SortOrder
+  totpPendingSecret?: Prisma.SortOrder
+  totpEnabled?: Prisma.SortOrder
+  totpLastStep?: Prisma.SortOrder
+  totpRecoveryHashes?: Prisma.SortOrder
   referralCode?: Prisma.SortOrder
   referredById?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
@@ -738,6 +846,7 @@ export type UserCountOrderByAggregateInput = {
 export type UserAvgOrderByAggregateInput = {
   pinFailedAttempts?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  totpLastStep?: Prisma.SortOrder
 }
 
 export type UserMaxOrderByAggregateInput = {
@@ -754,6 +863,10 @@ export type UserMaxOrderByAggregateInput = {
   pinFailedAttempts?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  totpSecret?: Prisma.SortOrder
+  totpPendingSecret?: Prisma.SortOrder
+  totpEnabled?: Prisma.SortOrder
+  totpLastStep?: Prisma.SortOrder
   referralCode?: Prisma.SortOrder
   referredById?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
@@ -776,6 +889,10 @@ export type UserMinOrderByAggregateInput = {
   pinFailedAttempts?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  totpSecret?: Prisma.SortOrder
+  totpPendingSecret?: Prisma.SortOrder
+  totpEnabled?: Prisma.SortOrder
+  totpLastStep?: Prisma.SortOrder
   referralCode?: Prisma.SortOrder
   referredById?: Prisma.SortOrder
   parentId?: Prisma.SortOrder
@@ -787,11 +904,16 @@ export type UserMinOrderByAggregateInput = {
 export type UserSumOrderByAggregateInput = {
   pinFailedAttempts?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  totpLastStep?: Prisma.SortOrder
 }
 
 export type UserScalarRelationFilter = {
   is?: Prisma.UserWhereInput
   isNot?: Prisma.UserWhereInput
+}
+
+export type UserCreatetotpRecoveryHashesInput = {
+  set: string[]
 }
 
 export type UserCreateNestedOneWithoutReferredUsersInput = {
@@ -868,6 +990,19 @@ export type IntFieldUpdateOperationsInput = {
 
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
+}
+
+export type NullableIntFieldUpdateOperationsInput = {
+  set?: number | null
+  increment?: number
+  decrement?: number
+  multiply?: number
+  divide?: number
+}
+
+export type UserUpdatetotpRecoveryHashesInput = {
+  set?: string[]
+  push?: string | string[]
 }
 
 export type DateTimeFieldUpdateOperationsInput = {
@@ -1188,6 +1323,11 @@ export type UserCreateWithoutReferredUsersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1224,6 +1364,11 @@ export type UserUncheckedCreateWithoutReferredUsersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -1265,6 +1410,11 @@ export type UserCreateWithoutReferredByInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1301,6 +1451,11 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   parentId?: string | null
   commissionPackId?: string | null
@@ -1347,6 +1502,11 @@ export type UserCreateWithoutChildrenInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1383,6 +1543,11 @@ export type UserUncheckedCreateWithoutChildrenInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -1424,6 +1589,11 @@ export type UserCreateWithoutParentInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1460,6 +1630,11 @@ export type UserUncheckedCreateWithoutParentInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   commissionPackId?: string | null
@@ -1517,6 +1692,11 @@ export type UserUpdateWithoutReferredUsersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1553,6 +1733,11 @@ export type UserUncheckedUpdateWithoutReferredUsersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1608,6 +1793,11 @@ export type UserScalarWhereInput = {
   pinFailedAttempts?: Prisma.IntFilter<"User"> | number
   pinLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   tokenVersion?: Prisma.IntFilter<"User"> | number
+  totpSecret?: Prisma.StringNullableFilter<"User"> | string | null
+  totpPendingSecret?: Prisma.StringNullableFilter<"User"> | string | null
+  totpEnabled?: Prisma.BoolFilter<"User"> | boolean
+  totpLastStep?: Prisma.IntNullableFilter<"User"> | number | null
+  totpRecoveryHashes?: Prisma.StringNullableListFilter<"User">
   referralCode?: Prisma.StringNullableFilter<"User"> | string | null
   referredById?: Prisma.StringNullableFilter<"User"> | string | null
   parentId?: Prisma.StringNullableFilter<"User"> | string | null
@@ -1641,6 +1831,11 @@ export type UserUpdateWithoutChildrenInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1677,6 +1872,11 @@ export type UserUncheckedUpdateWithoutChildrenInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1729,6 +1929,11 @@ export type UserCreateWithoutWalletInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1765,6 +1970,11 @@ export type UserUncheckedCreateWithoutWalletInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -1817,6 +2027,11 @@ export type UserUpdateWithoutWalletInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -1853,6 +2068,11 @@ export type UserUncheckedUpdateWithoutWalletInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1889,6 +2109,11 @@ export type UserCreateWithoutCommissionPackInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -1925,6 +2150,11 @@ export type UserUncheckedCreateWithoutCommissionPackInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -1987,6 +2217,11 @@ export type UserCreateWithoutCommissionPayoutsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2023,6 +2258,11 @@ export type UserUncheckedCreateWithoutCommissionPayoutsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -2075,6 +2315,11 @@ export type UserUpdateWithoutCommissionPayoutsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2111,6 +2356,11 @@ export type UserUncheckedUpdateWithoutCommissionPayoutsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2147,6 +2397,11 @@ export type UserCreateWithoutTransactionsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2183,6 +2438,11 @@ export type UserUncheckedCreateWithoutTransactionsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -2235,6 +2495,11 @@ export type UserUpdateWithoutTransactionsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2271,6 +2536,11 @@ export type UserUncheckedUpdateWithoutTransactionsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2307,6 +2577,11 @@ export type UserCreateWithoutSentTransfersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2343,6 +2618,11 @@ export type UserUncheckedCreateWithoutSentTransfersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -2384,6 +2664,11 @@ export type UserCreateWithoutReceivedTransfersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2420,6 +2705,11 @@ export type UserUncheckedCreateWithoutReceivedTransfersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -2472,6 +2762,11 @@ export type UserUpdateWithoutSentTransfersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2508,6 +2803,11 @@ export type UserUncheckedUpdateWithoutSentTransfersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2555,6 +2855,11 @@ export type UserUpdateWithoutReceivedTransfersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2591,6 +2896,11 @@ export type UserUncheckedUpdateWithoutReceivedTransfersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2627,6 +2937,11 @@ export type UserCreateWithoutRemittersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2663,6 +2978,11 @@ export type UserUncheckedCreateWithoutRemittersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -2715,6 +3035,11 @@ export type UserUpdateWithoutRemittersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2751,6 +3076,11 @@ export type UserUncheckedUpdateWithoutRemittersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2787,6 +3117,11 @@ export type UserCreateWithoutKycRequestsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2823,6 +3158,11 @@ export type UserUncheckedCreateWithoutKycRequestsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -2875,6 +3215,11 @@ export type UserUpdateWithoutKycRequestsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -2911,6 +3256,11 @@ export type UserUncheckedUpdateWithoutKycRequestsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -2947,6 +3297,11 @@ export type UserCreateWithoutComplaintsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -2983,6 +3338,11 @@ export type UserUncheckedCreateWithoutComplaintsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -3035,6 +3395,11 @@ export type UserUpdateWithoutComplaintsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3071,6 +3436,11 @@ export type UserUncheckedUpdateWithoutComplaintsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3107,6 +3477,11 @@ export type UserCreateWithoutBalanceRequestsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3143,6 +3518,11 @@ export type UserUncheckedCreateWithoutBalanceRequestsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -3195,6 +3575,11 @@ export type UserUpdateWithoutBalanceRequestsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3231,6 +3616,11 @@ export type UserUncheckedUpdateWithoutBalanceRequestsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3267,6 +3657,11 @@ export type UserCreateWithoutQueuedRechargesInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3303,6 +3698,11 @@ export type UserUncheckedCreateWithoutQueuedRechargesInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -3355,6 +3755,11 @@ export type UserUpdateWithoutQueuedRechargesInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3391,6 +3796,11 @@ export type UserUncheckedUpdateWithoutQueuedRechargesInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3427,6 +3837,11 @@ export type UserCreateWithoutNotificationsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3463,6 +3878,11 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -3515,6 +3935,11 @@ export type UserUpdateWithoutNotificationsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3551,6 +3976,11 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3587,6 +4017,11 @@ export type UserCreateWithoutPaymentOrdersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3623,6 +4058,11 @@ export type UserUncheckedCreateWithoutPaymentOrdersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -3675,6 +4115,11 @@ export type UserUpdateWithoutPaymentOrdersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3711,6 +4156,11 @@ export type UserUncheckedUpdateWithoutPaymentOrdersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3747,6 +4197,11 @@ export type UserCreateWithoutApiCredentialInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -3783,6 +4238,11 @@ export type UserUncheckedCreateWithoutApiCredentialInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -3835,6 +4295,11 @@ export type UserUpdateWithoutApiCredentialInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3871,6 +4336,11 @@ export type UserUncheckedUpdateWithoutApiCredentialInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -3907,6 +4377,11 @@ export type UserCreateManyReferredByInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   parentId?: string | null
   commissionPackId?: string | null
@@ -3928,6 +4403,11 @@ export type UserCreateManyParentInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   commissionPackId?: string | null
@@ -3949,6 +4429,11 @@ export type UserUpdateWithoutReferredByInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -3985,6 +4470,11 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   commissionPackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4021,6 +4511,11 @@ export type UserUncheckedUpdateManyWithoutReferredByInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   commissionPackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4042,6 +4537,11 @@ export type UserUpdateWithoutParentInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4078,6 +4578,11 @@ export type UserUncheckedUpdateWithoutParentInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   commissionPackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4114,6 +4619,11 @@ export type UserUncheckedUpdateManyWithoutParentInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   commissionPackId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4135,6 +4645,11 @@ export type UserCreateManyCommissionPackInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  totpSecret?: string | null
+  totpPendingSecret?: string | null
+  totpEnabled?: boolean
+  totpLastStep?: number | null
+  totpRecoveryHashes?: Prisma.UserCreatetotpRecoveryHashesInput | string[]
   referralCode?: string | null
   referredById?: string | null
   parentId?: string | null
@@ -4156,6 +4671,11 @@ export type UserUpdateWithoutCommissionPackInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -4192,6 +4712,11 @@ export type UserUncheckedUpdateWithoutCommissionPackInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4228,6 +4753,11 @@ export type UserUncheckedUpdateManyWithoutCommissionPackInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  totpLastStep?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  totpRecoveryHashes?: Prisma.UserUpdatetotpRecoveryHashesInput | string[]
   referralCode?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   referredById?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   parentId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -4388,6 +4918,11 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   pinFailedAttempts?: boolean
   pinLockedUntil?: boolean
   tokenVersion?: boolean
+  totpSecret?: boolean
+  totpPendingSecret?: boolean
+  totpEnabled?: boolean
+  totpLastStep?: boolean
+  totpRecoveryHashes?: boolean
   referralCode?: boolean
   referredById?: boolean
   parentId?: boolean
@@ -4429,6 +4964,11 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   pinFailedAttempts?: boolean
   pinLockedUntil?: boolean
   tokenVersion?: boolean
+  totpSecret?: boolean
+  totpPendingSecret?: boolean
+  totpEnabled?: boolean
+  totpLastStep?: boolean
+  totpRecoveryHashes?: boolean
   referralCode?: boolean
   referredById?: boolean
   parentId?: boolean
@@ -4454,6 +4994,11 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   pinFailedAttempts?: boolean
   pinLockedUntil?: boolean
   tokenVersion?: boolean
+  totpSecret?: boolean
+  totpPendingSecret?: boolean
+  totpEnabled?: boolean
+  totpLastStep?: boolean
+  totpRecoveryHashes?: boolean
   referralCode?: boolean
   referredById?: boolean
   parentId?: boolean
@@ -4479,6 +5024,11 @@ export type UserSelectScalar = {
   pinFailedAttempts?: boolean
   pinLockedUntil?: boolean
   tokenVersion?: boolean
+  totpSecret?: boolean
+  totpPendingSecret?: boolean
+  totpEnabled?: boolean
+  totpLastStep?: boolean
+  totpRecoveryHashes?: boolean
   referralCode?: boolean
   referredById?: boolean
   parentId?: boolean
@@ -4487,7 +5037,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "status" | "kycStatus" | "transactionPinHash" | "pinEnabled" | "pinFailedAttempts" | "pinLockedUntil" | "tokenVersion" | "referralCode" | "referredById" | "parentId" | "commissionPackId" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "status" | "kycStatus" | "transactionPinHash" | "pinEnabled" | "pinFailedAttempts" | "pinLockedUntil" | "tokenVersion" | "totpSecret" | "totpPendingSecret" | "totpEnabled" | "totpLastStep" | "totpRecoveryHashes" | "referralCode" | "referredById" | "parentId" | "commissionPackId" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
   referredUsers?: boolean | Prisma.User$referredUsersArgs<ExtArgs>
@@ -4556,6 +5106,11 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     pinFailedAttempts: number
     pinLockedUntil: Date | null
     tokenVersion: number
+    totpSecret: string | null
+    totpPendingSecret: string | null
+    totpEnabled: boolean
+    totpLastStep: number | null
+    totpRecoveryHashes: string[]
     referralCode: string | null
     referredById: string | null
     parentId: string | null
@@ -5016,6 +5571,11 @@ export interface UserFieldRefs {
   readonly pinFailedAttempts: Prisma.FieldRef<"User", 'Int'>
   readonly pinLockedUntil: Prisma.FieldRef<"User", 'DateTime'>
   readonly tokenVersion: Prisma.FieldRef<"User", 'Int'>
+  readonly totpSecret: Prisma.FieldRef<"User", 'String'>
+  readonly totpPendingSecret: Prisma.FieldRef<"User", 'String'>
+  readonly totpEnabled: Prisma.FieldRef<"User", 'Boolean'>
+  readonly totpLastStep: Prisma.FieldRef<"User", 'Int'>
+  readonly totpRecoveryHashes: Prisma.FieldRef<"User", 'String[]'>
   readonly referralCode: Prisma.FieldRef<"User", 'String'>
   readonly referredById: Prisma.FieldRef<"User", 'String'>
   readonly parentId: Prisma.FieldRef<"User", 'String'>

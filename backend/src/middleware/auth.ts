@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from "express";
 import { verifyToken, JwtPayload } from "../utils/jwt";
 import { prisma } from "../config/prisma";
+import { requiredRoles } from "../services/twoFactor";
 
 declare global {
   namespace Express {
@@ -28,7 +29,7 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
   // even though JWTs are otherwise stateless.
   const user = await prisma.user.findUnique({
     where: { id: payload.userId },
-    select: { tokenVersion: true, status: true },
+    select: { tokenVersion: true, status: true, role: true, totpEnabled: true },
   });
   if (!user || user.tokenVersion !== payload.tokenVersion) {
     return res.status(401).json({ error: "Session expired. Please log in again." });
@@ -38,9 +39,20 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
     return res.status(403).json({ error: `Your account is ${user.status.toLowerCase()}. Contact your distributor.` });
   }
 
+  // The admin made two-factor login mandatory for this role: until it is set up, only the
+  // setup endpoints (and reading one's own profile / logging out) work.
+  if (!user.totpEnabled && (await requiredRoles()).includes(user.role)) {
+    const path = req.originalUrl.split("?")[0];
+    if (!SETUP_PATHS.has(path)) {
+      return res.status(403).json({ error: "Set up two-factor login to continue.", code: "TWO_FACTOR_SETUP_REQUIRED" });
+    }
+  }
+
   req.user = payload;
   next();
 }
+
+const SETUP_PATHS = new Set(["/auth/me", "/auth/2fa/status", "/auth/2fa/setup", "/auth/2fa/enable", "/auth/logout-all"]);
 
 export function authorize(...allowedRoles: string[]) {
   return (req: Request, res: Response, next: NextFunction) => {

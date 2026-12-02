@@ -13,3 +13,13 @@ api.interceptors.request.use((config) => {
   }
   return config;
 });
+
+// The admin made two-factor login mandatory for this account: go to the setup page.
+api.interceptors.response.use(undefined, (error) => {
+  if (error?.response?.status === 403 && error.response.data?.code === "TWO_FACTOR_SETUP_REQUIRED" && window.location.pathname !== "/account-security") {
+    const stored = localStorage.getItem("user");
+    if (stored) localStorage.setItem("user", JSON.stringify({ ...JSON.parse(stored), twoFactorSetupRequired: true }));
+    window.location.assign("/account-security");
+  }
+  return Promise.reject(error);
+});

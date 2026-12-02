@@ -1,6 +1,10 @@
 import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import type { Request } from "express";
 import { verifyToken } from "../utils/jwt";
+import { limiterStore } from "./rateLimitStore";
+
+/** Limits can be tuned per environment (e.g. raised on a test server). */
+const envInt = (name: string, def: number) => (/^\d+$/.test(process.env[name] ?? "") ? Number(process.env[name]) : def);
 
 // Rate limiters that run before the `authenticate` middleware can't read req.user yet,
 // so they decode the JWT directly here. Keying by user id (not just IP) matters for a
@@ -21,7 +25,8 @@ function userOrIpKey(req: Request): string {
 
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: 10,
+  limit: envInt("AUTH_RATE_LIMIT", 10),
+  store: limiterStore("auth"),
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "Too many attempts. Please try again in a few minutes." },
@@ -29,7 +34,8 @@ export const authLimiter = rateLimit({
 
 export const apiLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 120,
+  limit: envInt("API_RATE_LIMIT", 120),
+  store: limiterStore("api"),
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: userOrIpKey,
@@ -38,7 +44,8 @@ export const apiLimiter = rateLimit({
 
 export const transactionLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: 20,
+  limit: envInt("TXN_RATE_LIMIT", 20),
+  store: limiterStore("txn"),
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: userOrIpKey,

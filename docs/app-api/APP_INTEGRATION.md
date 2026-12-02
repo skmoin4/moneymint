@@ -79,6 +79,12 @@ token saved?
 Forgot password: `POST /auth/password/reset-request {phone}` then
 `POST /auth/password/reset {phone, otp, newPassword}` (logs out all devices).
 
+**Two-factor login**: if `/auth/login` or `/auth/otp/verify` answers
+`{twoFactorRequired: true, challengeId}` instead of a token, show a "code from your
+authenticator app" screen and send `POST /auth/login/2fa {challengeId, code}` (the code may
+also be a recovery code). 401 with "log in again" → back to the login screen. Retailers turn
+2FA on in the web panel (Login Security); most won't — but the app must handle it.
+
 Store the token in secure storage (`flutter_secure_storage`), not shared preferences.
 
 **After login**: `POST /app/devices {token: <FCM token>, platform: "android"|"ios", appVersion}`.

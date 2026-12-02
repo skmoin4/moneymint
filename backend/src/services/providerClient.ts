@@ -275,7 +275,9 @@ async function httpCall(provider: ProviderTarget, cfg: HttpConfig, spec: HttpCal
     const e = err as { name?: string; cause?: { code?: string }; code?: string; message?: string };
     const code = e.cause?.code ?? e.code ?? "";
     const durationMs = Date.now() - started;
-    if (DOWN_CODES.has(code) || e.name === "TypeError" && /invalid url/i.test(e.message ?? "")) {
+    // Refused before anything was sent (closed port, unknown host, bad URL or a port fetch blocks).
+    const causeMsg = String((e.cause as { message?: string } | undefined)?.message ?? "");
+    if (DOWN_CODES.has(code) || (e.name === "TypeError" && /invalid url/i.test(e.message ?? "")) || /bad port/i.test(causeMsg)) {
       await logCall({ provider, cfg, transactionId, kind: spec.kind, method: spec.method, url, requestBody: body, parsedStatus: "ERROR", responseBody: `Not reachable: ${code || e.message}`, durationMs });
       throw new ProviderDownError(`${provider.name} is unreachable (${code || e.message})`);
     }

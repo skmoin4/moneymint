@@ -24,6 +24,7 @@ interface DownlineUser {
   commissionPackId: string | null;
   referralCode: string | null;
   createdAt: string;
+  twoFactorEnabled?: boolean;
 }
 
 interface Pack {
@@ -95,6 +96,16 @@ export function UsersPage() {
       await api.patch(`/users/${userId}/status`, { status });
     } catch (err: any) {
       window.alert(err.response?.data?.error || "Could not change status.");
+    }
+    loadUsers();
+  }
+
+  async function resetTwoFactor(userId: string, name: string) {
+    if (!window.confirm(`Turn off two-factor login for ${name}? Use this when they lost their phone. They will be logged out and can set it up again.`)) return;
+    try {
+      await api.post(`/auth/2fa/reset/${userId}`);
+    } catch (err: any) {
+      window.alert(err.response?.data?.error || "Could not reset two-factor login.");
     }
     loadUsers();
   }
@@ -257,6 +268,16 @@ export function UsersPage() {
                               </option>
                             ))}
                         </select>
+                        {u.twoFactorEnabled && (
+                          <span className="text-[11px] text-brand-700" title="Two-factor login is on">
+                            2FA
+                            {currentUser?.role === "ADMIN" && (
+                              <button onClick={() => resetTwoFactor(u.id, u.name)} className="ml-1 text-[#ed5565] hover:underline">
+                                reset
+                              </button>
+                            )}
+                          </span>
+                        )}
                       </div>
                     </Td>
                     <Td>₹{u.walletBalance}</Td>

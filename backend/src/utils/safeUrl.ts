@@ -4,7 +4,7 @@ import net from "net";
 // Partner callback URLs are typed in by users and fetched by our server, so they must
 // not point into our own network (SSRF). Private/loopback/link-local targets are refused
 // unless ALLOW_PRIVATE_CALLBACKS=true (local development only).
-function isPrivate(ip: string) {
+export function isPrivateIp(ip: string): boolean {
   if (net.isIPv4(ip)) {
     const [a, b] = ip.split(".").map(Number);
     return (
@@ -16,7 +16,7 @@ function isPrivate(ip: string) {
     );
   }
   const v = ip.toLowerCase();
-  if (v.startsWith("::ffff:")) return isPrivate(v.slice(7));
+  if (v.startsWith("::ffff:")) return isPrivateIp(v.slice(7));
   return v === "::1" || v === "::" || v.startsWith("fc") || v.startsWith("fd") || v.startsWith("fe80");
 }
 
@@ -36,6 +36,6 @@ export async function assertPublicHttpUrl(raw: string): Promise<string | null> {
   } catch {
     return `Can't resolve ${host}`;
   }
-  if (addresses.some(isPrivate)) return "URL points to a private or local address";
+  if (addresses.some(isPrivateIp)) return "URL points to a private or local address";
   return null;
 }

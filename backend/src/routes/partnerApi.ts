@@ -1,4 +1,5 @@
 import { Router, type Request, type Response, type NextFunction } from "express";
+import { limiterStore } from "../middleware/rateLimitStore";
 import crypto from "crypto";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
@@ -67,6 +68,7 @@ async function partnerAuth(req: PartnerRequest, res: Response, next: NextFunctio
 const partnerLimiter = rateLimit({
   windowMs: 60_000,
   limit: 300,
+  store: limiterStore("partner"),
   standardHeaders: true,
   legacyHeaders: false,
   keyGenerator: (req) => `partner:${hashToken(tokenOf(req)).slice(0, 32)}`,

@@ -93,6 +93,16 @@ auto-approve). What is left is the vendor account:
   server — include the folder in backups. With several servers, move to object storage
   (planned in Step 7).
 
+## Security before launch
+
+- ⬜ **Turn on two-factor login for every admin account** (panel → Login Security), save the
+  recovery codes somewhere safe, then tick "Admin" under "Require two-factor login" (and
+  Master Distributor / Distributor if wanted). Built in Step 6e.
+- ⬜ **Run the test suite on every change** — `cd backend && npm test` (separate
+  `moneymint_test` database); GitHub runs it automatically (`.github/workflows/ci.yml`).
+- 🟡 **Known dependency warning** — `npm audit` reports a ReDoS in `effect`, used only by the
+  Prisma command-line tool (migrations), not by the running server; fixed when Prisma updates it.
+
 ## Routing data
 
 - ⬜ **Number series with circles** — *Needed for circle-wise routing* — the panel's

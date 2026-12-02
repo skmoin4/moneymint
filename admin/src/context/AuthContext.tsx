@@ -7,11 +7,18 @@ interface User {
   phone: string;
   role: string;
   apiEnabled?: boolean; // API user (B2B partner) — shows the API token / document menus
+  twoFactorEnabled?: boolean;
+  twoFactorSetupRequired?: boolean; // admin made 2FA mandatory for this role — only setup works
 }
+
+/** null = logged in; otherwise the second step (authenticator code) is needed. */
+export type LoginResult = null | { challengeId: string };
 
 interface AuthContextValue {
   user: User | null;
-  login: (phone: string, password: string) => Promise<void>;
+  login: (phone: string, password: string) => Promise<LoginResult>;
+  verifyTwoFactor: (challengeId: string, code: string) => Promise<{ recoveryCodesLeft?: number }>;
+  refreshUser: () => Promise<void>;
   logout: () => void;
 }
 
@@ -23,11 +30,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return stored ? JSON.parse(stored) : null;
   });
 
-  async function login(phone: string, password: string) {
+  function store(token: string, u: User) {
+    localStorage.setItem("token", token);
+    localStorage.setItem("user", JSON.stringify(u));
+    setUser(u);
+  }
+
+  async function login(phone: string, password: string): Promise<LoginResult> {
     const res = await api.post("/auth/login", { phone, password });
-    localStorage.setItem("token", res.data.token);
-    localStorage.setItem("user", JSON.stringify(res.data.user));
-    setUser(res.data.user);
+    if (res.data.twoFactorRequired) return { challengeId: res.data.challengeId };
+    store(res.data.token, res.data.user);
+    return null;
+  }
+
+  async function verifyTwoFactor(challengeId: string, code: string) {
+    const res = await api.post("/auth/login/2fa", { challengeId, code });
+    store(res.data.token, res.data.user);
+    return { recoveryCodesLeft: res.data.recoveryCodesLeft as number | undefined };
+  }
+
+  async function refreshUser() {
+    const res = await api.get("/auth/me");
+    const u: User = {
+      id: res.data.id,
+      name: res.data.name,
+      phone: res.data.phone,
+      role: res.data.role,
+      apiEnabled: res.data.apiEnabled,
+      twoFactorEnabled: res.data.twoFactorEnabled,
+      twoFactorSetupRequired: res.data.twoFactorSetupRequired,
+    };
+    localStorage.setItem("user", JSON.stringify(u));
+    setUser(u);
   }
 
   function logout() {
@@ -37,7 +71,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, login, logout }}>
+    <AuthContext.Provider value={{ user, login, verifyTwoFactor, refreshUser, logout }}>
       {children}
     </AuthContext.Provider>
   );

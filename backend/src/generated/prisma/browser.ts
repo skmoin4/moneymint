@@ -252,3 +252,18 @@ export type PushLog = Prisma.PushLogModel
  * 
  */
 export type RoutingRule = Prisma.RoutingRuleModel
+/**
+ * Model LoginChallenge
+ * 
+ */
+export type LoginChallenge = Prisma.LoginChallengeModel
+/**
+ * Model RateLimitHit
+ * 
+ */
+export type RateLimitHit = Prisma.RateLimitHitModel
+/**
+ * Model JobLease
+ * 
+ */
+export type JobLease = Prisma.JobLeaseModel

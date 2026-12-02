@@ -1,5 +1,6 @@
 import { prisma } from "../config/prisma";
 import { checkPendingTransaction } from "./transactionEngine";
+import { startExclusiveJob } from "./jobLock";
 
 const INTERVAL_MS = 60_000;
 const MIN_AGE_MS = 90_000; // give the vendor's callback a chance first
@@ -37,7 +38,5 @@ async function tick() {
 /** Periodically asks vendors about PENDING transactions whose callback never arrived. */
 export function startStatusPoller() {
   if (process.env.DISABLE_STATUS_POLLER === "true") return;
-  setInterval(() => {
-    tick().catch((err) => console.error("status poller tick failed", err));
-  }, INTERVAL_MS).unref();
+  startExclusiveJob("status-poller", INTERVAL_MS, tick);
 }

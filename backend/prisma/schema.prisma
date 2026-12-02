@@ -123,6 +123,12 @@ model User {
   pinFailedAttempts  Int       @default(0)
   pinLockedUntil     DateTime?
   tokenVersion       Int       @default(0) // bumped on "Logout All Devices" to invalidate every previously issued JWT
+  // Two-factor login (TOTP authenticator app). Secrets are stored encrypted (services/crypto.ts).
+  totpSecret         String?
+  totpPendingSecret  String? // during setup, until the first code is confirmed
+  totpEnabled        Boolean   @default(false)
+  totpLastStep       Int? // last accepted 30-second step — a code can't be replayed
+  totpRecoveryHashes String[]  @default([]) // sha256 of unused one-time recovery codes
 
   // Referral program: whoever referred this user earns a reward whenever this user
   // transacts successfully (see settleTransaction). referralCode is this user's own
@@ -1016,4 +1022,35 @@ model RoutingRule {
   updatedAt     DateTime  @updatedAt
 
   @@index([isActive, priority])
+}
+
+// Second login step for accounts with two-factor login: password/OTP checked, waiting for
+// the authenticator code. Single use, 5 minutes, 5 attempts.
+model LoginChallenge {
+  id        String    @id @default(uuid())
+  userId    String
+  via       String // PASSWORD or OTP
+  attempts  Int       @default(0)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+// Rate-limit counters shared by every API server (middleware/rateLimiters.ts).
+model RateLimitHit {
+  key     String   @id
+  hits    Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}
+
+// Background-job lease: with several API servers only the lease holder runs a job
+// (services/jobLock.ts). The lease expires if that server dies, and another takes over.
+model JobLease {
+  name      String   @id
+  owner     String
+  expiresAt DateTime
 }

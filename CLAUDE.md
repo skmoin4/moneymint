@@ -45,11 +45,14 @@ Local DB used so far: `postgresql://postgres:postgres@localhost:5432/moneymint`
 Demo logins (only after `demo-data.mjs`): admin `9000000001`/`admin123`, MD `9000000002`,
 Distributor `9000000003`, retailers `9000000011`–`14`, all `pass1234`.
 
-Checks before committing: `cd backend && npx tsc --noEmit` (+ `npm run test:contract` if an app API changed); `cd admin && npx tsc -b && npx oxlint && npx vite build`
+Checks before committing: `cd backend && npx tsc --noEmit && npm test` (+ `npm run test:contract` if an app API changed); `cd admin && npx tsc -b && npx oxlint && npx vite build`
 (oxlint has 2 known pre-existing warnings).
 
 Gotchas:
-- Login/OTP routes are rate limited (10 per 15 min per IP, in memory) — restart the backend when testing hits it.
+- Login/OTP routes are rate limited (10 per 15 min per IP). Counters are in the `RateLimitHit` table, so a
+  restart no longer resets them: `DELETE FROM "RateLimitHit"` or start with `AUTH_RATE_LIMIT=1000` while testing.
+- Two-factor login: if an admin has 2FA on in the local DB, login needs a code (secret only in the
+  `totpSecret` column, encrypted) — reset with `UPDATE "User" SET "totpEnabled"=false, "totpSecret"=NULL`.
 - CORS: `CORS_ORIGIN` in `backend/.env` must list the panel origin (`http://localhost:5173`; use `localhost`, not `127.0.0.1`).
 - OTPs/SMS are not sent anywhere yet — read them from the `SmsLog` table.
 - Playwright + Chromium are preinstalled for UI checks (screenshots of the panel).
@@ -100,12 +103,17 @@ Gotchas:
   encrypted files), `services/kyc/` (identity checks, eKYC vendor, `assertKycAllowed`), `routes/kyc.ts`.
 - `routes/partnerApi.ts` (`/api/v1`), `routes/apiAccess.ts`, `services/partnerCallbacks.ts` — API users.
 - `routes/adminTransactions.ts` — Transaction History / Pendings (filters, bulk action, send to API).
+- `app.ts` (`createApp()`, used by `index.ts` and the tests); `services/twoFactor.ts` + `totp.ts` (2FA);
+  `services/jobLock.ts` (`startExclusiveJob` — use it for any new background job); `middleware/rateLimitStore.ts`;
+  `utils/safeFetch.ts` (fetch user-supplied URLs); `utils/dbRetry.ts` (retry DB-only work on P2034).
+- Tests: `backend/tests/` (`npm test`; `helpers.ts` seeds users/vendors and runs a fake HTTP vendor).
 - Test stand-ins: `scripts/fake-vendor.ts` (recharge vendor), `scripts/fake-razorpay.mjs`,
   `scripts/fake-messaging.mjs` (SMS provider + FCM), `scripts/fake-ekyc.mjs` (eKYC vendor) — setup
   in their header comments. `scripts/gen-postman.mjs` regenerates the Postman collection.
 
 Admin panel: theme tokens in `admin/src/index.css`; shared UI in `admin/src/components/ui`;
-sidebar menu (with roles) in `admin/src/components/Layout.tsx`; transaction table/modals in
+sidebar menu + page roles in `admin/src/components/menu.ts` (used by `Layout` and `RoleGuard` — a new
+page needs its menu entry/roles there); transaction table/modals in
 `admin/src/components/txn`.
 
 ## Mobile app
@@ -145,6 +153,12 @@ Done (steps 1–4, plus admin redesign):
   circle (number series now has a circle), amount range / exact amounts, user, source, IST time
   window → ordered vendors, "only these" or then the normal list; preview/test tool; hit
   counters; transactions record `routingRuleId` + `circleCode`.
+- Step 6e — security + tests: TOTP two-factor login (recovery codes, per-role requirement,
+  admin reset; panel Login Security page + login step), panel role guards (`components/menu.ts`
+  + `RoleGuard`), rate-limit counters in PostgreSQL, background jobs behind a DB lease (one
+  server at a time), partner callbacks via `safeFetch` (IP checked at connect, no redirects),
+  backend test suite (`npm test`, 32 tests) + GitHub CI, npm audit fixes. The tests found and
+  fixed a deadlock on repeated clientRef requests (debit now inserts the transaction first).
 - Step 5 — `app/` Flutter reference app (analyze clean, unit tests pass; end-to-end UI run and
   APK build were not finished — the owner then decided an external developer builds the app).
 
@@ -156,7 +170,7 @@ gets everything at the very end):
    - 6c KYC: Aadhaar masking, document upload/storage, eKYC vendor interface — DONE.
    - 6d Custom API Routing (amount / circle rules choosing the vendor) — DONE.
    - 6e security + automated tests (admin 2FA, frontend role guards, backend test suite,
-     multi-instance safety for rate limits / background jobs).
+     multi-instance safety for rate limits / background jobs) — DONE.
 2. Step 7 — production: hosting, backups, monitoring, deployment, test server.
 3. Last — hand the Flutter developer `docs/app-api/` + test server. **Whenever an app-facing
    API changes, update `openapi.yaml` (+ `node scripts/gen-postman.mjs`) and run
@@ -167,5 +181,4 @@ Known limitations / open items:
   SMS gateway runs in Test mode until the owner finishes DLT registration; push needs a Firebase key.
 - KYC files live on local disk (`UPLOAD_DIR`): move to object storage before running several servers (Step 7).
   `DATA_ENCRYPTION_KEY` must be set (and backed up) on a live server.
-- DNS-rebinding window in the SSRF guard (resolve-then-fetch) is not closed.
-- Some admin routes have no frontend role guard (backend still enforces roles).
+- Users list (`GET /users`) shows only direct children, not the whole downline (pre-existing).

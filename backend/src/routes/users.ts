@@ -40,6 +40,7 @@ usersRouter.get("/", async (req, res) => {
       walletBalance: u.wallet?.balance,
       commissionPackId: u.commissionPackId,
       referralCode: u.referralCode,
+      twoFactorEnabled: u.totpEnabled,
       createdAt: u.createdAt,
     })),
   });

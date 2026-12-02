@@ -6,10 +6,12 @@ import { api } from "../api/client";
 import { Button } from "../components/ui/Button";
 import { inputClasses } from "../components/ui/FormField";
 
-type Mode = "login" | "forgot-request" | "forgot-reset" | "forgot-done";
+type Mode = "login" | "two-factor" | "forgot-request" | "forgot-reset" | "forgot-done";
 
 export function LoginPage() {
-  const { login } = useAuth();
+  const { login, verifyTwoFactor } = useAuth();
+  const [challengeId, setChallengeId] = useState("");
+  const [code, setCode] = useState("");
   const navigate = useNavigate();
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
@@ -26,10 +28,33 @@ export function LoginPage() {
     setError("");
     setLoading(true);
     try {
-      await login(phone, password);
+      const next = await login(phone, password);
+      if (next) {
+        setChallengeId(next.challengeId);
+        setCode("");
+        setMode("two-factor");
+      } else navigate("/");
+    } catch (err: any) {
+      setError(err.response?.status === 401 || !err.response?.data?.error ? "Invalid phone or password" : err.response.data.error);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  async function handleTwoFactor(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    setLoading(true);
+    try {
+      const r = await verifyTwoFactor(challengeId, code);
+      if (r.recoveryCodesLeft !== undefined) {
+        window.alert(`Logged in with a recovery code. ${r.recoveryCodesLeft} recovery code(s) left — create new ones under Login Security if few are left.`);
+      }
       navigate("/");
-    } catch {
-      setError("Invalid phone or password");
+    } catch (err: any) {
+      const msg = err.response?.data?.error || "Wrong code";
+      if (/log in again/i.test(msg)) backToLogin();
+      setError(msg);
     } finally {
       setLoading(false);
     }
@@ -65,6 +90,8 @@ export function LoginPage() {
 
   function backToLogin() {
     setMode("login");
+    setChallengeId("");
+    setCode("");
     setError("");
     setResetPhone("");
     setOtp("");
@@ -194,6 +221,41 @@ export function LoginPage() {
                 <Button type="submit" loading={loading} className="mt-2 w-full py-3">
                   {loading ? "Signing in..." : "Sign In"}
                 </Button>
+              </form>
+            </>
+          )}
+
+          {mode === "two-factor" && (
+            <>
+              <h2 className="text-2xl font-bold text-ink-900">Two-factor login</h2>
+              <p className="mt-1.5 text-sm text-ink-500">Enter the 6-digit code from your authenticator app, or one of your recovery codes.</p>
+              <form className="mt-8 flex flex-col gap-4" onSubmit={handleTwoFactor}>
+                <div className="relative">
+                  <KeyRound size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-400" />
+                  <input
+                    value={code}
+                    onChange={(e) => setCode(e.target.value.slice(0, 20))}
+                    placeholder="123456"
+                    className={`${inputClasses} pl-10 tracking-widest`}
+                    autoComplete="one-time-code"
+                    inputMode="text"
+                    autoFocus
+                    required
+                    minLength={6}
+                  />
+                </div>
+                {error && (
+                  <div className="flex items-center gap-2 rounded-lg bg-rose-50 px-3.5 py-2.5 text-sm text-rose-700">
+                    <AlertCircle size={16} className="shrink-0" />
+                    {error}
+                  </div>
+                )}
+                <Button type="submit" loading={loading}>
+                  Verify
+                </Button>
+                <button type="button" onClick={backToLogin} className="text-sm text-ink-500 hover:text-ink-800">
+                  Back to login
+                </button>
               </form>
             </>
           )}

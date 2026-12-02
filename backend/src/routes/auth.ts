@@ -1,4 +1,5 @@
-import { Router } from "express";
+import { Router, type Request, type Response } from "express";
+import QRCode from "qrcode";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
 import { z } from "zod";
@@ -12,13 +13,54 @@ import { HttpError } from "../utils/httpError";
 import { generateReferralCode } from "../utils/referral";
 import { authLimiter } from "../middleware/rateLimiters";
 import { checkPin } from "../middleware/requirePin";
+import { encryptText, decryptText } from "../services/crypto";
+import { newTotpSecret, otpauthUrl, verifyTotp } from "../services/totp";
+import { clearPolicyCache, consumeSecondFactor, hashRecoveryCode, newRecoveryCodes, requiredRoles } from "../services/twoFactor";
 
 export const authRouter = Router();
 
 /** The user object returned at login — apiEnabled lets the panel show the API menus. */
-async function sessionUser(user: { id: string; name: string; phone: string; role: string }) {
-  const cred = await prisma.apiCredential.findUnique({ where: { userId: user.id }, select: { isActive: true } });
-  return { id: user.id, name: user.name, phone: user.phone, role: user.role, apiEnabled: Boolean(cred?.isActive) };
+async function sessionUser(user: { id: string; name: string; phone: string; role: string; totpEnabled?: boolean }) {
+  const [cred, roles] = await Promise.all([
+    prisma.apiCredential.findUnique({ where: { userId: user.id }, select: { isActive: true } }),
+    requiredRoles(),
+  ]);
+  const twoFactorEnabled = Boolean(user.totpEnabled);
+  return {
+    id: user.id,
+    name: user.name,
+    phone: user.phone,
+    role: user.role,
+    apiEnabled: Boolean(cred?.isActive),
+    twoFactorEnabled,
+    // The admin requires 2FA for this role and it isn't set up yet: only the 2FA setup works.
+    twoFactorSetupRequired: !twoFactorEnabled && roles.includes(user.role),
+  };
+}
+
+const CHALLENGE_MINUTES = 5;
+const CHALLENGE_MAX_ATTEMPTS = 5;
+
+/**
+ * Last step of a password or OTP login. With two-factor login on, no session yet: the client
+ * gets a challenge id and must send the authenticator code to POST /auth/login/2fa.
+ */
+async function finishLogin(
+  req: Request,
+  res: Response,
+  user: { id: string; name: string; phone: string; role: string; tokenVersion: number; totpEnabled: boolean },
+  via: "PASSWORD" | "OTP"
+) {
+  if (user.totpEnabled) {
+    const challenge = await prisma.loginChallenge.create({
+      data: { userId: user.id, via, expiresAt: new Date(Date.now() + CHALLENGE_MINUTES * 60_000) },
+    });
+    await logActivity(req, "LOGIN_2FA_PENDING", { userId: user.id, details: `via ${via}` });
+    return res.json({ twoFactorRequired: true, challengeId: challenge.id, expiresInSeconds: CHALLENGE_MINUTES * 60 });
+  }
+  await logActivity(req, "LOGIN_SUCCESS", { userId: user.id, details: via === "OTP" ? "via OTP" : undefined });
+  const token = signToken({ userId: user.id, role: user.role, tokenVersion: user.tokenVersion });
+  res.json({ token, user: await sessionUser(user) });
 }
 
 const registerSchema = z.object({
@@ -108,13 +150,7 @@ authRouter.post("/login", authLimiter, async (req, res) => {
     }
   }
 
-  await logActivity(req, "LOGIN_SUCCESS", { userId: user.id });
-
-  const token = signToken({ userId: user.id, role: user.role, tokenVersion: user.tokenVersion });
-  res.json({
-    token,
-    user: await sessionUser(user),
-  });
+  return finishLogin(req, res, user, "PASSWORD");
 });
 
 const OTP_TTL_MINUTES = 5;
@@ -226,14 +262,136 @@ authRouter.post("/otp/verify", authLimiter, async (req, res) => {
     }
   }
 
-  await prisma.otpRequest.update({ where: { id: otpRequest.id }, data: { consumed: true } });
-  await logActivity(req, "LOGIN_SUCCESS", { userId: user.id, details: "via OTP" });
+  // Consume atomically: two parallel verifies with the same OTP can't both log in.
+  const consumed = await prisma.otpRequest.updateMany({ where: { id: otpRequest.id, consumed: false }, data: { consumed: true } });
+  if (consumed.count === 0) return res.status(401).json({ error: "OTP expired or invalid. Please request a new one." });
+  return finishLogin(req, res, user, "OTP");
+});
 
-  const token = signToken({ userId: user.id, role: user.role, tokenVersion: user.tokenVersion });
-  res.json({
-    token,
-    user: await sessionUser(user),
+const twoFactorLoginSchema = z.object({ challengeId: z.string().uuid(), code: z.string().trim().min(6).max(20) });
+
+// Second login step: the authenticator code (or a one-time recovery code).
+authRouter.post("/login/2fa", authLimiter, async (req, res) => {
+  const parsed = twoFactorLoginSchema.safeParse(req.body);
+  if (!parsed.success) throw new HttpError(400, "Enter the 6-digit code from your authenticator app");
+  const challenge = await prisma.loginChallenge.findUnique({ where: { id: parsed.data.challengeId } });
+  if (!challenge || challenge.usedAt || challenge.expiresAt < new Date()) {
+    throw new HttpError(401, "This login has expired. Please log in again.");
+  }
+  const counted = await prisma.loginChallenge.updateMany({
+    where: { id: challenge.id, usedAt: null, attempts: { lt: CHALLENGE_MAX_ATTEMPTS } },
+    data: { attempts: { increment: 1 } },
   });
+  if (counted.count === 0) throw new HttpError(401, "Too many wrong codes. Please log in again.");
+  const user = await prisma.user.findUnique({ where: { id: challenge.userId } });
+  if (!user || user.status !== "ACTIVE") throw new HttpError(401, "This login has expired. Please log in again.");
+
+  const kind = await consumeSecondFactor(user.id, parsed.data.code);
+  if (!kind) {
+    await logActivity(req, "LOGIN_FAILED", { userId: user.id, details: "Wrong 2FA code" });
+    const left = CHALLENGE_MAX_ATTEMPTS - challenge.attempts - 1;
+    throw new HttpError(401, left > 0 ? `Wrong code. ${left} attempt(s) left.` : "Too many wrong codes. Please log in again.", "TWO_FACTOR_INVALID");
+  }
+  const used = await prisma.loginChallenge.updateMany({ where: { id: challenge.id, usedAt: null }, data: { usedAt: new Date() } });
+  if (used.count === 0) throw new HttpError(401, "This login has expired. Please log in again.");
+  await logActivity(req, "LOGIN_SUCCESS", { userId: user.id, details: `via ${challenge.via} + ${kind === "TOTP" ? "authenticator" : "recovery code"}` });
+  const token = signToken({ userId: user.id, role: user.role, tokenVersion: user.tokenVersion });
+  const fresh = await prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { totpRecoveryHashes: true } });
+  res.json({ token, user: await sessionUser(user), ...(kind === "RECOVERY" ? { recoveryCodesLeft: fresh.totpRecoveryHashes.length } : {}) });
+});
+
+// ---- Two-factor login management -------------------------------------------------------
+
+authRouter.get("/2fa/status", authenticate, async (req, res) => {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.userId }, select: { totpEnabled: true, totpRecoveryHashes: true, role: true } });
+  const roles = await requiredRoles();
+  res.json({ enabled: user.totpEnabled, recoveryCodesLeft: user.totpRecoveryHashes.length, requiredForMyRole: roles.includes(user.role), requiredRoles: roles });
+});
+
+// Step 1: a new secret (shown as a QR code). Not active until confirmed with a code.
+authRouter.post("/2fa/setup", authenticate, async (req, res) => {
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.userId }, select: { phone: true, totpEnabled: true } });
+  if (user.totpEnabled) throw new HttpError(409, "Two-factor login is already on");
+  const secret = newTotpSecret();
+  await prisma.user.update({ where: { id: req.user!.userId }, data: { totpPendingSecret: encryptText(secret) } });
+  const url = otpauthUrl(secret, user.phone);
+  res.json({ secret, otpauthUrl: url, qrDataUrl: await QRCode.toDataURL(url, { width: 220, margin: 1 }) });
+});
+
+const codeSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code") });
+
+// Step 2: confirm with the first code → on; returns 10 one-time recovery codes (shown once).
+authRouter.post("/2fa/enable", authenticate, async (req, res) => {
+  const parsed = codeSchema.safeParse(req.body);
+  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0].message);
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.userId }, select: { totpEnabled: true, totpPendingSecret: true } });
+  if (user.totpEnabled) throw new HttpError(409, "Two-factor login is already on");
+  if (!user.totpPendingSecret) throw new HttpError(400, "Start the setup first");
+  const secret = decryptText(user.totpPendingSecret);
+  const step = verifyTotp(secret, parsed.data.code, null);
+  if (step === null) throw new HttpError(400, "Wrong code — check the time on your phone and try again");
+  const codes = newRecoveryCodes();
+  await prisma.user.update({
+    where: { id: req.user!.userId },
+    data: { totpEnabled: true, totpSecret: user.totpPendingSecret, totpPendingSecret: null, totpLastStep: step, totpRecoveryHashes: codes.map(hashRecoveryCode) },
+  });
+  await logActivity(req, "TWO_FACTOR_ENABLED", { userId: req.user!.userId });
+  res.json({ enabled: true, recoveryCodes: codes });
+});
+
+const disableSchema = z.object({ password: z.string().min(1), code: z.string().trim().min(6).max(20) });
+
+authRouter.post("/2fa/disable", authenticate, async (req, res) => {
+  const parsed = disableSchema.safeParse(req.body);
+  if (!parsed.success) throw new HttpError(400, "Password and a current code are required");
+  const user = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.userId } });
+  if (!user.totpEnabled) throw new HttpError(409, "Two-factor login is not on");
+  if ((await requiredRoles()).includes(user.role)) throw new HttpError(403, "Two-factor login is required for your role and can't be turned off");
+  if (!(await bcrypt.compare(parsed.data.password, user.passwordHash))) throw new HttpError(400, "Wrong password");
+  if (!(await consumeSecondFactor(user.id, parsed.data.code))) throw new HttpError(400, "Wrong code");
+  await prisma.user.update({ where: { id: user.id }, data: { totpEnabled: false, totpSecret: null, totpPendingSecret: null, totpLastStep: null, totpRecoveryHashes: [] } });
+  await logActivity(req, "TWO_FACTOR_DISABLED", { userId: user.id });
+  res.json({ enabled: false });
+});
+
+authRouter.post("/2fa/recovery-codes", authenticate, async (req, res) => {
+  const parsed = codeSchema.safeParse(req.body);
+  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0].message);
+  if (!(await consumeSecondFactor(req.user!.userId, parsed.data.code))) throw new HttpError(400, "Wrong code");
+  const codes = newRecoveryCodes();
+  await prisma.user.update({ where: { id: req.user!.userId }, data: { totpRecoveryHashes: codes.map(hashRecoveryCode) } });
+  await logActivity(req, "TWO_FACTOR_RECOVERY_CODES_RENEWED", { userId: req.user!.userId });
+  res.json({ recoveryCodes: codes });
+});
+
+const policySchema = z.object({ roles: z.array(z.enum(["ADMIN", "MASTER_DISTRIBUTOR", "DISTRIBUTOR", "RETAILER"])) });
+
+// Which roles must use two-factor login. The admin setting it must have it on (no lock-out).
+authRouter.put("/2fa/policy", authenticate, async (req, res) => {
+  if (req.user!.role !== "ADMIN") throw new HttpError(403, "Forbidden");
+  const parsed = policySchema.safeParse(req.body);
+  if (!parsed.success) throw new HttpError(400, "roles must be a list of roles");
+  const me = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.userId }, select: { totpEnabled: true } });
+  if (parsed.data.roles.includes("ADMIN") && !me.totpEnabled) throw new HttpError(400, "Turn on two-factor login for your own account first");
+  const value = [...new Set(parsed.data.roles)].join(",");
+  await prisma.systemSetting.upsert({ where: { key: "require2faRoles" }, update: { value }, create: { key: "require2faRoles", value } });
+  clearPolicyCache();
+  await logActivity(req, "TWO_FACTOR_POLICY_UPDATED", { userId: req.user!.userId, details: value || "(none)" });
+  res.json({ roles: parsed.data.roles });
+});
+
+// Lost phone: the admin turns a user's 2FA off (they set it up again) and ends their sessions.
+authRouter.post("/2fa/reset/:userId", authenticate, async (req, res) => {
+  if (req.user!.role !== "ADMIN") throw new HttpError(403, "Forbidden");
+  const target = await prisma.user.findUnique({ where: { id: String(req.params.userId) }, select: { id: true, phone: true } });
+  if (!target) throw new HttpError(404, "User not found");
+  if (target.id === req.user!.userId) throw new HttpError(400, "Use your own recovery codes, or ask another admin");
+  await prisma.user.update({
+    where: { id: target.id },
+    data: { totpEnabled: false, totpSecret: null, totpPendingSecret: null, totpLastStep: null, totpRecoveryHashes: [], tokenVersion: { increment: 1 } },
+  });
+  await logActivity(req, "TWO_FACTOR_RESET", { userId: req.user!.userId, details: `for ${target.phone}` });
+  res.json({ ok: true });
 });
 
 // Forgot Password — same OTP machinery as login, just a different `purpose` so a

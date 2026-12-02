@@ -97,7 +97,10 @@ export const ModelName = {
   SmsGateway: 'SmsGateway',
   SmsTemplate: 'SmsTemplate',
   PushLog: 'PushLog',
-  RoutingRule: 'RoutingRule'
+  RoutingRule: 'RoutingRule',
+  LoginChallenge: 'LoginChallenge',
+  RateLimitHit: 'RateLimitHit',
+  JobLease: 'JobLease'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -130,6 +133,11 @@ export const UserScalarFieldEnum = {
   pinFailedAttempts: 'pinFailedAttempts',
   pinLockedUntil: 'pinLockedUntil',
   tokenVersion: 'tokenVersion',
+  totpSecret: 'totpSecret',
+  totpPendingSecret: 'totpPendingSecret',
+  totpEnabled: 'totpEnabled',
+  totpLastStep: 'totpLastStep',
+  totpRecoveryHashes: 'totpRecoveryHashes',
   referralCode: 'referralCode',
   referredById: 'referredById',
   parentId: 'parentId',
@@ -868,6 +876,37 @@ export const RoutingRuleScalarFieldEnum = {
 } as const
 
 export type RoutingRuleScalarFieldEnum = (typeof RoutingRuleScalarFieldEnum)[keyof typeof RoutingRuleScalarFieldEnum]
+
+
+export const LoginChallengeScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  via: 'via',
+  attempts: 'attempts',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  createdAt: 'createdAt'
+} as const
+
+export type LoginChallengeScalarFieldEnum = (typeof LoginChallengeScalarFieldEnum)[keyof typeof LoginChallengeScalarFieldEnum]
+
+
+export const RateLimitHitScalarFieldEnum = {
+  key: 'key',
+  hits: 'hits',
+  resetAt: 'resetAt'
+} as const
+
+export type RateLimitHitScalarFieldEnum = (typeof RateLimitHitScalarFieldEnum)[keyof typeof RateLimitHitScalarFieldEnum]
+
+
+export const JobLeaseScalarFieldEnum = {
+  name: 'name',
+  owner: 'owner',
+  expiresAt: 'expiresAt'
+} as const
+
+export type JobLeaseScalarFieldEnum = (typeof JobLeaseScalarFieldEnum)[keyof typeof JobLeaseScalarFieldEnum]
 
 
 export const SortOrder = {

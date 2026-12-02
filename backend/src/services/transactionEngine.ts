@@ -1,6 +1,7 @@
 import { prisma } from "../config/prisma";
 import { assertKycAllowed } from "./kyc/kyc";
 import { detectCircle, recordRuleHit, resolveRoute } from "./routing";
+import { withWriteConflictRetry } from "../utils/dbRetry";
 import { HttpError } from "../utils/httpError";
 import { sendRecharge, checkStatus, ProviderDownError, type ProviderResult, type ProviderTarget } from "./providerClient";
 import { sendSms } from "./sms";
@@ -204,12 +205,12 @@ export async function processProviderTransaction({
   const ownRate = await userRate(prisma, userId, operator.id, amount);
   const surcharge = ownRate !== null && ownRate < 0 ? -ownRate : 0;
 
-  const transaction = await prisma.$transaction(async (tx) => {
-    const wallet = await tx.wallet.update({
-      where: { userId },
-      data: { balance: { decrement: amount } },
-    });
-
+  // Debit + create the PENDING transaction. Nothing has been sent to a vendor yet, so a
+  // transaction aborted by a write conflict (parallel requests) can safely be retried.
+  const transaction = await withWriteConflictRetry(() => prisma.$transaction(async (tx) => {
+    // Insert the transaction row BEFORE locking the wallet: a repeat with the same clientRef
+    // then waits on (and fails at) the unique key while holding no wallet lock, instead of
+    // deadlocking with the first request's settlement, which updates that row and the wallet.
     const txn = await tx.transaction.create({
       data: {
         userId,
@@ -226,6 +227,11 @@ export async function processProviderTransaction({
         routingRuleId: route.rule?.id ?? null,
         circleCode: circle?.code ?? null,
       },
+    });
+
+    const wallet = await tx.wallet.update({
+      where: { userId },
+      data: { balance: { decrement: amount } },
     });
 
     await tx.ledgerEntry.create({
@@ -261,7 +267,7 @@ export async function processProviderTransaction({
     }
 
     return txn;
-  });
+  }));
 
   const dispatched = await dispatchToProviders(transaction.id, identifier, amount, operatorCode, mappings);
   if (!dispatched) {

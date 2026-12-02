@@ -108,6 +108,38 @@ paths:
         "401": { description: Wrong phone or password, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "403": { description: Account suspended/inactive, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 
+  /auth/login/2fa:
+    post:
+      operationId: postAuthLogin2fa
+      tags: [Auth]
+      summary: Second login step — authenticator code (or a one-time recovery code)
+      description: Only when /auth/login or /auth/otp/verify answered `twoFactorRequired`. 5 minutes, 5 attempts per challenge.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [challengeId, code]
+              properties:
+                challengeId: { type: string }
+                code: { type: string, description: "6 digits from the app, or a recovery code like 3f9a1-7c2e0" }
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, user]
+                properties:
+                  token: { type: string }
+                  user: { $ref: "#/components/schemas/SessionUser" }
+                  recoveryCodesLeft: { type: integer, description: Present when a recovery code was used }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { description: "Wrong code (code TWO_FACTOR_INVALID, message says attempts left) or the login expired — start again", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
   /auth/password/reset-request:
     post:
       operationId: postAuthPasswordResetRequest
@@ -1373,15 +1405,25 @@ components:
               sent: { type: boolean }
               expiresInSeconds: { type: integer, example: 300 }
     Session:
-      description: Logged in — store `token` securely and send it as Bearer
+      description: |
+        Logged in — store `token` securely and send it as Bearer. If the account has two-factor
+        login on, there is no token yet: the reply is `{twoFactorRequired: true, challengeId}` —
+        ask for the authenticator code and call POST /auth/login/2fa.
       content:
         application/json:
           schema:
-            type: object
-            required: [token, user]
-            properties:
-              token: { type: string }
-              user: { $ref: "#/components/schemas/SessionUser" }
+            oneOf:
+              - type: object
+                required: [token, user]
+                properties:
+                  token: { type: string }
+                  user: { $ref: "#/components/schemas/SessionUser" }
+              - type: object
+                required: [twoFactorRequired, challengeId]
+                properties:
+                  twoFactorRequired: { type: boolean, const: true }
+                  challengeId: { type: string }
+                  expiresInSeconds: { type: integer, example: 300 }
     TransactionResult:
       description: Transaction created — check `transaction.status`
       content:
@@ -1423,7 +1465,7 @@ components:
       required: [error]
       properties:
         error: { type: string, description: Human-readable message to show }
-        code: { type: string, description: "Machine-readable code where provided (PIN_REQUIRED, PIN_INCORRECT, PIN_LOCKED, PIN_NOT_SET, KYC_REQUIRED)" }
+        code: { type: string, description: "Machine-readable code where provided (PIN_REQUIRED, PIN_INCORRECT, PIN_LOCKED, PIN_NOT_SET, KYC_REQUIRED, TWO_FACTOR_INVALID, TWO_FACTOR_SETUP_REQUIRED)" }
 
     Money:
       type: [string, number]
@@ -1449,6 +1491,8 @@ components:
         role: { type: string, enum: [ADMIN, MASTER_DISTRIBUTOR, DISTRIBUTOR, RETAILER] }
         apiEnabled: { type: boolean }
         email: { type: [string, "null"] }
+        twoFactorEnabled: { type: boolean }
+        twoFactorSetupRequired: { type: boolean, description: "The admin requires 2FA for this role and it isn't set up — other calls answer 403 TWO_FACTOR_SETUP_REQUIRED (staff roles; set it up in the web panel)" }
 
     Me:
       allOf:

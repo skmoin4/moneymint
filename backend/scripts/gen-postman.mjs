@@ -40,7 +40,7 @@ let count = 0;
     count++;
     const url = it.request.url;
     const p = typeof url === "object" ? (url.path ?? []).join("/") : String(url);
-    if (p === "auth/login" || p === "auth/otp/verify") it.event = [{ listen: "test", script: { type: "text/javascript", exec: save } }];
+    if (p === "auth/login" || p === "auth/otp/verify" || p === "auth/login/2fa") it.event = [{ listen: "test", script: { type: "text/javascript", exec: save } }];
   }
 })(d.item);
 fs.writeFileSync(out, JSON.stringify(d, null, 2));

@@ -13,6 +13,8 @@ import { AepsPage } from "./pages/AepsPage";
 import { KycPage } from "./pages/KycPage";
 import { MyKycPage } from "./pages/MyKycPage";
 import { RoutingPage } from "./pages/RoutingPage";
+import { AccountSecurityPage } from "./pages/AccountSecurityPage";
+import { RoleGuard } from "./components/RoleGuard";
 import { ComplaintsPage } from "./pages/ComplaintsPage";
 import { UsersPage } from "./pages/UsersPage";
 import { TransferPage } from "./pages/TransferPage";
@@ -53,6 +55,7 @@ function App() {
           <Route path="/login" element={<LoginPage />} />
           <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
+              <Route element={<RoleGuard />}>
               <Route path="/" element={<DashboardPage />} />
               <Route path="/recharge" element={<RechargePage />} />
               <Route path="/bill-payment" element={<BillPaymentPage />} />
@@ -61,6 +64,7 @@ function App() {
               <Route path="/kyc" element={<KycPage />} />
               <Route path="/my-kyc" element={<MyKycPage />} />
               <Route path="/api-routing" element={<RoutingPage />} />
+              <Route path="/account-security" element={<AccountSecurityPage />} />
               <Route path="/complaints" element={<ComplaintsPage />} />
               <Route path="/transactions" element={<TransactionsPage />} />
               <Route path="/ledger" element={<LedgerPage />} />
@@ -94,6 +98,7 @@ function App() {
               <Route path="/operator-prefixes" element={<OperatorPrefixesPage />} />
               <Route path="/recharge-plans" element={<RechargePlansPage />} />
               <Route path="/cashback-offers" element={<CashbackOffersPage />} />
+              </Route>
             </Route>
           </Route>
         </Routes>

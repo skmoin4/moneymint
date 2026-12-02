@@ -2,6 +2,8 @@ import crypto from "crypto";
 import { prisma } from "../config/prisma";
 import type { Prisma } from "../generated/prisma/client";
 import { assertPublicHttpUrl } from "../utils/safeUrl";
+import { safeFetch } from "../utils/safeFetch";
+import { startExclusiveJob } from "./jobLock";
 
 type Tx = Prisma.TransactionClient;
 
@@ -67,7 +69,7 @@ async function deliver(cb: { id: string; userId: string; url: string; method: st
   let httpStatus: number | null = null;
   let error: string | null = await assertPublicHttpUrl(cb.url);
   if (!error) try {
-    let res: Response;
+    let res: Awaited<ReturnType<typeof safeFetch>>;
     if (cb.method === "GET") {
       const params = new URLSearchParams(
         Object.entries(JSON.parse(cb.payload) as Record<string, unknown>).map(([k, v]) => [k, v === null ? "" : String(v)])
@@ -75,17 +77,17 @@ async function deliver(cb: { id: string; userId: string; url: string; method: st
       const qs = params.toString();
       params.set("signature", signPayload(secret, qs));
       const sep = cb.url.includes("?") ? "&" : "?";
-      res = await fetch(`${cb.url}${sep}${params.toString()}`, { signal: AbortSignal.timeout(10_000) });
+      res = await safeFetch(`${cb.url}${sep}${params.toString()}`);
     } else {
-      res = await fetch(cb.url, {
+      res = await safeFetch(cb.url, {
         method: "POST",
         headers: { "Content-Type": "application/json", "X-MoneyMint-Signature": signPayload(secret, cb.payload) },
         body: cb.payload,
-        signal: AbortSignal.timeout(10_000),
       });
     }
     httpStatus = res.status;
-    if (!res.ok) error = `HTTP ${res.status}`;
+    if (res.status >= 300 && res.status < 400) error = `HTTP ${res.status} redirect — redirects are not followed; use the final URL`;
+    else if (!res.ok) error = `HTTP ${res.status}`;
   } catch (err) {
     error = (err as Error).message.slice(0, 300);
   }
@@ -126,7 +128,5 @@ export async function deliverDueCallbacks() {
 }
 
 export function startPartnerCallbackWorker() {
-  setInterval(() => {
-    deliverDueCallbacks().catch((err) => console.error("partner callback worker", err));
-  }, 10_000).unref();
+  startExclusiveJob("partner-callbacks", 10_000, deliverDueCallbacks);
 }

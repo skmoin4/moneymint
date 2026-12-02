@@ -166,13 +166,37 @@ with an appropriate HTTP status (`400` validation, `401` unauthenticated, `403`
 forbidden/out-of-scope, `404` not found, `409` conflict, `429` rate-limited, `503`
 upstream/provider unavailable, `500` unexpected).
 
+## Two-factor login (2FA)
+
+Authenticator-app codes (TOTP, RFC 6238). Any user can turn it on in the panel (Login Security);
+the admin can make it mandatory per role.
+
+- Login: `/auth/login` and `/auth/otp/verify` answer `{ twoFactorRequired: true, challengeId, expiresInSeconds }`
+  instead of a token when the account has 2FA on. Then `POST /auth/login/2fa { challengeId, code }`
+  (6-digit code or a recovery code) → `{ token, user, recoveryCodesLeft? }`. A challenge lasts 5 min,
+  5 attempts, single use; an accepted code can't be used again (same 30 s step refused).
+- `GET /auth/2fa/status` → `{ enabled, recoveryCodesLeft, requiredForMyRole, requiredRoles }`
+- `POST /auth/2fa/setup` → `{ secret, otpauthUrl, qrDataUrl }` (secret stored encrypted, pending)
+- `POST /auth/2fa/enable { code }` → `{ enabled, recoveryCodes: [10] }` (shown once; stored hashed)
+- `POST /auth/2fa/disable { password, code }` (refused when required for the role)
+- `POST /auth/2fa/recovery-codes { code }` → new set
+- `PUT /auth/2fa/policy { roles: [...] }` (ADMIN; requiring ADMIN needs the caller's own 2FA on)
+- `POST /auth/2fa/reset/:userId` (ADMIN, lost phone: turns it off and ends that user's sessions)
+- While 2FA is required for a role and not set up, every authenticated call except `/auth/me`,
+  `/auth/2fa/status|setup|enable` and `/auth/logout-all` answers `403 { code: "TWO_FACTOR_SETUP_REQUIRED" }`.
+  `user.twoFactorSetupRequired` in the login reply / `/auth/me` says so up front.
+
 ## Rate limits
 
 | Limiter | Limit | Applies to |
 |---|---|---|
-| Auth | 10 / 15 min per IP | `/auth/login` |
-| General API | 120 / min per logged-in user (falls back to IP if unauthenticated) | everything else by default |
-| Transactions | 20 / min per logged-in user | recharge, BBPS pay, DMT transfer, AEPS |
+| Auth | 10 / 15 min per IP (`AUTH_RATE_LIMIT`) | login, OTP, 2FA step, password/PIN reset |
+| General API | 120 / min per logged-in user, else IP (`API_RATE_LIMIT`) | everything else by default |
+| Transactions | 20 / min per logged-in user (`TXN_RATE_LIMIT`) | recharge, BBPS pay, DMT transfer, AEPS |
+| Partner API | 300 / min per API token | `/api/v1` |
+
+Counters are kept in PostgreSQL (`RateLimitHit`), so several API servers share one limit and a
+restart doesn't reset them (`RATE_LIMIT_STORE=memory` switches back to per-process counters).
 
 Limiting is keyed by **user id**, not just IP — so retailers sharing a mobile
 carrier's IP (common with carrier-grade NAT) never throttle each other.

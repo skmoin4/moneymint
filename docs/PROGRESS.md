@@ -5,6 +5,37 @@ and what the owner must do. Update together with "Current status" in `CLAUDE.md`
 
 ---
 
+## 2026-12-02 — Step 6e: security hardening + automated tests
+
+- Two-factor login (authenticator app, TOTP): setup with QR, 10 one-time recovery codes (hashed),
+  second login step for password and OTP logins (5 min, 5 tries, single use, no code reuse),
+  turn off (password + code), new recovery codes, admin policy "required for roles" (users of
+  those roles can only open the setup page until done; admin can't require it without own 2FA),
+  admin reset for a lost phone (ends sessions). Panel: Login Security page, code step on the
+  login page, "2FA · reset" on the Users list. OTP verify now consumes the OTP atomically.
+- Panel role guards: menu + roles moved to `components/menu.ts`; `RoleGuard` blocks pages a role
+  can't see (incl. API-user-only pages) and sends "2FA required" users to setup.
+- Multi-server safety: rate-limit counters in PostgreSQL (`RateLimitHit`, limits via env);
+  background jobs (status poller, partner callbacks, new cleanup job) run under a DB lease
+  (`JobLease`) so only one server runs each; partner callbacks use `safeFetch` — the IP is
+  checked when connecting (closes the DNS-rebinding gap) and redirects are not followed (a
+  redirect could have pointed into our network).
+- `createApp()` split out of `index.ts`; backend test suite with node:test (`npm test`, separate
+  `moneymint_test` DB, in-process fake vendor): 32 tests — settlement, refunds, commission chain,
+  vendor margin, debit-then-check, parallel balance, clientRef idempotency, callback/status/admin
+  races, forged callback, failover, routing, RBAC, sessions, KYC block, SSRF, 2FA, lease, rate-limit
+  store, TOTP RFC vector, Aadhaar checksum, encryption. GitHub Actions CI runs it + admin build.
+- Bugs found by the tests and fixed: (1) repeated requests with the same clientRef could deadlock
+  with the first request's settlement and return 500 — the debit transaction now inserts the
+  transaction row before locking the wallet, and DB-only work retries on write conflicts (P2034);
+  (2) a vendor URL on a port fetch refuses ("bad port") left the transaction PENDING instead of
+  failing over — now treated as not delivered.
+- Dependencies: npm audit fix (backend 15 → only `effect` in the Prisma CLI, admin 0); Prisma
+  packages aligned at 7.10.1; undici 7 for safeFetch.
+- App spec: login may return `twoFactorRequired`; `POST /auth/login/2fa`; new user fields; guide
+  updated; Postman regenerated (64). Contract test 50/50; ledger invariant held.
+- Owner to do: turn on 2FA for admin accounts and then require it (see `LAUNCH_CHECKLIST.md`).
+
 ## 2026-12-02 — Step 6d: Custom API Routing
 
 - Before: every operator had one fixed API 1→5 order; no way to send by amount, circle, user or time.
