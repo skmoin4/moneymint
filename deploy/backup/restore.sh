@@ -15,7 +15,7 @@ echo "[restore] archive OK:"; sed 's/^/  /' "$WORK/manifest.txt"
 if [ "$GO" != "--yes" ]; then echo "[restore] check only — add --yes to overwrite database ${PGDATABASE:-?} and /uploads"; exit 0; fi
 
 echo "[restore] restoring database ${PGDATABASE}"
-psql -q -v ON_ERROR_STOP=1 -c 'DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;'
+psql -q -v ON_ERROR_STOP=1 -c 'SET client_min_messages TO warning; DROP SCHEMA IF EXISTS public CASCADE; CREATE SCHEMA public;'
 pg_restore --no-owner --exit-on-error --dbname="$PGDATABASE" "$WORK/db.dump"
 if [ -d /uploads ]; then
   find /uploads -mindepth 1 -delete

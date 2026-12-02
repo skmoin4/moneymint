@@ -7,7 +7,7 @@
  * Note: /auth/register only works while no admin exists, and the login rate limit
  * (10 / 15 min per IP) resets when the backend restarts.
  */
-const B = "http://localhost:4000";
+const B = process.env.API_URL || "http://localhost:4000";
 async function call(method, path, body, token) {
   const r = await fetch(B + path, { method, headers: { "Content-Type": "application/json", ...(token ? { Authorization: `Bearer ${token}` } : {}), "X-Client-Source": Math.random() < 0.5 ? "WEB" : "APP" }, body: body ? JSON.stringify(body) : undefined });
   const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t; }

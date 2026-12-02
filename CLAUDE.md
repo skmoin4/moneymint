@@ -17,6 +17,7 @@ payment, DMT money transfer, AEPS. Wallet per user; every rupee movement is in a
 - `admin/` — React 19 + Vite + Tailwind 4 admin/web panel (all roles log in here).
 - `app/` — Flutter reference app (see "Mobile app" below).
 - `backend/API.md` — API reference (all endpoints). `LAUNCH_CHECKLIST.md` — vendors/licences still needed.
+- `deploy/` + `DEPLOYMENT.md` — Docker production stack, backups, deploy script, test server.
 - `docs/PROGRESS.md` — dated log of everything built, decisions, and test results.
 
 ## Working with the owner
@@ -106,7 +107,11 @@ Gotchas:
 - `app.ts` (`createApp()`, used by `index.ts` and the tests); `services/twoFactor.ts` + `totp.ts` (2FA);
   `services/jobLock.ts` (`startExclusiveJob` — use it for any new background job); `middleware/rateLimitStore.ts`;
   `utils/safeFetch.ts` (fetch user-supplied URLs); `utils/dbRetry.ts` (retry DB-only work on P2034).
-- Tests: `backend/tests/` (`npm test`; `helpers.ts` seeds users/vendors and runs a fake HTTP vendor).
+- Tests: `backend/tests/` (`npm test`; `helpers.ts` seeds users/vendors and runs a fake HTTP vendor;
+  `S3_TEST_ENDPOINT=...` enables the S3 storage test).
+- Ops: `config/env.ts` (start-up checks), `middleware/requestLog.ts`, `services/monitor.ts` + `alerts.ts`
+  (new checks go in `runChecks`), `routes/systemHealth.ts`, `scripts/setup.ts` (base data + first admin),
+  `scripts/copyUploadsToS3.ts`.
 - Test stand-ins: `scripts/fake-vendor.ts` (recharge vendor), `scripts/fake-razorpay.mjs`,
   `scripts/fake-messaging.mjs` (SMS provider + FCM), `scripts/fake-ekyc.mjs` (eKYC vendor) — setup
   in their header comments. `scripts/gen-postman.mjs` regenerates the Postman collection.
@@ -159,6 +164,11 @@ Done (steps 1–4, plus admin redesign):
   server at a time), partner callbacks via `safeFetch` (IP checked at connect, no redirects),
   backend test suite (`npm test`, 32 tests) + GitHub CI, npm audit fixes. The tests found and
   fixed a deadlock on repeated clientRef requests (debit now inserts the transaction first).
+- Step 7 — production-ready (not yet hosted — needs the owner's server + domain): Docker images +
+  `deploy/docker-compose.yml` (Postgres, migrate, API, Caddy auto-HTTPS + panel, backup), live-config
+  validation, graceful shutdown, JSON logs, encrypted nightly backups with a verified restore,
+  monitoring + Telegram/webhook alerts (System Health page), optional S3 storage for KYC files,
+  `deploy/deploy.sh`, test-server mode (`APP_MODE=staging` + `deploy/staging-data.sh`), DEPLOYMENT.md.
 - Step 5 — `app/` Flutter reference app (analyze clean, unit tests pass; end-to-end UI run and
   APK build were not finished — the owner then decided an external developer builds the app).
 
@@ -171,7 +181,8 @@ gets everything at the very end):
    - 6d Custom API Routing (amount / circle rules choosing the vendor) — DONE.
    - 6e security + automated tests (admin 2FA, frontend role guards, backend test suite,
      multi-instance safety for rate limits / background jobs) — DONE.
-2. Step 7 — production: hosting, backups, monitoring, deployment, test server.
+2. Step 7 — production: hosting, backups, monitoring, deployment, test server — DONE in code;
+   the owner provides the servers/domains (LAUNCH_CHECKLIST.md → Hosting), then we deploy.
 3. Last — hand the Flutter developer `docs/app-api/` + test server. **Whenever an app-facing
    API changes, update `openapi.yaml` (+ `node scripts/gen-postman.mjs`) and run
    `cd backend && npm run test:contract` (needs demo data + backend on :4000).**
@@ -179,6 +190,9 @@ gets everything at the very end):
 Known limitations / open items:
 - Nothing is connected to a real vendor, gateway or SMS provider yet (see `LAUNCH_CHECKLIST.md`);
   SMS gateway runs in Test mode until the owner finishes DLT registration; push needs a Firebase key.
-- KYC files live on local disk (`UPLOAD_DIR`): move to object storage before running several servers (Step 7).
-  `DATA_ENCRYPTION_KEY` must be set (and backed up) on a live server.
+- KYC files default to local disk (`UPLOAD_DIR`, in backups); set `STORAGE_DRIVER=s3` before running
+  several API servers. `DATA_ENCRYPTION_KEY` must be set (and backed up) on a live server.
+- Building the Docker images inside this cloud container needs the agent proxy's CA (the Alpine
+  package mirror is blocked here, so the backup image can't be built here as-is) — on a real server
+  `docker compose build` works without changes.
 - Users list (`GET /users`) shows only direct children, not the whole downline (pre-existing).

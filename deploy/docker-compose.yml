@@ -43,6 +43,7 @@ services:
       TRUST_PROXY: "1"
       UPLOAD_DIR: /app/uploads
       PORT: "4000"
+      APP_VERSION: ${APP_VERSION:-}
     volumes:
       - uploads:/app/uploads
     depends_on:

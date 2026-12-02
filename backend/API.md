@@ -166,6 +166,18 @@ with an appropriate HTTP status (`400` validation, `401` unauthenticated, `403`
 forbidden/out-of-scope, `404` not found, `409` conflict, `429` rate-limited, `503`
 upstream/provider unavailable, `500` unexpected).
 
+## Operations
+
+- `GET /health` — readiness (database answers) → `{status, db}`; 503 when the database is down.
+  `GET /health/live` — the process answers (no database), for container health checks.
+- Every response carries `X-Request-Id`; a 500 reply includes `requestId` — search the JSON logs for it.
+- `POST /auth/password/change { currentPassword, newPassword (8+) }` → `{ token }` (other devices logged out).
+- `GET /admin/system-health` (ADMIN) → `{ checks:[{key,label,detail,problem}], alerts, jobs, channels, server }`;
+  `POST /admin/system-health/test-alert`. Checks run every 5 min (`services/monitor.ts`) and alert via
+  Telegram (`ALERT_TELEGRAM_BOT_TOKEN`, `ALERT_TELEGRAM_CHAT_ID`) and/or `ALERT_WEBHOOK_URL`.
+- Live-server config is validated at start (`src/config/env.ts`); MOCK vendors never answer when
+  `NODE_ENV=production`. Deployment: `DEPLOYMENT.md`.
+
 ## Two-factor login (2FA)
 
 Authenticator-app codes (TOTP, RFC 6238). Any user can turn it on in the panel (Login Security);

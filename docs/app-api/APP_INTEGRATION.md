@@ -226,6 +226,7 @@ the distributor approves it. List with `GET /balance-requests`. A UTR can be use
 - KYC — see section 10a.
 - My commission rates: `GET /users/my-commission`. Referrals: `GET /users/my-referrals`.
 - Profile: `GET /auth/me` (`email`, `kycStatus`, `walletBalance`); edit email `PATCH /auth/me {email}`.
+  Change password: `POST /auth/password/change {currentPassword, newPassword}` → new `token` (store it; other devices are logged out).
 - News banner: `GET /notices/active`. Notifications: `GET /broadcast/my-notifications`
   (`unreadCount` for the bell), `POST /broadcast/my-notifications/mark-read` when opened.
 

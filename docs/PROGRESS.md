@@ -5,6 +5,34 @@ and what the owner must do. Update together with "Current status" in `CLAUDE.md`
 
 ---
 
+## 2026-12-02 — Step 7: production-ready (deploy, backups, monitoring, test server)
+
+- **7a Packaging:** `backend/Dockerfile` (compiled JS, non-root, health check), `deploy/Dockerfile.web`
+  (panel build + Caddy), `deploy/Caddyfile` (automatic Let's Encrypt HTTPS, HSTS, CSP, HTTP→HTTPS),
+  `deploy/docker-compose.yml` (Postgres not exposed, migrate-then-start, API, web, backup).
+  `config/env.ts` stops a live server with missing/weak secrets or test switches; MOCK vendors never
+  answer in live mode (they would "succeed" without a real recharge); JSON request logs with
+  X-Request-Id; `/health/live`; graceful shutdown. Added `POST /auth/password/change` (+ panel form)
+  and `scripts/setup.js` (operators, 23 circles, payment modes, first admin with a one-time password).
+- **7b Backups:** nightly `pg_dump` + KYC files + manifest, encrypted with `age` to a public key (the
+  server can't decrypt), 14-day retention, optional off-site copy via rclone, `restore.sh` verifies
+  counts, money totals and ledger = wallets. Tested: restore into a fresh DB and the documented drill
+  on the staging stack; wrong key refused; app logs in on the restored DB.
+- **7c Monitoring:** checks every 5 min (one server): stuck pendings, low vendor float, failed partner
+  callbacks, SMS failures, backup age, disk, background jobs, server errors → Telegram / webhook
+  alerts (once, hourly repeat, "resolved"); Admin → System Health page with test alert.
+- **7d Storage:** `STORAGE_DRIVER=s3` (S3 / R2 / Spaces / MinIO), still encrypted by the app;
+  copy script for existing files. Tested against an S3 stand-in (moto).
+- **7e:** `deploy/deploy.sh` (pull, backup, build, migrate, restart, health wait),
+  `APP_MODE=staging` + `deploy/staging-data.sh` for the Flutter developer's test server,
+  `DEPLOYMENT.md` (India-region server, DNS, setup, updates/rollback, restore drill, alerts,
+  test server, security checklist).
+- Ran the whole stack in Docker here (live and staging modes) over HTTPS: browser login, password
+  change, no CSP errors; config refusal; graceful restart; staging test data + fixed OTP; app
+  contract test over HTTPS 49/0. Backend tests 39/39 (+ S3 test).
+- Owner to do: buy/choose the two servers (India) and domain, then we deploy together
+  (`LAUNCH_CHECKLIST.md` → Hosting).
+
 ## 2026-12-02 — Step 6e: security hardening + automated tests
 
 - Two-factor login (authenticator app, TOTP): setup with QR, 10 one-time recovery codes (hashed),

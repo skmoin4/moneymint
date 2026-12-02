@@ -93,6 +93,17 @@ auto-approve). What is left is the vendor account:
   server — include the folder in backups. With several servers, move to object storage
   (planned in Step 7).
 
+## Hosting (Step 7 — ready to deploy, see DEPLOYMENT.md)
+
+- ⬜ **Server in India** — DigitalOcean Bangalore / AWS Mumbai (2 vCPU, 4 GB, 80 GB SSD to
+  start), plus a small second one for the test server. RBI: payment data must stay in India.
+- ⬜ **Domain + DNS** — `panel.` and `api.` (and `-test`) A records → server IPs. HTTPS
+  certificates are automatic (Caddy / Let's Encrypt).
+- ⬜ **Secrets** — `deploy/.env` from `deploy/.env.example`; keep `DATA_ENCRYPTION_KEY` and the
+  backup private key (`age-keygen`, made on your own computer) safely OFF the server.
+- ⬜ **Off-site backup bucket** (Cloudflare R2 / DO Spaces / S3) for `RCLONE_*`; do the restore drill.
+- ⬜ **Telegram alerts** (`ALERT_TELEGRAM_*`) + a free uptime monitor on `https://api.<domain>/health`.
+
 ## Security before launch
 
 - ⬜ **Turn on two-factor login for every admin account** (panel → Login Security), save the
