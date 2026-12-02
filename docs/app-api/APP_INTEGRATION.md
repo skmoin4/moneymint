@@ -44,7 +44,8 @@ react differently (PIN). Status codes:
 | Status | Meaning | App should |
 |---|---|---|
 | 400 | Invalid input / insufficient balance / wrong PIN | Show `error` |
-| **401** | Token missing, expired (7 days), revoked by "log out all devices", or password reset | Clear the token, go to login |
+| **401** `TOKEN_EXPIRED` | Access token older than 30 min | Call `/auth/refresh`, repeat the request (section 4) |
+| **401** (other) | Session ended: logged out, signed out from another device, password changed, 30 days unused | Clear tokens, go to login |
 | 403 | Account suspended/inactive, or not allowed. `KYC_REQUIRED` on payments = approved KYC needed | Show `error`; on login screen it means "contact distributor"; for `KYC_REQUIRED` open the KYC screen |
 | 404 | Not found (e.g. number not registered for OTP) | Show `error` |
 | 409 | Duplicate (UTR already used, KYC already submitted, remitter exists) | Show `error` |
@@ -75,9 +76,9 @@ token saved?
    be requested after 45 s (`429` before that); each OTP is valid 5 minutes, 5 tries.
    `502` = the SMS could not be sent right now: show the message and let the user tap
    "Resend" immediately (no 45 s wait in that case). Same on the reset-request endpoints.
-2. `POST /auth/otp/verify {phone, otp}` → `{token, user}`.
+2. `POST /auth/otp/verify {phone, otp}` → `{token, refreshToken, expiresIn, user}`.
 
-**Password (secondary)**: `POST /auth/login {phone, password}` → `{token, user}`.
+**Password (secondary)**: `POST /auth/login {phone, password}` → `{token, refreshToken, expiresIn, user}`.
 Forgot password: `POST /auth/password/reset-request {phone}` then
 `POST /auth/password/reset {phone, otp, newPassword}` (logs out all devices).
 
@@ -87,7 +88,21 @@ authenticator app" screen and send `POST /auth/login/2fa {challengeId, code}` (t
 also be a recovery code). 401 with "log in again" → back to the login screen. Retailers turn
 2FA on in the web panel (Login Security); most won't — but the app must handle it.
 
-Store the token in secure storage (`flutter_secure_storage`), not shared preferences.
+Store **both** tokens in secure storage (`flutter_secure_storage`), not shared preferences.
+Send a readable device name at login: header `X-Device-Name: Redmi Note 12` (shown under
+"Active sessions").
+
+**Staying logged in (refresh token)**: `token` works for 30 minutes (`expiresIn` seconds). When
+any request answers `401` with `code: "TOKEN_EXPIRED"`:
+1. `POST /auth/refresh {refreshToken}` → `{token, refreshToken, expiresIn}` — save **both** (the
+   old refresh token stops working), then repeat the original request once.
+2. Only one refresh at a time: if several requests fail together, queue them behind one refresh.
+   A `409 REFRESH_TOKEN_ROTATED` means a parallel refresh already won — use its tokens.
+3. `401 SESSION_EXPIRED` from `/auth/refresh` = the session ended (logged out elsewhere, password
+   changed, 30 days unused, 90 days since login) → clear tokens, go to login.
+The reference app does this in `app/lib/api/api_client.dart` (`_refresh`) — copy the pattern.
+Never use an old refresh token again: the server treats that as a stolen copy and logs the
+user out on every device.
 
 **After login**: `POST /app/devices {token: <FCM token>, platform: "android"|"ios", appVersion}`.
 Call again whenever FCM rotates the token.
@@ -107,7 +122,9 @@ Call again whenever FCM rotates the token.
 On any push, refresh `/broadcast/my-notifications` (the bell) and, for `TRANSACTION`, the
 transaction if its screen is open. Android notifications are sent with high priority.
 
-**Logout**: `DELETE /app/devices {token: <FCM token>}`, then delete the session token.
+**Logout**: `DELETE /app/devices {token: <FCM token>}`, then `POST /auth/logout {refreshToken}`
+(works even if the access token expired), then delete both tokens.
+"Active sessions" screen (optional): `GET /auth/sessions`, `DELETE /auth/sessions/{id}`.
 "Log out of all devices": `POST /auth/logout-all` (every token, including this one, stops working).
 
 Test servers: SMS is not connected, so ask the backend team for the test server's fixed OTP
@@ -285,7 +302,7 @@ History: `GET /payouts`.
 ## 12. Checklist before release
 
 - [ ] Version gate and maintenance message from `/app/config`.
-- [ ] 401 anywhere → login; nothing else logs the user out.
+- [ ] `401 TOKEN_EXPIRED` → one `/auth/refresh` (queued), save both tokens, retry; any other 401 → login.
 - [ ] `clientRef` on every payment, reused on retry.
 - [ ] PENDING handled (poll, then History) — never shown as failed.
 - [ ] Amounts parsed from strings; displayed in Indian format (₹1,23,456.00).

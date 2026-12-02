@@ -4,7 +4,7 @@ import bcrypt from "bcrypt";
 import crypto from "crypto";
 import { z } from "zod";
 import { prisma } from "../config/prisma";
-import { signToken } from "../utils/jwt";
+import { endSession, issueSession, listSessions, refreshSession, revokeAllSessions, revokeSession } from "../services/sessions";
 import { authenticate } from "../middleware/auth";
 import { logActivity } from "../utils/activityLog";
 import { isIpAllowedForAdmin } from "../middleware/ipWhitelist";
@@ -59,8 +59,7 @@ async function finishLogin(
     return res.json({ twoFactorRequired: true, challengeId: challenge.id, expiresInSeconds: CHALLENGE_MINUTES * 60 });
   }
   await logActivity(req, "LOGIN_SUCCESS", { userId: user.id, details: via === "OTP" ? "via OTP" : undefined });
-  const token = signToken({ userId: user.id, role: user.role, tokenVersion: user.tokenVersion });
-  res.json({ token, user: await sessionUser(user) });
+  res.json({ ...(await issueSession(req, user)), user: await sessionUser(user) });
 }
 
 const registerSchema = z.object({
@@ -105,9 +104,8 @@ authRouter.post("/register", authLimiter, async (req, res) => {
     return createdUser;
   });
 
-  const token = signToken({ userId: user.id, role: user.role, tokenVersion: user.tokenVersion });
   res.status(201).json({
-    token,
+    ...(await issueSession(req, user)),
     user: await sessionUser(user),
   });
 });
@@ -311,9 +309,9 @@ authRouter.post("/login/2fa", authLimiter, async (req, res) => {
   const used = await prisma.loginChallenge.updateMany({ where: { id: challenge.id, usedAt: null }, data: { usedAt: new Date() } });
   if (used.count === 0) throw new HttpError(401, "This login has expired. Please log in again.");
   await logActivity(req, "LOGIN_SUCCESS", { userId: user.id, details: `via ${challenge.via} + ${kind === "TOTP" ? "authenticator" : "recovery code"}` });
-  const token = signToken({ userId: user.id, role: user.role, tokenVersion: user.tokenVersion });
+  const session = await issueSession(req, user);
   const fresh = await prisma.user.findUniqueOrThrow({ where: { id: user.id }, select: { totpRecoveryHashes: true } });
-  res.json({ token, user: await sessionUser(user), ...(kind === "RECOVERY" ? { recoveryCodesLeft: fresh.totpRecoveryHashes.length } : {}) });
+  res.json({ ...session, user: await sessionUser(user), ...(kind === "RECOVERY" ? { recoveryCodesLeft: fresh.totpRecoveryHashes.length } : {}) });
 });
 
 // ---- Two-factor login management -------------------------------------------------------
@@ -430,7 +428,9 @@ authRouter.post("/password/change", authLimiter, authenticate, async (req, res) 
     data: { passwordHash: await bcrypt.hash(parsed.data.newPassword, 10), tokenVersion: { increment: 1 } },
   });
   await logActivity(req, "PASSWORD_CHANGED", { userId: user.id });
-  res.json({ token: signToken({ userId: updated.id, role: updated.role, tokenVersion: updated.tokenVersion }) });
+  // Every other device is logged out; this one gets a fresh session.
+  await revokeAllSessions(user.id, "password changed");
+  res.json(await issueSession(req, updated));
 });
 
 authRouter.post("/password/reset-request", otpSendIpLimiter, otpSendLimiter, async (req, res) => {
@@ -520,7 +520,37 @@ authRouter.post("/logout-all", authenticate, async (req, res) => {
     where: { id: req.user!.userId },
     data: { tokenVersion: { increment: 1 } },
   });
+  await revokeAllSessions(req.user!.userId, "logged out of all devices");
   await logActivity(req, "LOGOUT_ALL_DEVICES", { userId: req.user!.userId });
+  res.json({ ok: true });
+});
+
+// ---- Sessions: short access token + rotating refresh token (services/sessions.ts) ----
+
+const refreshSchema = z.object({ refreshToken: z.string().min(20).max(200) });
+
+// New access token (+ a new refresh token, which replaces the old one) without logging in again.
+authRouter.post("/refresh", authLimiter, async (req, res) => {
+  const parsed = refreshSchema.safeParse(req.body);
+  if (!parsed.success) throw new HttpError(400, "Send the refreshToken from login");
+  res.json(await refreshSession(req, parsed.data.refreshToken));
+});
+
+// Log out of this device: the refresh token (and the session's access tokens) stop working.
+// Works without a valid access token, so an app can always log out.
+authRouter.post("/logout", async (req, res) => {
+  const parsed = refreshSchema.safeParse(req.body);
+  if (parsed.success) await endSession(parsed.data.refreshToken);
+  res.json({ ok: true });
+});
+
+authRouter.get("/sessions", authenticate, async (req, res) => {
+  res.json({ sessions: await listSessions(req.user!.userId, req.user!.sid) });
+});
+
+authRouter.delete("/sessions/:id", authenticate, async (req, res) => {
+  await revokeSession(req.user!.userId, String(req.params.id));
+  await logActivity(req, "SESSION_REVOKED", { userId: req.user!.userId, details: String(req.params.id).slice(0, 8) });
   res.json({ ok: true });
 });
 

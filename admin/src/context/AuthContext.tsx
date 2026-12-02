@@ -1,5 +1,5 @@
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { api } from "../api/client";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { api, clearSession, saveSession } from "../api/client";
 
 interface User {
   id: string;
@@ -30,8 +30,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return stored ? JSON.parse(stored) : null;
   });
 
-  function store(token: string, u: User) {
-    localStorage.setItem("token", token);
+  // The API client ends the session when it can't be renewed (see api/client.ts).
+  useEffect(() => {
+    const ended = () => setUser(null);
+    window.addEventListener("mm:session-ended", ended);
+    return () => window.removeEventListener("mm:session-ended", ended);
+  }, []);
+
+  function store(data: { token: string; refreshToken?: string }, u: User) {
+    saveSession(data);
     localStorage.setItem("user", JSON.stringify(u));
     setUser(u);
   }
@@ -39,13 +46,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   async function login(phone: string, password: string): Promise<LoginResult> {
     const res = await api.post("/auth/login", { phone, password });
     if (res.data.twoFactorRequired) return { challengeId: res.data.challengeId };
-    store(res.data.token, res.data.user);
+    store(res.data, res.data.user);
     return null;
   }
 
   async function verifyTwoFactor(challengeId: string, code: string) {
     const res = await api.post("/auth/login/2fa", { challengeId, code });
-    store(res.data.token, res.data.user);
+    store(res.data, res.data.user);
     return { recoveryCodesLeft: res.data.recoveryCodesLeft as number | undefined };
   }
 
@@ -65,8 +72,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   function logout() {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
+    // End this session on the server too (the refresh token stops working).
+    const refreshToken = localStorage.getItem("refreshToken");
+    if (refreshToken) api.post("/auth/logout", { refreshToken }).catch(() => null);
+    clearSession();
     setUser(null);
   }
 

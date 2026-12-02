@@ -5,6 +5,31 @@ and what the owner must do. Update together with "Current status" in `CLAUDE.md`
 
 ---
 
+## 2026-12-02 — Step B: refresh tokens (stay logged in safely)
+
+- Login (password, OTP, 2FA step, first-admin register) now returns `token` (access JWT, default 30 min,
+  `JWT_EXPIRES_IN`), `refreshToken` and `expiresIn`. `POST /auth/refresh` swaps the refresh token for new
+  tokens; each refresh replaces it (rotation). `services/sessions.ts`, table `RefreshToken` (only SHA-256
+  stored; one family per device; 30 days after last use, 90 days max — `REFRESH_TOKEN_DAYS`/`REFRESH_MAX_DAYS`).
+- Safety: two refreshes at once → one wins, the other gets `409 REFRESH_TOKEN_ROTATED` (session survives);
+  an old refresh token used again later (a copy) revokes the whole session everywhere and logs
+  `SESSION_REUSE_DETECTED`. Expired access tokens answer `401 TOKEN_EXPIRED`; ended sessions
+  `401 SESSION_EXPIRED`. Logout, sign-out from another device, log out of all devices, password change/reset,
+  2FA reset and suspension end sessions; a signed-out device's access token stops at once (`sid` claim
+  checked per request). Old tokens without `sid` keep working until they expire.
+- New: `POST /auth/logout {refreshToken}` (no access token needed), `GET /auth/sessions`,
+  `DELETE /auth/sessions/:id`; `X-Device-Name` header names a session; password change returns new tokens.
+- Panel: silent refresh in `api/client.ts` (one refresh for all parallel requests, handles another tab
+  rotating first), logout ends the server session, "Active sessions" on Login Security (sign out a device,
+  log out of all devices), "session ended" notice on the login page.
+- Reference app (`app/`): `ApiClient` refreshes on `TOKEN_EXPIRED` (single flight) and saves both tokens;
+  logout calls `/auth/logout`. `flutter analyze` clean, 6 Dart tests (2 new for refresh).
+- Docs for the app developer: openapi.yaml (new endpoints + fields), APP_INTEGRATION.md section 4 + error
+  table + release checklist, Postman (saves refreshToken). Contract test 58/58 (refresh, 409 race, sessions,
+  sign-out, logout).
+- Tested: `tests/sessions.test.ts` (8), browser run with 15-second access tokens (dashboard kept working after
+  expiry with a single refresh call; signed-out device went to the login page).
+
 ## 2026-12-02 — Pre-launch check (A): end-to-end walkthrough + security review
 
 - **Walkthrough script** `backend/scripts/e2e-walkthrough.mjs` (setup in its header): on a fresh database it

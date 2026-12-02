@@ -62,8 +62,24 @@ Authorization: Bearer <token>
   "user": { "id": "uuid", "name": "Test Retailer", "phone": "8888888888", "role": "RETAILER" }
 }
 ```
-Token is a JWT valid for `JWT_EXPIRES_IN` (default 7 days). Store it and send it on
-every subsequent request.
+Login (password, OTP, 2FA step) also returns `refreshToken` and `expiresIn`. `token` is a JWT
+valid for `JWT_EXPIRES_IN` (default 30 minutes): send it on every request. When a request
+answers `401 { code: "TOKEN_EXPIRED" }`, call `POST /auth/refresh { refreshToken }` → new
+`{ token, refreshToken, expiresIn }` (the old refresh token stops working) and repeat the request.
+
+### Sessions (refresh tokens)
+- A refresh token lasts `REFRESH_TOKEN_DAYS` (30) after its last use, at most `REFRESH_MAX_DAYS`
+  (90) after login; only its SHA-256 is stored (`RefreshToken` table, one family per device).
+- Rotation: each refresh replaces it. Two refreshes at the same moment → the loser gets
+  `409 REFRESH_TOKEN_ROTATED` (use the tokens the winner stored). A replaced token presented
+  again later (a copy) → the whole session is revoked (`SESSION_REUSE_DETECTED` in activity log).
+- `401 SESSION_EXPIRED` → log in again. Sessions end on logout, "sign out" from another device,
+  log out of all devices, password change/reset, admin 2FA reset, suspension.
+- `POST /auth/logout { refreshToken }` (no access token needed) · `GET /auth/sessions`
+  (`current` = this device; send `X-Device-Name` at login for a readable name) ·
+  `DELETE /auth/sessions/:id` (that device's access token stops at once) ·
+  `POST /auth/password/change` returns new tokens for this device and logs out the rest.
+- Access tokens issued before sessions existed (no `sid`) keep working until they expire.
 
 Login failures return `401 { "error": "Invalid phone or password" }`. Repeated
 failures are rate-limited (30 failed attempts / 15 min per IP; 10 wrong passwords lock the account for 15 min — OTP login still works).
@@ -797,8 +813,6 @@ the comment at its top for the gateway settings and the env vars to start the ba
 
 ## Known gaps / roadmap (not built yet, flag if the app needs them)
 
-- **No refresh-token flow** — the JWT is long-lived (7 days) with no silent-refresh
-  endpoint; the app should just re-prompt login on expiry.
 - WhatsApp / email / SMS go out through the providers set up under Admin → Integrations and
   SMS & Push; each has a Test mode that only logs (`WhatsappLog`, `EmailLog`, `SmsLog`).
 - **Static content pages are intentionally NOT a backend concern** — Privacy Policy,

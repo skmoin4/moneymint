@@ -29,7 +29,11 @@ d.variable = [
   { key: "bearerToken", value: "" },
 ];
 d.event = [{ listen: "prerequest", script: { type: "text/javascript", exec: ["pm.request.headers.upsert({ key: 'X-Client-Source', value: 'APP' });"] } }];
-const save = ["const j = pm.response.json();", "if (j && j.token) { pm.collectionVariables.set('bearerToken', j.token); console.log('Saved bearerToken'); }"];
+const save = [
+  "const j = pm.response.json();",
+  "if (j && j.token) { pm.collectionVariables.set('bearerToken', j.token); console.log('Saved bearerToken'); }",
+  "if (j && j.refreshToken) { pm.collectionVariables.set('refreshToken', j.refreshToken); console.log('Saved refreshToken'); }",
+];
 let count = 0;
 (function walk(items) {
   for (const it of items) {
@@ -40,7 +44,9 @@ let count = 0;
     count++;
     const url = it.request.url;
     const p = typeof url === "object" ? (url.path ?? []).join("/") : String(url);
-    if (p === "auth/login" || p === "auth/otp/verify" || p === "auth/login/2fa") it.event = [{ listen: "test", script: { type: "text/javascript", exec: save } }];
+    if (["auth/login", "auth/otp/verify", "auth/login/2fa", "auth/refresh", "auth/password/change"].includes(p)) it.event = [{ listen: "test", script: { type: "text/javascript", exec: save } }];
+    // Refresh / logout send the saved refresh token.
+    if ((p === "auth/refresh" || p === "auth/logout") && it.request.body) it.request.body.raw = JSON.stringify({ refreshToken: "{{refreshToken}}" }, null, 2);
   }
 })(d.item);
 fs.writeFileSync(out, JSON.stringify(d, null, 2));

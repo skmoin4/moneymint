@@ -1,13 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ShieldCheck, ShieldAlert } from "lucide-react";
-import { api } from "../api/client";
+import { api, saveSession } from "../api/client";
 import { useAuth } from "../context/AuthContext";
 import { PageHeader } from "../components/ui/PageHeader";
 import { PageLoader } from "../components/ui/PageLoader";
 import { Panel } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { FormField, inputClasses } from "../components/ui/FormField";
-import { errorText } from "../components/txn/types";
+import { errorText, formatStamp } from "../components/txn/types";
 
 interface Status {
   enabled: boolean;
@@ -56,6 +56,81 @@ function RecoveryCodes({ codes, onDone }: { codes: string[]; onDone: () => void 
         </Button>
       </div>
     </div>
+  );
+}
+
+interface Session {
+  id: string;
+  source: string | null;
+  deviceName: string | null;
+  userAgent: string | null;
+  ipAddress: string | null;
+  loggedInAt: string;
+  lastActiveAt: string;
+  current: boolean;
+}
+
+/** Short device label from the user agent ("Chrome on Windows", "MoneyMint app"). */
+function deviceLabel(s: Session) {
+  if (s.deviceName) return s.deviceName;
+  const ua = s.userAgent ?? "";
+  const browser = /Edg\//.test(ua) ? "Edge" : /Chrome\//.test(ua) ? "Chrome" : /Firefox\//.test(ua) ? "Firefox" : /Safari\//.test(ua) ? "Safari" : /Dart|okhttp/i.test(ua) ? "App" : "Browser";
+  const os = /Android/.test(ua) ? "Android" : /iPhone|iPad/.test(ua) ? "iPhone" : /Windows/.test(ua) ? "Windows" : /Mac OS/.test(ua) ? "Mac" : /Linux/.test(ua) ? "Linux" : "";
+  return s.source === "APP" && browser === "Browser" ? "Mobile app" : `${browser}${os ? ` on ${os}` : ""}`;
+}
+
+function ActiveSessions() {
+  const [sessions, setSessions] = useState<Session[] | null>(null);
+  const [msg, setMsg] = useState<Msg>(null);
+  const load = () => {
+    api.get("/auth/sessions").then((r) => setSessions(r.data.sessions));
+  };
+  useEffect(load, []);
+  async function signOut(s: Session) {
+    if (!window.confirm(`Sign out ${deviceLabel(s)}? It will have to log in again.`)) return;
+    try {
+      await api.delete(`/auth/sessions/${s.id}`);
+      setMsg({ ok: true, text: "Signed out." });
+      load();
+    } catch (err) {
+      setMsg({ ok: false, text: errorText(err) });
+    }
+  }
+  async function signOutAll() {
+    if (!window.confirm("Log out of every device, including this one?")) return;
+    await api.post("/auth/logout-all");
+    window.location.assign("/login");
+  }
+  return (
+    <Panel title="Active sessions">
+      <p className="mb-3 text-[13px] text-ink-500">Devices logged in to your account. If you don't recognise one, sign it out and change your password.</p>
+      <Note msg={msg} />
+      {!sessions ? null : sessions.length === 0 ? (
+        <p className="text-[13px] text-ink-500">No other sessions.</p>
+      ) : (
+        <div className="grid gap-2">
+          {sessions.map((s) => (
+            <div key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-sm border border-ink-200 px-3 py-2 text-[13px]">
+              <div>
+                <b>{deviceLabel(s)}</b>
+                {s.current && <span className="ml-2 rounded-sm bg-brand-50 px-1.5 py-0.5 text-[11px] font-semibold text-brand-700">This device</span>}
+                <div className="text-[12px] text-ink-500">
+                  {s.source === "APP" ? "App" : "Web panel"} · IP {s.ipAddress ?? "-"} · logged in {formatStamp(s.loggedInAt)} · last active {formatStamp(s.lastActiveAt)}
+                </div>
+              </div>
+              {!s.current && (
+                <Button size="sm" variant="secondary" onClick={() => signOut(s)}>
+                  Sign out
+                </Button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      <Button size="sm" variant="danger" className="mt-3" onClick={signOutAll}>
+        Log out of all devices
+      </Button>
+    </Panel>
   );
 }
 
@@ -146,7 +221,7 @@ export function AccountSecurityPage() {
     if (pw.next !== pw.again) return setMsg({ ok: false, text: "The new passwords don't match" });
     return run(async () => {
       const r = await api.post("/auth/password/change", { currentPassword: pw.current, newPassword: pw.next });
-      localStorage.setItem("token", r.data.token);
+      saveSession(r.data);
       setPw({ current: "", next: "", again: "" });
       setMsg({ ok: true, text: "Password changed. Other devices were logged out." });
     });
@@ -240,6 +315,8 @@ export function AccountSecurityPage() {
           </div>
         )}
       </Panel>
+
+      <ActiveSessions />
 
       <Panel title="Change password">
         <form onSubmit={changePassword} className="flex flex-wrap items-end gap-2 text-[13px]">

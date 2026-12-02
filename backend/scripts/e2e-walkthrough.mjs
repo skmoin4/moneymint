@@ -363,8 +363,10 @@ await step("13. BBPS: fetch bill and pay (mock BBPS vendor)", async () => {
   const p = await call("POST", "/bbps/pay", { operatorCode: "MSEB", consumerNumber: "123456789", amount, clientRef: ref("bb") }, S.rt);
   check(p.status === 201 || p.status === 200, "pay bill", p.body);
   const st = p.body.transaction?.status;
-  check(["SUCCESS", "PENDING"].includes(st), "bill SUCCESS/PENDING", st);
-  check(r0 - (await bal(S.rt)) >= amount - 0.01 || st !== "SUCCESS", "bill amount (+ surcharge) debited", { r0, now: await bal(S.rt), amount });
+  // The Test-mode BBPS vendor fails ~10% of requests on purpose: then the money must come back.
+  check(["SUCCESS", "PENDING", "FAILED"].includes(st), "bill settled or pending", st);
+  if (st === "FAILED") check(near(await bal(S.rt), r0), "failed bill refunded in full", { r0, now: await bal(S.rt) });
+  else check(r0 - (await bal(S.rt)) >= amount - 0.01, "bill amount (+ surcharge) debited", { r0, now: await bal(S.rt), amount });
 });
 
 await step("14. DMT: remitter, beneficiary with penny-drop (Test mode), transfer; invalid account blocked", async () => {
@@ -387,8 +389,11 @@ await step("14. DMT: remitter, beneficiary with penny-drop (Test mode), transfer
   const r1 = await bal(S.rt);
   r = await call("POST", "/dmt/transfer", { remitterId: rem.id, beneficiaryId: ben.id, amount: 1000, mode: "IMPS", clientRef: ref("dm") }, S.rt);
   check(r.status === 201 || r.status === 200, "transfer", r.body);
-  check(["SUCCESS", "PENDING"].includes(r.body.transaction?.status), "DMT SUCCESS/PENDING", r.body.transaction?.status);
-  check(r1 - (await bal(S.rt)) >= 1000, "₹1000 (+ surcharge) debited", { r1, now: await bal(S.rt) });
+  // The Test-mode DMT vendor fails ~10% of requests on purpose: then the money must come back.
+  const dmtStatus = r.body.transaction?.status;
+  check(["SUCCESS", "PENDING", "FAILED"].includes(dmtStatus), "DMT settled or pending", dmtStatus);
+  if (dmtStatus === "FAILED") check(near(await bal(S.rt), r1), "failed DMT refunded in full", { r1, now: await bal(S.rt) });
+  else check(r1 - (await bal(S.rt)) >= 1000, "₹1000 (+ surcharge) debited", { r1, now: await bal(S.rt) });
   const other = await call("GET", `/dmt/remitters/${rem.id}/beneficiaries`, undefined, S.rt2);
   check(other.status === 404 || other.status === 403 || (Array.isArray(other.body.beneficiaries) && other.body.beneficiaries.length === 0), "another retailer cannot see this remitter's beneficiaries", other.body);
 });
@@ -458,7 +463,7 @@ await step("17. Wallet load through Razorpay (stand-in): checkout + signed webho
   await fetch("http://localhost:4200/test/webhook-again", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ paymentId: pay.payment_id }) });
   await sleep(1000);
   const gained = (await bal(S.rt)) - r0;
-  check(gained > 990 && gained <= 1000, "₹1000 credited once (less gateway charges, if any)", gained);
+  check(gained > 990 && gained <= 1000.005, "₹1000 credited once (less gateway charges, if any)", gained);
   const fake = await fetch(`${B}/wallet/add-money/webhook`, { method: "POST", headers: { "Content-Type": "application/json", "X-Razorpay-Signature": "bad" }, body: JSON.stringify({ event: "payment.captured", payload: {} }) }).then((x) => x.status);
   check(fake === 400 || fake === 401, "unsigned webhook refused", fake);
 });

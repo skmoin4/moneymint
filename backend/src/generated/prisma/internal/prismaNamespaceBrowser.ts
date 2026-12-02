@@ -99,6 +99,7 @@ export const ModelName = {
   PushLog: 'PushLog',
   RoutingRule: 'RoutingRule',
   LoginChallenge: 'LoginChallenge',
+  RefreshToken: 'RefreshToken',
   RateLimitHit: 'RateLimitHit',
   JobLease: 'JobLease',
   AlertState: 'AlertState',
@@ -906,6 +907,28 @@ export const LoginChallengeScalarFieldEnum = {
 } as const
 
 export type LoginChallengeScalarFieldEnum = (typeof LoginChallengeScalarFieldEnum)[keyof typeof LoginChallengeScalarFieldEnum]
+
+
+export const RefreshTokenScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  familyId: 'familyId',
+  tokenHash: 'tokenHash',
+  tokenVersion: 'tokenVersion',
+  source: 'source',
+  deviceName: 'deviceName',
+  userAgent: 'userAgent',
+  ipAddress: 'ipAddress',
+  familyCreatedAt: 'familyCreatedAt',
+  expiresAt: 'expiresAt',
+  usedAt: 'usedAt',
+  replacedById: 'replacedById',
+  revokedAt: 'revokedAt',
+  revokeReason: 'revokeReason',
+  createdAt: 'createdAt'
+} as const
+
+export type RefreshTokenScalarFieldEnum = (typeof RefreshTokenScalarFieldEnum)[keyof typeof RefreshTokenScalarFieldEnum]
 
 
 export const RateLimitHitScalarFieldEnum = {

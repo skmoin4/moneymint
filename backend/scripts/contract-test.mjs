@@ -66,5 +66,15 @@ await check("patch", "/auth/me", "/auth/me", { email: null }, T, 200);
 await check("post", "/broadcast/my-notifications/mark-read", "/broadcast/my-notifications/mark-read", {}, T, 200);
 await check("get", "/auth/me", "/auth/me", null, "bad.token.value", 401);
 await check("post", "/auth/otp/request", "/auth/otp/request", { phone: "9999999990" }, null, 404);
+// Sessions: refresh (rotation), parallel refresh, active sessions, sign out another device, logout.
+const second = await check("post", "/auth/login", "/auth/login", { phone: "9000000011", password: "pass1234" }, null, 200);
+const ref1 = await check("post", "/auth/refresh", "/auth/refresh", { refreshToken: login.body.refreshToken }, null, 200);
+await check("post", "/auth/refresh", "/auth/refresh", { refreshToken: login.body.refreshToken }, null, 409);
+await check("get", "/auth/sessions", "/auth/sessions", null, ref1.body.token, 200);
+const otherSid = JSON.parse(Buffer.from(second.body.token.split(".")[1], "base64url").toString()).sid;
+await check("delete", "/auth/sessions/{id}", `/auth/sessions/${otherSid}`, null, ref1.body.token, 200);
+await check("post", "/auth/refresh", "/auth/refresh", { refreshToken: second.body.refreshToken }, null, 401);
+await check("post", "/auth/logout", "/auth/logout", { refreshToken: ref1.body.refreshToken }, null, 200);
+await check("post", "/auth/refresh", "/auth/refresh", { refreshToken: ref1.body.refreshToken }, null, 401);
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail > 0 ? 1 : 0);

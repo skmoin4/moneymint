@@ -19,11 +19,18 @@ class SessionUser {
 class Session extends ChangeNotifier {
   Session(this.api) {
     api.onUnauthorized = () => logout();
+    api.onTokensChanged = _saveTokens;
   }
 
   final ApiClient api;
   final _storage = const FlutterSecureStorage();
   static const _tokenKey = 'session_token';
+  static const _refreshKey = 'session_refresh_token';
+
+  Future<void> _saveTokens(String token, String refreshToken) async {
+    await _storage.write(key: _tokenKey, value: token);
+    await _storage.write(key: _refreshKey, value: refreshToken);
+  }
 
   SessionUser? user;
   double balance = 0;
@@ -37,13 +44,16 @@ class Session extends ChangeNotifier {
       final saved = await _storage.read(key: _tokenKey);
       if (saved != null) {
         api.token = saved;
+        api.refreshToken = await _storage.read(key: _refreshKey);
         final me = await api.get('/auth/me');
         user = SessionUser.fromJson(me);
         balance = toDouble(me['walletBalance']);
       }
     } catch (_) {
       api.token = null;
+      api.refreshToken = null;
       await _storage.delete(key: _tokenKey);
+      await _storage.delete(key: _refreshKey);
     } finally {
       restoring = false;
       notifyListeners();
@@ -67,7 +77,9 @@ class Session extends ChangeNotifier {
 
   Future<void> _start(Map<String, dynamic> res) async {
     api.token = res['token'] as String;
+    api.refreshToken = res['refreshToken'] as String?;
     await _storage.write(key: _tokenKey, value: api.token);
+    if (api.refreshToken != null) await _storage.write(key: _refreshKey, value: api.refreshToken);
     user = SessionUser.fromJson(res['user'] as Map<String, dynamic>);
     await refreshBalance(notify: false);
     notifyListeners();
@@ -84,15 +96,20 @@ class Session extends ChangeNotifier {
   }
 
   Future<void> logout({bool allDevices = false}) async {
-    if (allDevices) {
-      try {
+    try {
+      if (allDevices) {
         await api.post('/auth/logout-all');
-      } catch (_) {}
-    }
+      } else if (api.refreshToken != null) {
+        // Ends this device's session on the server (works even with an expired access token).
+        await api.post('/auth/logout', {'refreshToken': api.refreshToken});
+      }
+    } catch (_) {}
     api.token = null;
+    api.refreshToken = null;
     user = null;
     balance = 0;
     await _storage.delete(key: _tokenKey);
+    await _storage.delete(key: _refreshKey);
     notifyListeners();
   }
 }

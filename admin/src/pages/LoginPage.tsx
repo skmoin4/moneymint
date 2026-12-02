@@ -15,7 +15,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(() => (new URLSearchParams(window.location.search).get("expired") ? "Your session ended. Please log in again." : ""));
   const [loading, setLoading] = useState(false);
 
   const [mode, setMode] = useState<Mode>("login");

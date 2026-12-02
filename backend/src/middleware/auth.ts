@@ -2,6 +2,7 @@ import { Request, Response, NextFunction } from "express";
 import { verifyToken, JwtPayload } from "../utils/jwt";
 import { prisma } from "../config/prisma";
 import { requiredRoles } from "../services/twoFactor";
+import { isSessionRevoked } from "../services/sessions";
 
 declare global {
   namespace Express {
@@ -21,18 +22,24 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
   let payload: JwtPayload;
   try {
     payload = verifyToken(token);
-  } catch {
-    return res.status(401).json({ error: "Invalid or expired token" });
+  } catch (e) {
+    // TOKEN_EXPIRED tells the client to call /auth/refresh and retry.
+    const expired = (e as Error)?.name === "TokenExpiredError";
+    return res.status(401).json(expired ? { error: "Access token expired", code: "TOKEN_EXPIRED" } : { error: "Invalid or expired token", code: "INVALID_TOKEN" });
   }
 
   // tokenVersion lets "Logout All Devices" invalidate every previously issued JWT at once,
   // even though JWTs are otherwise stateless.
-  const user = await prisma.user.findUnique({
-    where: { id: payload.userId },
-    select: { tokenVersion: true, status: true, role: true, totpEnabled: true },
-  });
-  if (!user || user.tokenVersion !== payload.tokenVersion) {
-    return res.status(401).json({ error: "Session expired. Please log in again." });
+  const [user, sessionRevoked] = await Promise.all([
+    prisma.user.findUnique({
+      where: { id: payload.userId },
+      select: { tokenVersion: true, status: true, role: true, totpEnabled: true },
+    }),
+    // A session signed out from "Active sessions" (or by logout) stops working at once.
+    payload.sid ? isSessionRevoked(payload.sid) : Promise.resolve(false),
+  ]);
+  if (!user || user.tokenVersion !== payload.tokenVersion || sessionRevoked) {
+    return res.status(401).json({ error: "Session expired. Please log in again.", code: "SESSION_EXPIRED" });
   }
   // Suspending/deactivating an account takes effect immediately, even for live sessions.
   if (user.status !== "ACTIVE") {

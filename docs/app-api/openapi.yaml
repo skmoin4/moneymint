@@ -132,9 +132,11 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [token, user]
+                required: [token, refreshToken, expiresIn, user]
                 properties:
-                  token: { type: string }
+                  token: { type: string, description: "Access token (Bearer), valid expiresIn seconds (30 min)" }
+                  refreshToken: { type: string, description: "Long-lived; swap it at POST /auth/refresh when a call answers 401 TOKEN_EXPIRED. Store securely." }
+                  expiresIn: { type: integer, example: 1800 }
                   user: { $ref: "#/components/schemas/SessionUser" }
                   recoveryCodesLeft: { type: integer, description: Present when a recovery code was used }
         "400": { $ref: "#/components/responses/Error" }
@@ -157,8 +159,16 @@ paths:
                 newPassword: { type: string, minLength: 8 }
       responses:
         "200":
-          description: Changed — replace the stored token with this one
-          content: { application/json: { schema: { type: object, required: [token], properties: { token: { type: string } } } } }
+          description: Changed — every other device is logged out; replace the stored tokens with these
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, refreshToken, expiresIn]
+                properties:
+                  token: { type: string, description: "Access token (Bearer), valid expiresIn seconds (30 min)" }
+                  refreshToken: { type: string, description: "Long-lived; swap it at POST /auth/refresh when a call answers 401 TOKEN_EXPIRED. Store securely." }
+                  expiresIn: { type: integer, example: 1800 }
         "400": { $ref: "#/components/responses/Error" }
 
   /auth/password/reset-request:
@@ -235,6 +245,99 @@ paths:
       summary: Log out every device (invalidates all tokens, including this one)
       responses:
         "200": { $ref: "#/components/responses/Ok" }
+
+  /auth/refresh:
+    post:
+      operationId: postAuthRefresh
+      tags: [Auth]
+      summary: New access token + new refresh token (the old refresh token stops working)
+      description: |
+        Call when any request answers `401` with `code: TOKEN_EXPIRED`, then repeat that request.
+        Make only one refresh at a time (queue other requests behind it). `409
+        REFRESH_TOKEN_ROTATED` = another request just refreshed — use the tokens it stored. `401
+        SESSION_EXPIRED` = the session ended (logged out, password changed, signed out from
+        another device, 30 days unused, 90 days old) — go to login. Reusing an old refresh token
+        later ends the session on every device it was copied to.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [refreshToken], properties: { refreshToken: { type: string } } }
+      responses:
+        "200":
+          description: New tokens — save both
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, refreshToken, expiresIn]
+                properties:
+                  token: { type: string, description: "Access token (Bearer), valid expiresIn seconds (30 min)" }
+                  refreshToken: { type: string, description: "Long-lived; swap it at POST /auth/refresh when a call answers 401 TOKEN_EXPIRED. Store securely." }
+                  expiresIn: { type: integer, example: 1800 }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { description: "SESSION_EXPIRED — log in again", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { description: Account suspended, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: "REFRESH_TOKEN_ROTATED — a parallel refresh won; use its tokens", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /auth/logout:
+    post:
+      operationId: postAuthLogout
+      tags: [Auth]
+      summary: Log out this device (its refresh and access tokens stop working)
+      description: Works without a valid access token. Also unregister the FCM token (DELETE /app/devices) first.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [refreshToken], properties: { refreshToken: { type: string } } }
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+
+  /auth/sessions:
+    get:
+      operationId: getAuthSessions
+      tags: [Auth]
+      summary: Devices logged in to this account ("Active sessions")
+      description: Send the header `X-Device-Name` (e.g. "Redmi Note 12") at login so sessions show a readable name.
+      responses:
+        "200":
+          description: One entry per device
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [sessions]
+                properties:
+                  sessions:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, loggedInAt, lastActiveAt, current]
+                      properties:
+                        id: { type: string }
+                        source: { type: [string, "null"], enum: [APP, WEB, API, null] }
+                        deviceName: { type: [string, "null"] }
+                        userAgent: { type: [string, "null"] }
+                        ipAddress: { type: [string, "null"] }
+                        loggedInAt: { type: string, format: date-time }
+                        lastActiveAt: { type: string, format: date-time }
+                        expiresAt: { type: string, format: date-time }
+                        current: { type: boolean, description: This device }
+        "401": { $ref: "#/components/responses/Unauthorized" }
+
+  /auth/sessions/{id}:
+    delete:
+      operationId: deleteAuthSession
+      tags: [Auth]
+      summary: Sign out one of your other devices (it stops working at once)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200": { $ref: "#/components/responses/Ok" }
+        "404": { $ref: "#/components/responses/Error" }
 
   /auth/login-history:
     get:
@@ -1709,17 +1812,21 @@ components:
               expiresInSeconds: { type: integer, example: 300 }
     Session:
       description: |
-        Logged in — store `token` securely and send it as Bearer. If the account has two-factor
-        login on, there is no token yet: the reply is `{twoFactorRequired: true, challengeId}` —
-        ask for the authenticator code and call POST /auth/login/2fa.
+        Logged in — store `token` and `refreshToken` securely and send `token` as Bearer. The
+        access token lasts `expiresIn` seconds (30 min); on `401 TOKEN_EXPIRED` call
+        POST /auth/refresh and repeat the request. If the account has two-factor login on, there
+        is no token yet: the reply is `{twoFactorRequired: true, challengeId}` — ask for the
+        authenticator code and call POST /auth/login/2fa.
       content:
         application/json:
           schema:
             oneOf:
               - type: object
-                required: [token, user]
+                required: [token, refreshToken, expiresIn, user]
                 properties:
-                  token: { type: string }
+                  token: { type: string, description: "Access token (Bearer), valid expiresIn seconds (30 min)" }
+                  refreshToken: { type: string, description: "Long-lived; swap it at POST /auth/refresh when a call answers 401 TOKEN_EXPIRED. Store securely." }
+                  expiresIn: { type: integer, example: 1800 }
                   user: { $ref: "#/components/schemas/SessionUser" }
               - type: object
                 required: [twoFactorRequired, challengeId]

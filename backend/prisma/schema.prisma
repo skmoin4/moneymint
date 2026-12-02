@@ -1057,6 +1057,32 @@ model LoginChallenge {
   @@index([userId])
 }
 
+// Login sessions (services/sessions.ts): a short-lived access JWT plus a rotating refresh
+// token. Each use of a refresh token replaces it with a new one in the same family (= one
+// device's session); presenting an already-replaced token again revokes the whole family.
+// Only the SHA-256 of the token is stored.
+model RefreshToken {
+  id              String    @id @default(uuid())
+  userId          String
+  familyId        String
+  tokenHash       String    @unique
+  tokenVersion    Int // user's tokenVersion when issued: "log out all", password change etc. end it
+  source          String? // APP or WEB
+  deviceName      String?
+  userAgent       String?
+  ipAddress       String?
+  familyCreatedAt DateTime // first login of this session (absolute lifetime)
+  expiresAt       DateTime
+  usedAt          DateTime? // replaced by a newer token
+  replacedById    String?
+  revokedAt       DateTime?
+  revokeReason    String?
+  createdAt       DateTime  @default(now())
+
+  @@index([userId])
+  @@index([familyId])
+}
+
 // Rate-limit counters shared by every API server (middleware/rateLimiters.ts).
 model RateLimitHit {
   key     String   @id

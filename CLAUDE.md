@@ -113,6 +113,8 @@ Gotchas:
   `routes/integrations.ts` (`/admin/integrations/:kind`). Users: `bankVerify.ts` (penny-drop), `payouts.ts`
   + `routes/payouts.ts`, `aepsService.ts` + `routes/aeps.ts`, `whatsappService.ts`, `emailService.ts` (SMTP),
   `walletOps.ts` (`debitWallet`/`creditWallet`/`chargeFee` with ledger).
+- `services/sessions.ts` — login sessions: `issueSession` (every login path returns token + refreshToken),
+  `refreshSession` (rotation, reuse detection), revoke/list; `middleware/auth.ts` checks the `sid` per request.
 - `app.ts` (`createApp()`, used by `index.ts` and the tests); `services/twoFactor.ts` + `totp.ts` (2FA);
   `services/jobLock.ts` (`startExclusiveJob` — use it for any new background job); `middleware/rateLimitStore.ts`;
   `utils/safeFetch.ts` (fetch user-supplied URLs); `utils/dbRetry.ts` (retry DB-only work on P2034).
@@ -187,6 +189,9 @@ Done (steps 1–4, plus admin redesign):
   23/23) + security review: fixed double refund (atomic claim), sub-paisa amounts (`utils/money.ts`),
   manual settlement now admin-only, managers' message logs scoped, login/OTP limits (failures-only per IP,
   per-account lock, per-number OTP limit); `tests/hardening.test.ts` (78 backend tests).
+- Step B — refresh tokens: 30-min access JWT + rotating refresh token (`services/sessions.ts`, `RefreshToken`),
+  `/auth/refresh`, `/auth/logout`, `/auth/sessions` (reuse of an old refresh token revokes the session), panel
+  silent refresh + Active sessions, reference app refresh, app docs/spec/contract test (58).
 - Step 5 — `app/` Flutter reference app (analyze clean, unit tests pass; end-to-end UI run and
   APK build were not finished — the owner then decided an external developer builds the app).
 

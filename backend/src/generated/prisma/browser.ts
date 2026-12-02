@@ -258,6 +258,11 @@ export type RoutingRule = Prisma.RoutingRuleModel
  */
 export type LoginChallenge = Prisma.LoginChallengeModel
 /**
+ * Model RefreshToken
+ * 
+ */
+export type RefreshToken = Prisma.RefreshTokenModel
+/**
  * Model RateLimitHit
  * 
  */
