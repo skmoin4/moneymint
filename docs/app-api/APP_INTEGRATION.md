@@ -24,6 +24,8 @@ If something here disagrees with the server, tell us — don't work around it.
 - **Money is a decimal string** in responses: `"amount": "199"`, `"balance": "16388.50"`.
   A few computed values are numbers. Always parse with `double.parse(v.toString())`.
   Send amounts in requests as JSON numbers (`"amount": 199`).
+  Amounts must be more than 0 and have at most 2 decimal places (`199`, `10.5`, `10.55`);
+  `10.555` is refused with `400` (the server never rounds money).
 - **Timestamps** are ISO-8601 UTC (`2026-11-25T10:01:08.416Z`) — convert to local time for display.
 - **Who uses the app**: retailers mostly; distributors can log in too (`user.role`).
   Accounts are created by a distributor/admin — there is no self sign-up.
@@ -47,7 +49,7 @@ react differently (PIN). Status codes:
 | 404 | Not found (e.g. number not registered for OTP) | Show `error` |
 | 409 | Duplicate (UTR already used, KYC already submitted, remitter exists) | Show `error` |
 | 423 | `PIN_LOCKED` — 5 wrong PINs, locked 15 minutes | Show `error`, offer "Forgot PIN" |
-| 429 | Too many requests (OTP resend cooldown 45 s; login 10 per 15 min; payments 20/min) | Show `error`, wait |
+| 429 | Too many requests (OTP resend cooldown 45 s, 5 OTPs per number per 15 min; 10 wrong passwords lock the account 15 min; payments 20/min) | Show `error`, wait |
 | 503 | Service paused / operator disabled / online top-up not configured | Show `error` |
 
 Never treat anything except 401 as "logged out".

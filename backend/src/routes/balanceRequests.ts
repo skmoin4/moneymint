@@ -5,13 +5,14 @@ import { authenticate, authorize } from "../middleware/auth";
 import { HttpError } from "../utils/httpError";
 import { sendSms } from "../services/sms";
 import { notifyUser } from "../services/notify";
+import { moneyAmount } from "../utils/money";
 
 export const balanceRequestsRouter = Router();
 
 balanceRequestsRouter.use(authenticate);
 
 const createSchema = z.object({
-  amount: z.number().positive().max(10_000_000),
+  amount: moneyAmount(),
   utrNumber: z.string().trim().min(4).max(40),
   bankAccountId: z.string().uuid().optional(),
   paymentMode: z.string().max(30).optional(),

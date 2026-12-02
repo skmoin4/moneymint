@@ -14,6 +14,7 @@ import { chargeFee } from "../services/walletOps";
 import { nameMatchScore } from "../services/kyc/identity";
 import { applyOutcome, checkPayout, payoutFee, payoutSettings, rejectPayout, requestPayout, sendPayout } from "../services/payouts";
 import type { Payout, PayoutAccount } from "../generated/prisma/client";
+import { moneyAmount } from "../utils/money";
 
 const accountView = (a: PayoutAccount) => ({
   id: a.id,
@@ -126,7 +127,7 @@ payoutsRouter.delete("/accounts/:id", async (req, res) => {
 
 const payoutSchema = z.object({
   accountId: z.string().uuid(),
-  amount: z.number().positive(),
+  amount: moneyAmount(),
   mode: z.enum(["IMPS", "NEFT"]).default("IMPS"),
   clientRef: clientRefField,
 });

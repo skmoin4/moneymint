@@ -5,6 +5,7 @@ import { authenticate, authorize } from "../middleware/auth";
 import { HttpError } from "../utils/httpError";
 import { getDescendantUserIds } from "../utils/hierarchy";
 import { initiateRecharge } from "../services/rechargeService";
+import { moneyAmount } from "../utils/money";
 
 export const queuedRechargeRouter = Router();
 
@@ -14,7 +15,7 @@ const createSchema = z.object({
   userId: z.string().uuid(),
   operatorCode: z.string().min(2),
   identifier: z.string().min(3).max(20),
-  amount: z.number().positive(),
+  amount: moneyAmount(),
   scheduledFor: z.string().refine((v) => !isNaN(Date.parse(v)), "Invalid date"),
 });
 

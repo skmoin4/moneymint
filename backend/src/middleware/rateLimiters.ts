@@ -23,18 +23,48 @@ function userOrIpKey(req: Request): string {
   return ipKeyGenerator(req.ip ?? "unknown");
 }
 
+// Login / OTP-check / reset attempts. Only FAILED attempts count: thousands of retailers on one
+// mobile carrier share a public IP (carrier-grade NAT), so counting successful logins per IP would
+// lock honest users out. Guessing one account is also capped per account (routes/auth.ts).
 export const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  limit: envInt("AUTH_RATE_LIMIT", 10),
+  limit: envInt("AUTH_RATE_LIMIT", 30),
+  skipSuccessfulRequests: true,
   store: limiterStore("auth"),
   standardHeaders: true,
   legacyHeaders: false,
   message: { error: "Too many attempts. Please try again in a few minutes." },
 });
 
+// Sending an OTP costs an SMS: every send counts, per phone number and per IP.
+function otpTargetKey(req: Request): string {
+  const phone = typeof req.body?.phone === "string" ? req.body.phone.replace(/\D/g, "").slice(-10) : "";
+  if (phone) return `phone:${phone}`;
+  return userOrIpKey(req);
+}
+
+export const otpSendLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: envInt("OTP_SEND_LIMIT", 5),
+  store: limiterStore("otp-target"),
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: otpTargetKey,
+  message: { error: "Too many OTPs requested for this number. Please try again in 15 minutes." },
+});
+
+export const otpSendIpLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: envInt("OTP_SEND_IP_LIMIT", 30),
+  store: limiterStore("otp-ip"),
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many OTP requests from this network. Please try again in a few minutes." },
+});
+
 export const apiLimiter = rateLimit({
   windowMs: 60 * 1000,
-  limit: envInt("API_RATE_LIMIT", 120),
+  limit: envInt("API_RATE_LIMIT", 300), // per user per minute; a busy admin panel makes ~10 calls a page
   store: limiterStore("api"),
   standardHeaders: true,
   legacyHeaders: false,

@@ -48,7 +48,8 @@ export async function authenticate(req: Request, res: Response, next: NextFuncti
     }
   }
 
-  req.user = payload;
+  // The role comes from the database, not the token, so a role change applies at once.
+  req.user = { ...payload, role: user.role };
   next();
 }
 

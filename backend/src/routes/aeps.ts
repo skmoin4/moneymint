@@ -10,6 +10,7 @@ import { requestSource } from "../utils/requestSource";
 import { clientRefField } from "../utils/idempotency";
 import { isValidAadhaar } from "../services/kyc/identity";
 import { logActivity } from "../utils/activityLog";
+import { moneyAmount } from "../utils/money";
 
 export const aepsRouter = Router();
 aepsRouter.use(authenticate);
@@ -43,7 +44,7 @@ const base = z.object({
 });
 
 function handler(type: AepsType) {
-  const schema = type === "CASH_WITHDRAWAL" ? base.extend({ amount: z.number().positive() }) : base;
+  const schema = type === "CASH_WITHDRAWAL" ? base.extend({ amount: moneyAmount() }) : base;
   return async (req: import("express").Request, res: import("express").Response) => {
     const parsed = schema.safeParse(req.body);
     if (!parsed.success) throw new HttpError(400, parsed.error.issues[0].message);

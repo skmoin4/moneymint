@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { moneySetting } from "../utils/money";
 import { callSchema, callVendor, pick } from "./integrations/http";
 import { loadIntegration } from "./integrations/config";
 
@@ -14,7 +15,7 @@ import { loadIntegration } from "./integrations/config";
 export const IFSC_RE = /^[A-Z]{4}0[A-Z0-9]{6}$/;
 
 export const bankVerifyConfigSchema = z.object({
-  feeAmount: z.number().min(0).max(100).default(0), // charged to the user's wallet per check
+  feeAmount: moneySetting(100).default(0), // charged to the user's wallet per check
   requireForDmt: z.boolean().default(false), // transfers only to verified beneficiaries
   headers: z.string().max(2000).optional().default(""),
   timeoutSeconds: z.number().int().min(3).max(60).default(30),

@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { z } from "zod";
+import { MAX_AMOUNT, moneySetting } from "../utils/money";
 import { prisma } from "../config/prisma";
 import { HttpError } from "../utils/httpError";
 import { withWriteConflictRetry } from "../utils/dbRetry";
@@ -34,12 +35,12 @@ const statusCall = callSchema.extend({
 
 export const payoutConfigSchema = z.object({
   feeType: z.enum(["FLAT", "PERCENT"]).default("FLAT"),
-  feeValue: z.number().min(0).max(1000).default(0),
-  minAmount: z.number().min(1).default(100),
-  maxAmount: z.number().min(1).default(200000),
-  dailyLimit: z.number().min(1).default(200000), // per user, all payouts today (IST)
+  feeValue: moneySetting(1000).default(0),
+  minAmount: moneySetting(MAX_AMOUNT).default(100),
+  maxAmount: moneySetting(MAX_AMOUNT).default(200000),
+  dailyLimit: moneySetting(MAX_AMOUNT).default(200000), // per user, all payouts today (IST)
   approval: z.enum(["ALL", "ABOVE", "NONE"]).default("ALL"),
-  autoApproveUpTo: z.number().min(0).default(5000), // with approval=ABOVE
+  autoApproveUpTo: moneySetting(MAX_AMOUNT).default(5000), // with approval=ABOVE
   requireVerifiedAccount: z.boolean().default(true),
   requireKyc: z.boolean().default(true),
   callbackToken: z.string().max(100).optional().default(""),

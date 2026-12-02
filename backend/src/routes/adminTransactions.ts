@@ -255,7 +255,9 @@ async function applyOutcome(
 
 // Single-row "Action" dialog: mark a pending txn Success (optionally with the operator's
 // reference id) or Failed, or refund an already-successful one.
-adminTransactionsRouter.post("/:id/action", async (req, res) => {
+// Settling by hand moves money without the vendor's word, so only the admin may do it;
+// managers see their network's transactions and can ask the vendor (check-status).
+adminTransactionsRouter.post("/:id/action", authorize("ADMIN"), async (req, res) => {
   const parsed = actionSchema.safeParse(req.body);
   if (!parsed.success) throw new HttpError(400, JSON.stringify(parsed.error.flatten()));
   const [txn] = await assertInScope(req, [String(req.params.id)]);
@@ -275,7 +277,7 @@ const bulkSchema = z.object({
 
 // "Apply action: [Success|Failed|Refund] → Go" on the checked rows. Each row settles in its
 // own DB transaction, so one bad row (e.g. already settled) doesn't block the rest.
-adminTransactionsRouter.post("/bulk-action", async (req, res) => {
+adminTransactionsRouter.post("/bulk-action", authorize("ADMIN"), async (req, res) => {
   const parsed = bulkSchema.safeParse(req.body);
   if (!parsed.success) throw new HttpError(400, JSON.stringify(parsed.error.flatten()));
   const txns = await assertInScope(req, parsed.data.ids);

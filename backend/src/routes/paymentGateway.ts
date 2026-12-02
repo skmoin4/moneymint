@@ -7,6 +7,7 @@ import { authenticate } from "../middleware/auth";
 import { HttpError } from "../utils/httpError";
 import { getGateway, MOCK_PAYMENTS_ENABLED, type PaymentGateway } from "../services/payments/gateway";
 import { mockRecordPayment, mockSign } from "../services/payments/mock";
+import { moneyAmount } from "../utils/money";
 import {
   creditGatewayOrder,
   creditQrPayment,
@@ -37,7 +38,7 @@ paymentGatewayRouter.get("/config", authenticate, async (_req, res) => {
   });
 });
 
-const createOrderSchema = z.object({ amount: z.number().positive() });
+const createOrderSchema = z.object({ amount: moneyAmount() });
 
 paymentGatewayRouter.post("/order", authenticate, async (req, res) => {
   const gw = requireGateway();

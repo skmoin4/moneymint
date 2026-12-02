@@ -7,6 +7,7 @@ import { toCsv } from "../utils/csv";
 import { logActivity } from "../utils/activityLog";
 import { getDescendantUserIds } from "../utils/hierarchy";
 import { requirePinIfEnabled } from "../middleware/requirePin";
+import { moneyAmount } from "../utils/money";
 
 export const walletRouter = Router();
 
@@ -14,7 +15,7 @@ walletRouter.use(authenticate);
 
 const transferSchema = z.object({
   toUserId: z.string().uuid(),
-  amount: z.number().positive(),
+  amount: moneyAmount(),
   paymentMode: z.string().min(2),
   utrNumber: z.string().optional(),
   autoCommission: z.boolean().optional(),
@@ -135,7 +136,7 @@ walletRouter.post(
 );
 
 const selfFundSchema = z.object({
-  amount: z.number().positive(),
+  amount: moneyAmount(),
   paymentInfo: z.string().min(2),
   reference: z.string().optional(),
 });

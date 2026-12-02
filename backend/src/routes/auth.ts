@@ -11,7 +11,7 @@ import { isIpAllowedForAdmin } from "../middleware/ipWhitelist";
 import { sendSms } from "../services/sms";
 import { HttpError } from "../utils/httpError";
 import { generateReferralCode } from "../utils/referral";
-import { authLimiter } from "../middleware/rateLimiters";
+import { authLimiter, otpSendIpLimiter, otpSendLimiter } from "../middleware/rateLimiters";
 import { checkPin } from "../middleware/requirePin";
 import { encryptText, decryptText } from "../services/crypto";
 import { newTotpSecret, otpauthUrl, verifyTotp } from "../services/totp";
@@ -117,6 +117,10 @@ const loginSchema = z.object({
   password: z.string().min(6),
 });
 
+const ACCOUNT_MAX_FAILURES = 10;
+const ACCOUNT_LOCK_MINUTES = 15;
+const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 10);
+
 authRouter.post("/login", authLimiter, async (req, res) => {
   const parsed = loginSchema.safeParse(req.body);
   if (!parsed.success) {
@@ -126,8 +130,20 @@ authRouter.post("/login", authLimiter, async (req, res) => {
 
   const user = await prisma.user.findUnique({ where: { phone } });
   if (!user) {
+    // Same work as a real check, so response time doesn't reveal which numbers have accounts.
+    await bcrypt.compare(password, DUMMY_HASH);
     await logActivity(req, "LOGIN_FAILED", { details: `Unknown phone: ${phone}` });
     return res.status(401).json({ error: "Invalid phone or password" });
+  }
+
+  // Per-account limit on top of the per-IP one: guessing one account's password from many
+  // IPs is stopped too. OTP login (to the registered phone) still works meanwhile.
+  const recentFailures = await prisma.activityLog.count({
+    where: { userId: user.id, action: "LOGIN_FAILED", details: "Wrong password", createdAt: { gt: new Date(Date.now() - ACCOUNT_LOCK_MINUTES * 60_000) } },
+  });
+  if (recentFailures >= ACCOUNT_MAX_FAILURES) {
+    await logActivity(req, "LOGIN_BLOCKED", { userId: user.id, details: "Too many wrong passwords" });
+    return res.status(429).json({ error: `Too many wrong passwords for this account. Try again in ${ACCOUNT_LOCK_MINUTES} minutes or log in with OTP.` });
   }
 
   const valid = await bcrypt.compare(password, user.passwordHash);
@@ -185,7 +201,7 @@ const otpRequestSchema = z.object({ phone: z.string().min(10).max(15) });
 // Consumer-app login channel: mobile number + OTP, no password. Distinct from the
 // admin panel's phone+password login, but issues the same kind of session token —
 // the app and the admin panel are two clients of the same account system.
-authRouter.post("/otp/request", authLimiter, async (req, res) => {
+authRouter.post("/otp/request", otpSendIpLimiter, otpSendLimiter, async (req, res) => {
   const parsed = otpRequestSchema.safeParse(req.body);
   if (!parsed.success) {
     throw new HttpError(400, JSON.stringify(parsed.error.flatten()));
@@ -417,7 +433,7 @@ authRouter.post("/password/change", authLimiter, authenticate, async (req, res) 
   res.json({ token: signToken({ userId: updated.id, role: updated.role, tokenVersion: updated.tokenVersion }) });
 });
 
-authRouter.post("/password/reset-request", authLimiter, async (req, res) => {
+authRouter.post("/password/reset-request", otpSendIpLimiter, otpSendLimiter, async (req, res) => {
   const parsed = otpRequestSchema.safeParse(req.body);
   if (!parsed.success) {
     throw new HttpError(400, JSON.stringify(parsed.error.flatten()));
@@ -573,7 +589,7 @@ authRouter.post("/pin/toggle", authenticate, async (req, res) => {
 
 // Forgot PIN: an OTP to the account's own mobile, then a new PIN. Separate OTP purpose,
 // so a PIN-reset OTP can't be used to log in and vice versa.
-authRouter.post("/pin/reset-request", authLimiter, authenticate, async (req, res) => {
+authRouter.post("/pin/reset-request", otpSendIpLimiter, authenticate, otpSendLimiter, async (req, res) => {
   const user = await prisma.user.findUniqueOrThrow({ where: { id: req.user!.userId }, select: { phone: true } });
   const recent = await prisma.otpRequest.findFirst({
     where: { phone: user.phone, purpose: "PIN_RESET", createdAt: { gte: new Date(Date.now() - OTP_REQUEST_COOLDOWN_SECONDS * 1000) } },

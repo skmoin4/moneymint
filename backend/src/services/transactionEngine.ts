@@ -599,8 +599,11 @@ function labelFor(type: string) {
  */
 export async function refundSuccessfulTransaction(transactionId: string, remark?: string) {
   return prisma.$transaction(async (tx) => {
+    // Claim it first (money rule 3): of two refunds racing — a double click, two admins, bulk
+    // + single — only one moves SUCCESS → REFUNDED; the other finds nothing to claim.
+    const claimed = await tx.transaction.updateMany({ where: { id: transactionId, status: "SUCCESS" }, data: { status: "REFUNDED" } });
     const txn = await tx.transaction.findUniqueOrThrow({ where: { id: transactionId } });
-    if (txn.status !== "SUCCESS") {
+    if (claimed.count === 0) {
       throw new HttpError(409, `Only SUCCESS transactions can be refunded (this one is ${txn.status})`);
     }
 

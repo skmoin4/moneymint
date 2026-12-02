@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../config/prisma";
 import { authenticate, authorize } from "../middleware/auth";
 import { HttpError } from "../utils/httpError";
+import { moneyAmount } from "../utils/money";
 
 export const cashbackRouter = Router();
 
@@ -21,7 +22,7 @@ const upsertOfferSchema = z.object({
   operatorId: z.string().uuid().optional(),
   minAmount: z.number().min(0).optional(),
   percent: z.number().min(0).max(100),
-  maxCashback: z.number().positive().optional(),
+  maxCashback: moneyAmount().optional(),
   validFrom: z.string().optional(),
   validTo: z.string().optional(),
 });

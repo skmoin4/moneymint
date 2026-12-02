@@ -66,7 +66,7 @@ Token is a JWT valid for `JWT_EXPIRES_IN` (default 7 days). Store it and send it
 every subsequent request.
 
 Login failures return `401 { "error": "Invalid phone or password" }`. Repeated
-failures are rate-limited (10 attempts / 15 min per IP).
+failures are rate-limited (30 failed attempts / 15 min per IP; 10 wrong passwords lock the account for 15 min — OTP login still works).
 
 **IP Whitelist only ever applies to ADMIN logins.** If the admin enables an IP
 whitelist (Security → IP Whitelist in the panel), it restricts the admin web panel
@@ -202,8 +202,9 @@ the admin can make it mandatory per role.
 
 | Limiter | Limit | Applies to |
 |---|---|---|
-| Auth | 10 / 15 min per IP (`AUTH_RATE_LIMIT`) | login, OTP, 2FA step, password/PIN reset |
-| General API | 120 / min per logged-in user, else IP (`API_RATE_LIMIT`) | everything else by default |
+| Auth | 30 **failed** attempts / 15 min per IP (`AUTH_RATE_LIMIT`); 10 wrong passwords lock that account 15 min | login, OTP check, 2FA step, password/PIN reset |
+| OTP sending | 5 / 15 min per phone number (`OTP_SEND_LIMIT`) and 30 / 15 min per IP (`OTP_SEND_IP_LIMIT`), plus a 45 s resend cooldown | `/auth/otp/request`, `/auth/password/reset-request`, `/auth/pin/reset-request` |
+| General API | 300 / min per logged-in user, else IP (`API_RATE_LIMIT`) | everything else by default |
 | Transactions | 20 / min per logged-in user (`TXN_RATE_LIMIT`) | recharge, BBPS pay, DMT transfer, AEPS |
 | Partner API | 300 / min per API token | `/api/v1` |
 
@@ -279,6 +280,12 @@ approves, the amount moves from **their** wallet to the requester (insufficient 
 ADMIN report: `GET /admin/payments?channel=GATEWAY|QR|BANK&from=&to=&user=&status=`.
 
 ---
+
+## Amounts
+
+Every money amount must be more than 0, at most ₹1,00,00,000 (lower per service) and have at
+most 2 decimal places (whole paise): `10.5` and `10.55` are fine, `10.555` gets `400`. Amounts
+are never rounded on the server.
 
 ## Recharge
 
@@ -739,14 +746,16 @@ Returns `{ transactions, total, page, pageSize, summary }` — `summary` has
 
 ### `GET /admin/transactions/export` — same filters, CSV download (max 5000 rows).
 
-### `POST /admin/transactions/:id/action`
+### `POST /admin/transactions/:id/action` (ADMIN only)
+Settling or refunding by hand moves money without the vendor's word, so managers can view
+their network's transactions and use `check-status`, but only the admin can act.
 `{ outcome: "SUCCESS" | "FAILED" | "REFUND", providerRefId?, remark? }`
 - SUCCESS / FAILED settle a PENDING transaction (FAILED refunds the user).
 - REFUND reverses a SUCCESS transaction: the user gets the full amount back; commission,
   cashback and referral reward are debited back from whoever received them; the provider's
   Wallet 1 float is credited back; status becomes REFUNDED.
 
-### `POST /admin/transactions/bulk-action` — `{ ids: string[] (≤500), outcome }`
+### `POST /admin/transactions/bulk-action` (ADMIN only) — `{ ids: string[] (≤500), outcome }`
 Applies the same outcome to each row independently. Returns `{ done, failures: [{ id, error }] }`.
 
 ### `POST /admin/transactions/send-to-api` (ADMIN only)

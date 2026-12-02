@@ -12,6 +12,7 @@ import { requirePinIfEnabled } from "../middleware/requirePin";
 import { PROVIDER_PUBLIC_SELECT, PROVIDER_ADMIN_SELECT } from "../utils/providerSelect";
 import { requestSource } from "../utils/requestSource";
 import { clientRefField, runOnce } from "../utils/idempotency";
+import { moneyAmount } from "../utils/money";
 
 export const rechargeRouter = Router();
 
@@ -20,7 +21,7 @@ rechargeRouter.use(authenticate);
 const rechargeSchema = z.object({
   operatorCode: z.string().min(2),
   mobileNumber: z.string().min(10).max(15),
-  amount: z.number().positive(),
+  amount: moneyAmount(),
   clientRef: clientRefField,
 });
 
@@ -550,7 +551,7 @@ const resolveSchema = z.object({
 
 rechargeRouter.post(
   "/:id/resolve",
-  authorize("ADMIN", "MASTER_DISTRIBUTOR", "DISTRIBUTOR"),
+  authorize("ADMIN"), // manual settlement is the admin's decision only (see adminTransactions)
   async (req, res) => {
     const parsed = resolveSchema.safeParse(req.body);
     if (!parsed.success) {

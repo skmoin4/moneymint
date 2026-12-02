@@ -47,11 +47,14 @@ Demo logins (only after `demo-data.mjs`): admin `9000000001`/`admin123`, MD `900
 Distributor `9000000003`, retailers `9000000011`–`14`, all `pass1234`.
 
 Checks before committing: `cd backend && npx tsc --noEmit && npm test` (+ `npm run test:contract` if an app API changed); `cd admin && npx tsc -b && npx oxlint && npx vite build`
-(oxlint has 2 known pre-existing warnings).
+(oxlint has 2 known pre-existing warnings). Before a release / after money-flow changes also run
+`backend/scripts/e2e-walkthrough.mjs` on a fresh database (setup in its header).
 
 Gotchas:
-- Login/OTP routes are rate limited (10 per 15 min per IP). Counters are in the `RateLimitHit` table, so a
-  restart no longer resets them: `DELETE FROM "RateLimitHit"` or start with `AUTH_RATE_LIMIT=1000` while testing.
+- Rate limits: failed logins 30 / 15 min per IP, 10 wrong passwords lock an account for 15 min (counted from
+  `ActivityLog` LOGIN_FAILED), OTP sends 5 per number / 30 per IP per 15 min, API 300 / user / min. Counters are in
+  the `RateLimitHit` table, so a restart doesn't reset them: `DELETE FROM "RateLimitHit"` (+ delete recent
+  LOGIN_FAILED rows) or start with `AUTH_RATE_LIMIT=1000 API_RATE_LIMIT=100000` while testing.
 - Two-factor login: if an admin has 2FA on in the local DB, login needs a code (secret only in the
   `totpSecret` column, encrypted) — reset with `UPDATE "User" SET "totpEnabled"=false, "totpSecret"=NULL`.
 - CORS: `CORS_ORIGIN` in `backend/.env` must list the panel origin (`http://localhost:5173`; use `localhost`, not `127.0.0.1`).
@@ -76,9 +79,11 @@ Gotchas:
    `SELECT (SELECT sum(CASE WHEN type='CREDIT' THEN amount ELSE -amount END) FROM "LedgerEntry"), (SELECT sum(balance) FROM "Wallet");`
    — the two numbers must be equal. Check it after any money-related change.
 2. Debit-then-check: decrement the wallet, then throw if the balance went negative (rolls back).
+   Amounts from requests use `moneyAmount()` (`utils/money.ts`): > 0, at most 2 decimals — never rounded.
 3. Settlement claims a transaction atomically (`updateMany where status='PENDING'`), so a
    provider reply, vendor callback, status check and admin action can never settle twice.
-   Same pattern for payment orders and balance-request approval.
+   Same pattern for refunds (SUCCESS → REFUNDED), payouts, payment orders and balance-request
+   approval. Settling/refunding by hand is ADMIN only.
 4. A vendor that may have received a request never gets it re-sent elsewhere: failover only
    on `ProviderDownError` (provably not delivered); timeouts/unknown replies stay PENDING.
 5. Refunds reverse everything from the ledger (commission chain, cashback, referral, vendor float).
@@ -178,6 +183,10 @@ Done (steps 1–4, plus admin redesign):
   (vendors as data: bank verification/penny-drop, payouts, AEPS switch, WhatsApp, email SMTP);
   penny-drop for DMT beneficiaries + payout accounts; Withdraw to Bank + admin Payouts page;
   AEPS page with fingerprint device (RD service); real WhatsApp/email sending (72 backend tests).
+- Pre-launch check (A) — `scripts/e2e-walkthrough.mjs` (whole platform through the API on a fresh DB,
+  23/23) + security review: fixed double refund (atomic claim), sub-paisa amounts (`utils/money.ts`),
+  manual settlement now admin-only, managers' message logs scoped, login/OTP limits (failures-only per IP,
+  per-account lock, per-number OTP limit); `tests/hardening.test.ts` (78 backend tests).
 - Step 5 — `app/` Flutter reference app (analyze clean, unit tests pass; end-to-end UI run and
   APK build were not finished — the owner then decided an external developer builds the app).
 

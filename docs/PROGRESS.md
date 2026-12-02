@@ -5,6 +5,41 @@ and what the owner must do. Update together with "Current status" in `CLAUDE.md`
 
 ---
 
+## 2026-12-02 — Pre-launch check (A): end-to-end walkthrough + security review
+
+- **Walkthrough script** `backend/scripts/e2e-walkthrough.mjs` (setup in its header): on a fresh database it
+  drives the whole platform through the public API — admin → MD → distributor → retailers, commission
+  packs, money down the chain, KYC, an HTTP recharge vendor (success, failure, pending → callback
+  success/failure, pending → admin status check, pending → background poller), admin refund with
+  commission reversal, BBPS, DMT with penny-drop, AEPS with a fingerprint PID, payouts with approval,
+  Razorpay checkout + webhooks (stand-in), balance request, complaint, partner API with signed callback,
+  reports per role, network isolation, suspension. Ledger = wallets checked after every step: **23/23**.
+- **Bugs found and fixed:**
+  - **Double refund:** the same SUCCESS transaction refunded six times when the refund was sent six
+    times at once (double click / two admins). Refund now claims SUCCESS → REFUNDED atomically first.
+  - **Sub-paisa amounts:** ₹0.005 / ₹10.555 were accepted and rounded differently in wallet and ledger
+    (4 paise mismatch); ₹0.001 became a ₹0 recharge; huge amounts gave a 500. All amounts now must be
+    > 0, ≤ ₹1 crore (lower per service) and have at most 2 decimals (`utils/money.ts`), else 400.
+  - **Managers could settle by hand:** a distributor/MD could mark its network's pending transactions
+    failed (refund) or refund successful ones — fraud risk. Manual action / bulk action / resolve are now
+    ADMIN only; managers still view and use "Check status" (panel hides the buttons for them).
+  - **Message logs leak:** distributors/MDs saw every WhatsApp/email log on the platform; now only their
+    own network's. WhatsApp logs mask OTPs with a live provider (like SMS).
+  - **Login limits:** per-IP limit counted successful logins too (thousands of retailers share one
+    mobile-carrier IP) → now only failures count (30 / 15 min per IP); each account locks for 15 min after
+    10 wrong passwords (OTP login still works); OTP sends limited per number (5) and per IP (30) per
+    15 min; unknown numbers take as long as real ones (no account discovery by timing). General API
+    limit raised to 300 requests / user / minute (busy admin panel).
+  - Auth reads the role from the database on every request (not the token); JWT algorithm pinned.
+- **Checked and fine:** every route's role guard (probe of all GET routes per role), cross-user access to
+  KYC files, remitters/beneficiaries, payout accounts, complaints, transactions, callbacks (all 403/404);
+  20 parallel recharges with balance for 2 → 2 accepted; same clientRef ×10 → one transaction; parallel
+  payouts beyond balance refused; parallel balance-request approvals → one credit; CSV formula injection
+  escaped; password change/reset ends other sessions; CORS/helmet; production config checks.
+- **Panel walk:** every menu page for admin / MD / distributor / retailer (106 pages): no console errors,
+  no failed API calls.
+- Tests: backend 78/78 (new `tests/hardening.test.ts`), app contract 50/50, panel build + lint clean.
+
 ## 2026-12-02 — Step 8: remaining gaps (downline users, penny-drop, payouts, AEPS device, WhatsApp/email)
 
 - **8a Users list:** `GET /users?scope=downline` — everyone below the caller (admin: all users), filters

@@ -35,6 +35,8 @@ const env = {
   AUTH_RATE_LIMIT: "100000",
   API_RATE_LIMIT: "100000",
   TXN_RATE_LIMIT: "100000",
+  OTP_SEND_LIMIT: "100000",
+  OTP_SEND_IP_LIMIT: "100000",
   ALLOW_PRIVATE_CALLBACKS: "false",
   UPLOAD_DIR: path.join(here, ".uploads"),
   ENABLE_MOCK_PAYMENTS: "true",

@@ -145,6 +145,7 @@ APP_MODE=staging
 ENABLE_MOCK_PAYMENTS=true      # "Pay" completes without Razorpay
 DEV_FIXED_OTP=246810           # every OTP is this code (SMS not needed)
 AUTH_RATE_LIMIT=200
+OTP_SEND_LIMIT=100              # testers request many OTPs for the same number
 ```
 
 Then `./deploy/deploy.sh --no-pull && ./deploy/staging-data.sh` — loads simulated vendors,

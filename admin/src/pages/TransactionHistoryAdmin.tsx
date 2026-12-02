@@ -296,17 +296,20 @@ export function TransactionHistoryAdmin() {
         </div>
       </form>
 
-      <div className="mb-2 rounded-sm border border-ink-200 bg-white px-4 py-3">
-        <BulkActionBar
-          selectedIds={[...selected]}
-          providers={providers}
-          canSendToApi={isAdmin}
-          onDone={(m) => {
-            setMessage(m);
-            load();
-          }}
-        />
-      </div>
+      {/* Settling / refunding by hand and re-sending to another API are admin-only. */}
+      {isAdmin && (
+        <div className="mb-2 rounded-sm border border-ink-200 bg-white px-4 py-3">
+          <BulkActionBar
+            selectedIds={[...selected]}
+            providers={providers}
+            canSendToApi={isAdmin}
+            onDone={(m) => {
+              setMessage(m);
+              load();
+            }}
+          />
+        </div>
+      )}
 
       {message && (
         <div className="mb-2 flex items-center justify-between rounded-sm bg-row-success px-3 py-2 text-[12.5px] text-[#3c763d]">
@@ -341,17 +344,20 @@ export function TransactionHistoryAdmin() {
           <TxnTable
             transactions={rows}
             offset={applied.disablePaging ? 0 : (page - 1) * PAGE_SIZE}
-            selected={selected}
-            onToggle={(id) =>
-              setSelected((s) => {
-                const next = new Set(s);
-                if (next.has(id)) next.delete(id);
-                else next.add(id);
-                return next;
-              })
+            selected={isAdmin ? selected : undefined}
+            onToggle={
+              isAdmin
+                ? (id) =>
+                  setSelected((s) => {
+                    const next = new Set(s);
+                    if (next.has(id)) next.delete(id);
+                    else next.add(id);
+                    return next;
+                  })
+                : undefined
             }
             onToggleAll={(checked) => setSelected(checked ? new Set(rows.map((r) => r.id)) : new Set())}
-            onAction={setActing}
+            onAction={isAdmin ? setActing : undefined}
             onResponse={setViewing}
             showApiBalance={isAdmin}
           />

@@ -7,6 +7,7 @@ import { transactionLimiter } from "../middleware/rateLimiters";
 import { requirePinIfEnabled } from "../middleware/requirePin";
 import { requestSource } from "../utils/requestSource";
 import { clientRefField, runOnce } from "../utils/idempotency";
+import { moneyAmount } from "../utils/money";
 
 export const bbpsRouter = Router();
 
@@ -29,7 +30,7 @@ bbpsRouter.post("/fetch-bill", async (req, res) => {
 const paySchema = z.object({
   operatorCode: z.string().min(2),
   consumerNumber: z.string().min(3).max(30),
-  amount: z.number().positive(),
+  amount: moneyAmount(),
   clientRef: clientRefField,
 });
 

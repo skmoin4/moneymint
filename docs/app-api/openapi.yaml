@@ -498,7 +498,7 @@ paths:
         required: true
         content:
           application/json:
-            schema: { type: object, required: [amount], properties: { amount: { type: number, example: 500 } } }
+            schema: { type: object, required: [amount], properties: { amount: { type: number, exclusiveMinimum: 0, multipleOf: 0.01, example: 500 } } }
       responses:
         "201":
           description: Order created — open checkout with `checkout`
@@ -680,7 +680,7 @@ paths:
               properties:
                 operatorCode: { type: string, example: JIO }
                 mobileNumber: { type: string, minLength: 10, maxLength: 15, description: Mobile / subscriber / account number }
-                amount: { type: number, example: 299 }
+                amount: { type: number, exclusiveMinimum: 0, multipleOf: 0.01, example: 299 }
                 pin: { type: string, description: "Required when /auth/pin/status says pinEnabled" }
                 clientRef: { type: string, minLength: 8, maxLength: 64, pattern: "^[A-Za-z0-9_.-]+$", description: "Recommended. A new UUID per payment; reuse it when retrying the same payment — a repeat returns the original transaction (200, duplicate: true) instead of charging twice." }
       responses:
@@ -797,7 +797,7 @@ paths:
               properties:
                 operatorCode: { type: string }
                 consumerNumber: { type: string, minLength: 3, maxLength: 30 }
-                amount: { type: number }
+                amount: { type: number, exclusiveMinimum: 0, multipleOf: 0.01 }
                 pin: { type: string }
                 clientRef: { type: string, minLength: 8, maxLength: 64, pattern: "^[A-Za-z0-9_.-]+$", description: "Recommended. A new UUID per payment; reuse it when retrying the same payment — a repeat returns the original transaction (200, duplicate: true) instead of charging twice." }
       responses:
@@ -970,7 +970,7 @@ paths:
               properties:
                 remitterId: { type: string }
                 beneficiaryId: { type: string }
-                amount: { type: number }
+                amount: { type: number, exclusiveMinimum: 0, multipleOf: 0.01 }
                 mode: { type: string, enum: [IMPS, NEFT] }
                 pin: { type: string }
                 clientRef: { type: string, minLength: 8, maxLength: 64, pattern: "^[A-Za-z0-9_.-]+$", description: "Recommended. A new UUID per payment; reuse it when retrying the same payment — a repeat returns the original transaction (200, duplicate: true) instead of charging twice." }
@@ -1033,7 +1033,7 @@ paths:
                 latitude: { type: number }
                 longitude: { type: number }
                 clientRef: { type: string, minLength: 8, maxLength: 64, description: New per operation; reuse on retry }
-                amount: { type: number }
+                amount: { type: number, exclusiveMinimum: 0, multipleOf: 0.01 }
                 pin: { type: string }
       responses:
         "201":
@@ -1240,7 +1240,7 @@ paths:
               required: [accountId, amount]
               properties:
                 accountId: { type: string }
-                amount: { type: number }
+                amount: { type: number, exclusiveMinimum: 0, multipleOf: 0.01 }
                 mode: { type: string, enum: [IMPS, NEFT], default: IMPS }
                 pin: { type: string, description: "Required when /auth/pin/status says pinEnabled" }
                 clientRef: { type: string, minLength: 8, maxLength: 64 }
@@ -1562,7 +1562,7 @@ paths:
               type: object
               required: [amount, utrNumber]
               properties:
-                amount: { type: number }
+                amount: { type: number, exclusiveMinimum: 0, multipleOf: 0.01 }
                 utrNumber: { type: string, minLength: 4, maxLength: 40 }
                 bankAccountId: { type: string, description: One of GET /bank-accounts }
                 paymentMode: { type: string }
@@ -1940,7 +1940,7 @@ components:
       type: object
       properties:
         id: { type: string }
-        amount: { type: number }
+        amount: { type: number, exclusiveMinimum: 0, multipleOf: 0.01 }
         fee: { type: number }
         mode: { type: string }
         status: { type: string, enum: [REQUESTED, PROCESSING, SUCCESS, FAILED, REJECTED] }

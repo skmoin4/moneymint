@@ -1,4 +1,4 @@
-import { Router } from "express";
+import { Router, type Request } from "express";
 import { z } from "zod";
 import { prisma } from "../config/prisma";
 import { authenticate, authorize } from "../middleware/auth";
@@ -92,12 +92,22 @@ broadcastRouter.post("/notification", canBroadcast, async (req, res) => {
   res.json({ sent: recipients.length });
 });
 
+/** Admin sees every message; a manager only those sent to itself or its downline. */
+async function logScope(req: Request) {
+  if (req.user!.role === "ADMIN") return null;
+  const ids = [req.user!.userId, ...(await getDescendantUserIds(req.user!.userId))];
+  const users = await prisma.user.findMany({ where: { id: { in: ids } }, select: { phone: true, email: true } });
+  return { phones: users.map((u) => u.phone), emails: users.map((u) => u.email).filter((e): e is string => Boolean(e)) };
+}
+
 broadcastRouter.get("/whatsapp-logs", canBroadcast, async (req, res) => {
   const page = Math.max(1, Number(req.query.page) || 1);
   const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize) || 25));
+  const scope = await logScope(req);
+  const where = scope ? { toPhone: { in: scope.phones } } : {};
   const [logs, total] = await Promise.all([
-    prisma.whatsappLog.findMany({ orderBy: { createdAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
-    prisma.whatsappLog.count(),
+    prisma.whatsappLog.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
+    prisma.whatsappLog.count({ where }),
   ]);
   res.json({ logs, total, page, pageSize });
 });
@@ -105,9 +115,11 @@ broadcastRouter.get("/whatsapp-logs", canBroadcast, async (req, res) => {
 broadcastRouter.get("/email-logs", canBroadcast, async (req, res) => {
   const page = Math.max(1, Number(req.query.page) || 1);
   const pageSize = Math.min(100, Math.max(1, Number(req.query.pageSize) || 25));
+  const scope = await logScope(req);
+  const where = scope ? { toEmail: { in: scope.emails } } : {};
   const [logs, total] = await Promise.all([
-    prisma.emailLog.findMany({ orderBy: { createdAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
-    prisma.emailLog.count(),
+    prisma.emailLog.findMany({ where, orderBy: { createdAt: "desc" }, skip: (page - 1) * pageSize, take: pageSize }),
+    prisma.emailLog.count({ where }),
   ]);
   res.json({ logs, total, page, pageSize });
 });

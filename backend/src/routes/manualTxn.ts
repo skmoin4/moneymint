@@ -4,6 +4,7 @@ import { prisma } from "../config/prisma";
 import { authenticate, authorize } from "../middleware/auth";
 import { HttpError } from "../utils/httpError";
 import { settleTransaction } from "../services/transactionEngine";
+import { moneyAmount } from "../utils/money";
 
 export const manualTxnRouter = Router();
 
@@ -13,7 +14,7 @@ const singleSchema = z.object({
   userId: z.string().uuid(),
   operatorCode: z.string().min(2),
   identifier: z.string().min(3).max(20),
-  amount: z.number().positive(),
+  amount: moneyAmount(),
   outcome: z.enum(["SUCCESS", "FAILED"]),
   remark: z.string().optional(),
 });

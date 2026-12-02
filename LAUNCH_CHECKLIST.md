@@ -116,6 +116,9 @@ auto-approve). What is left is the vendor account:
 - ⬜ **Turn on two-factor login for every admin account** (panel → Login Security), save the
   recovery codes somewhere safe, then tick "Admin" under "Require two-factor login" (and
   Master Distributor / Distributor if wanted). Built in Step 6e.
+- ⬜ **Run the end-to-end walkthrough on the test server before launch** —
+  `backend/scripts/e2e-walkthrough.mjs` (setup in its header; needs a fresh database). Last run
+  2026-12-02: 23/23, ledger = wallets.
 - ⬜ **Run the test suite on every change** — `cd backend && npm test` (separate
   `moneymint_test` database); GitHub runs it automatically (`.github/workflows/ci.yml`).
 - 🟡 **Known dependency warning** — `npm audit` reports a ReDoS in `effect`, used only by the

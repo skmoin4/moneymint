@@ -3,6 +3,7 @@ import { z } from "zod";
 import { prisma } from "../config/prisma";
 import { authenticate, authorize } from "../middleware/auth";
 import { HttpError } from "../utils/httpError";
+import { moneyAmount } from "../utils/money";
 
 export const plansRouter = Router();
 
@@ -36,7 +37,7 @@ plansRouter.get("/all", authorize("ADMIN"), async (_req, res) => {
 
 const upsertPlanSchema = z.object({
   operatorId: z.string().uuid(),
-  amount: z.number().positive(),
+  amount: moneyAmount(),
   validity: z.string().optional(),
   data: z.string().optional(),
   talktime: z.string().optional(),

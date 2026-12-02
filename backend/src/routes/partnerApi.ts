@@ -9,6 +9,7 @@ import { initiateRecharge } from "../services/rechargeService";
 import { fetchBillAmount, payBill } from "../services/billPaymentService";
 import { checkPendingTransaction } from "../services/transactionEngine";
 import { partnerView } from "../services/partnerCallbacks";
+import { moneyAmountCoerced } from "../utils/money";
 
 /**
  * Partner (API user) API — what B2B clients' servers call. Every endpoint accepts GET
@@ -138,7 +139,7 @@ route("/operators", async (_req, res) => {
 
 const rechargeSchema = z.object({
   number: z.string().regex(/^\d{6,20}$/, "digits only"),
-  amount: z.coerce.number().positive().max(100000),
+  amount: moneyAmountCoerced(100000),
   operator: z.string().min(2).max(30),
   client_ref: clientRef,
 });
@@ -174,7 +175,7 @@ route("/bill/fetch", async (req, res) => {
 });
 
 const billPaySchema = billFetchSchema.extend({
-  amount: z.coerce.number().positive().max(200000),
+  amount: moneyAmountCoerced(200000),
   client_ref: clientRef,
 });
 

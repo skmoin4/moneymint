@@ -15,6 +15,7 @@ import {
 import { IFSC_RE, bankVerifySettings } from "../services/bankVerify";
 import { transactionLimiter } from "../middleware/rateLimiters";
 import { requirePinIfEnabled } from "../middleware/requirePin";
+import { moneyAmount } from "../utils/money";
 
 export const dmtRouter = Router();
 
@@ -106,7 +107,7 @@ dmtRouter.get("/bank-verification", async (_req, res) => {
 const transferSchema = z.object({
   remitterId: z.string().uuid(),
   beneficiaryId: z.string().uuid(),
-  amount: z.number().positive(),
+  amount: moneyAmount(),
   mode: z.enum(["IMPS", "NEFT"]),
   clientRef: clientRefField,
 });

@@ -43,8 +43,10 @@ export async function sendWhatsapp(phone: string, purpose: SmsPurpose, vars: Rec
   const content = (await prisma.smsTemplate.findUnique({ where: { purpose } }))?.content ?? SMS_PURPOSES[purpose].content;
   const message = renderMessage(content, vars);
   const tpl = templateFor(s.config.templates, purpose);
+  // As with SMS: with a live provider, OTPs are never kept readable in the log.
+  const logged = purpose.endsWith("_OTP") && s.mode === "HTTP" && vars.otp !== undefined ? renderMessage(content, { ...vars, otp: "******" }) : message;
   const log = (data: { status: string; provider: string; error?: string; httpStatus?: number; providerMessageId?: string | null }) =>
-    prisma.whatsappLog.create({ data: { toPhone: phone, message, purpose, template: tpl?.name ?? null, ...data } }).catch(() => null);
+    prisma.whatsappLog.create({ data: { toPhone: phone, message: logged, purpose, template: tpl?.name ?? null, ...data } }).catch(() => null);
 
   if (s.mode === "OFF") {
     await log({ status: "SKIPPED", provider: "none", error: "WhatsApp is off" });
