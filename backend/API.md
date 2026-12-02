@@ -375,17 +375,60 @@ beneficiaries under them, then transfer.
 - `POST /dmt/remitters` — `{ "name", "mobileNumber" }`
 - `POST /dmt/remitters/:id/verify` — marks the remitter KYC-verified (mock)
 - `GET /dmt/remitters/:id/beneficiaries`
-- `POST /dmt/remitters/:id/beneficiaries` — `{ "name", "accountNumber", "ifsc", "bankName" }`
+- `POST /dmt/remitters/:id/beneficiaries` — `{ "name", "accountNumber" (6-18 digits), "ifsc" (SBIN0001234 format), "bankName", "verify"?: true }`
+  — with `verify: true` the account is checked at the bank first (penny-drop, fee below).
+- `POST /dmt/remitters/:id/beneficiaries/:bid/verify` — penny-drop check of a saved beneficiary →
+  `{ beneficiary: { verified, verifiedName, nameScore, ... }, fee }`. Fee is debited from the wallet
+  (ledger `BANK_VERIFICATION`) and refunded automatically when the vendor gives no answer.
+- `GET /dmt/bank-verification` — `{ available, fee, requiredForTransfer }`
 - `POST /dmt/transfer` — `{ "remitterId", "beneficiaryId", "amount", "mode": "IMPS" | "NEFT" }` → `201 { "transaction": {...} }`
+  Errors: `BENEFICIARY_INVALID` (bank said the account does not exist), `BENEFICIARY_NOT_VERIFIED`
+  (admin turned on "money transfer only to verified accounts").
 
 ---
 
-## AEPS
+## AEPS (fingerprint device / RD service)
 
-- `POST /aeps/withdrawal` — `{ "aadhaarNumber" (12 digits), "bankName", "amount" (max 10000) }`
-- `POST /aeps/balance-enquiry` — `{ "aadhaarNumber", "bankName" }`
+The customer's fingerprint is captured on the retailer's device by the device maker's RD
+service (Mantra, Morpho/IDEMIA, Startek…, on `127.0.0.1:11100-11120`, HTTP methods
+`RDSERVICE` / `CAPTURE` with the `pidOptions` XML from `/aeps/config`). The encrypted PID XML
+goes to us unchanged; the Aadhaar number is never stored (only the last 4 digits).
 
-Both return `201 { "transaction": {...} }`.
+- `GET /aeps/config` — `{ available, outletActive, minWithdrawal, maxWithdrawal, pidOptions }`
+- `GET /aeps/banks` — `{ banks: [{ iin, name }] }`
+- `POST /aeps/withdrawal` — `{ aadhaarNumber, bankIin, bankName?, customerMobile, pidData, amount, clientRef?, latitude?, longitude? }`
+- `POST /aeps/balance-enquiry`, `POST /aeps/mini-statement` — same without `amount`
+- → `201 { transaction, receipt: { rrn, balance, statement, bankName, message } }`. A successful
+  cash withdrawal **credits** the retailer's wallet (they hand over cash) plus commission;
+  `PENDING` is checked automatically. `BIOMETRIC_CAPTURE_FAILED` = bad/empty PID.
+- `PUT /aeps/outlets/:userId` (ADMIN) — `{ outletId }` from the AEPS switch's onboarding.
+
+## Withdraw to bank (payouts)
+
+- `GET /payouts/config` — fee, limits, approval rule, KYC/verification requirements
+- `GET|POST /payouts/accounts`, `DELETE /payouts/accounts/:id` — own bank accounts (max 3;
+  penny-drop checked when available, name compared with KYC)
+- `POST /payouts` — `{ accountId, amount, mode: IMPS|NEFT, clientRef, pin? }` → `{ payout }` with
+  status `REQUESTED` (waiting for admin approval), `PROCESSING`, `SUCCESS` (UTR) or `FAILED`
+  (refunded). Amount + fee are debited at once (ledger `PAYOUT`, `PAYOUT_FEE`).
+- `GET /payouts` — own history
+- Admin: `GET /admin/payouts` (managers: their network, read-only), `POST /admin/payouts/:id/approve|reject|check-status|mark`
+- Vendor webhook: `/callback/payout/:token` (URL shown on Integrations → Payouts).
+
+## Integrations (ADMIN) — `/admin/integrations/:kind`
+
+`kind` = `bank_verify`, `payout`, `aeps`, `whatsapp`, `email`. `GET` returns
+`{ mode, name, apiKeyHint, hasApiKey, hasApiSecret, config, modes }` (secrets never returned);
+`PUT { mode, name, apiKey?, apiSecret?, config }` (empty secret = keep). Test mode is refused on
+a live server. Extra: `POST /bank_verify/test`, `POST /whatsapp/test { phone, purpose }`,
+`POST /email/test { to }`, `GET /whatsapp/logs`, `GET /email/logs`.
+
+- **WhatsApp**: any HTTP provider (Meta Cloud API, Gupshup, Interakt…). Each message type
+  (same types as SMS) maps to a Meta-approved template (`TYPE=template:language`); the variables
+  are those of the SMS text, in order (`{var1}`…, `{params_json}`, `{params_meta}`). Types listed in
+  "send automatically" go out on WhatsApp next to the SMS. Broadcasts use `ANNOUNCEMENT`.
+- **Email**: any SMTP service (SES, Zoho, SendGrid…); password is the write-only secret.
+  Optional email copy of every in-app notification to users who have an email.
 
 ---
 
@@ -662,6 +705,13 @@ status URL `http://localhost:4100/api/status?member_id={memberid}&token={apikey}
 callback params `txnid` / `status` / `opref` / `vendor_txid`. Then restart the fake vendor
 with `FAKE_VENDOR_CALLBACK="<callback URL shown on the page>"`.
 
+## Users list (MASTER_DISTRIBUTOR/DISTRIBUTOR/ADMIN)
+
+`GET /users?scope=downline|direct&role=&status=&parentId=&search=&page=&pageSize=` —
+`scope=downline` (default in the panel) lists everyone below the caller (admin: everyone);
+each row has `parent`, `directUsers`, `isDirect`, `kycStatus`, `twoFactorEnabled`. Without
+`page` the old unpaged array shape is returned.
+
 ## Users: status (MASTER_DISTRIBUTOR/DISTRIBUTOR/ADMIN)
 
 `PATCH /users/:id/status` `{ status: ACTIVE | INACTIVE | SUSPENDED }` for anyone in the
@@ -740,8 +790,8 @@ the comment at its top for the gateway settings and the env vars to start the ba
 
 - **No refresh-token flow** — the JWT is long-lived (7 days) with no silent-refresh
   endpoint; the app should just re-prompt login on expiry.
-- **WhatsApp/Email are simulated** — logged to `WhatsappLog`/`EmailLog`, not sent.
-  SMS goes through the gateway configured under Admin → SMS & Push (Test mode = log only).
+- WhatsApp / email / SMS go out through the providers set up under Admin → Integrations and
+  SMS & Push; each has a Test mode that only logs (`WhatsappLog`, `EmailLog`, `SmsLog`).
 - **Static content pages are intentionally NOT a backend concern** — Privacy Policy,
   Refund Policy, T&C, User Agreement, About Us, Contact Us info, and in-app language
   switching are hardcoded in the Flutter app by design decision, not an oversight.

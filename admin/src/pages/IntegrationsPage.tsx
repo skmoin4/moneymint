@@ -4,7 +4,9 @@ import { PageHeader } from "../components/ui/PageHeader";
 import { Panel } from "../components/ui/Card";
 import { Button } from "../components/ui/Button";
 import { compactInputClasses } from "../components/ui/FormField";
-import { errorText } from "../components/txn/types";
+import { errorText, formatStamp } from "../components/txn/types";
+import { Badge } from "../components/ui/Badge";
+import { Table, THead, Th, Td, Tr } from "../components/ui/Table";
 import { IntegrationForm, type KindDef } from "../components/integrations/IntegrationForm";
 
 function BankTest() {
@@ -156,7 +158,181 @@ const AEPS: KindDef = {
   apiSecretLabel: "API secret",
 };
 
-const KINDS: KindDef[] = [BANK_VERIFY, PAYOUT, AEPS];
+interface MsgLog {
+  id: string;
+  toPhone?: string;
+  toEmail?: string;
+  subject?: string;
+  message: string;
+  purpose?: string | null;
+  template?: string | null;
+  status: string;
+  error: string | null;
+  createdAt: string;
+}
+
+function MessageLogs({ kind, tick }: { kind: "whatsapp" | "email"; tick: number }) {
+  const [logs, setLogs] = useState<MsgLog[] | null>(null);
+  useEffect(() => {
+    api.get(`/admin/integrations/${kind}/logs`).then((r) => setLogs(r.data.logs));
+  }, [kind, tick]);
+  if (!logs) return null;
+  return (
+    <Panel title="Recent messages" bodyClassName="">
+      <Table className="border-0">
+        <THead>
+          <Th>Time</Th>
+          <Th>To</Th>
+          <Th>{kind === "email" ? "Subject" : "Type / template"}</Th>
+          <Th>Message</Th>
+          <Th>Status</Th>
+        </THead>
+        <tbody>
+          {logs.length === 0 && (
+            <Tr>
+              <Td colSpan={5} className="py-6 text-center text-ink-400">
+                Nothing sent yet.
+              </Td>
+            </Tr>
+          )}
+          {logs.map((l) => (
+            <Tr key={l.id}>
+              <Td className="whitespace-nowrap">{formatStamp(l.createdAt)}</Td>
+              <Td>{l.toPhone ?? l.toEmail}</Td>
+              <Td className="text-[12px]">{kind === "email" ? l.subject : `${l.purpose ?? "-"}${l.template ? ` · ${l.template}` : ""}`}</Td>
+              <Td className="max-w-[360px] truncate text-[12px]" title={l.message}>
+                {l.message}
+              </Td>
+              <Td>
+                <Badge variant={l.status === "SENT" ? "success" : l.status === "FAILED" ? "danger" : "neutral"}>{l.status}</Badge>
+                {l.error && <div className="text-[11.5px] text-ink-500">{l.error}</div>}
+              </Td>
+            </Tr>
+          ))}
+        </tbody>
+      </Table>
+    </Panel>
+  );
+}
+
+const PURPOSES = ["ANNOUNCEMENT", "TRANSACTION_SUCCESS", "TRANSACTION_FAILED", "WALLET_TOPUP", "BALANCE_REQUEST_APPROVED", "LOGIN_OTP", "PASSWORD_RESET_OTP", "PIN_RESET_OTP"];
+
+function WhatsappTest() {
+  const [f, setF] = useState({ phone: "", purpose: "ANNOUNCEMENT" });
+  const [out, setOut] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+  async function run(e: FormEvent) {
+    e.preventDefault();
+    setOut(null);
+    try {
+      const r = await api.post("/admin/integrations/whatsapp/test", f);
+      setOut(r.data.ok ? "Sent." : `Not sent: ${r.data.log?.error ?? "unknown error"}`);
+    } catch (err) {
+      setOut(errorText(err));
+    }
+    setTick((t) => t + 1);
+  }
+  return (
+    <>
+      <Panel title="Send a test message (sample values)">
+        <form onSubmit={run} className="flex flex-wrap items-center gap-2">
+          <input value={f.phone} onChange={(e) => setF({ ...f, phone: e.target.value.replace(/\D/g, "").slice(0, 10) })} placeholder="Mobile number" className={`${compactInputClasses} w-40`} required />
+          <select value={f.purpose} onChange={(e) => setF({ ...f, purpose: e.target.value })} className={`${compactInputClasses} w-56`}>
+            {PURPOSES.map((p) => (
+              <option key={p}>{p}</option>
+            ))}
+          </select>
+          <Button type="submit" size="sm">
+            Send test
+          </Button>
+        </form>
+        {out && <div className="mt-2 text-[13px]">{out}</div>}
+      </Panel>
+      <MessageLogs kind="whatsapp" tick={tick} />
+    </>
+  );
+}
+
+function EmailTest() {
+  const [to, setTo] = useState("");
+  const [out, setOut] = useState<string | null>(null);
+  const [tick, setTick] = useState(0);
+  async function run(e: FormEvent) {
+    e.preventDefault();
+    setOut(null);
+    try {
+      const r = await api.post("/admin/integrations/email/test", { to });
+      setOut(r.data.ok ? "Sent — check the inbox (and spam folder)." : `Not sent: ${r.data.log?.error ?? "unknown error"}`);
+    } catch (err) {
+      setOut(errorText(err));
+    }
+    setTick((t) => t + 1);
+  }
+  return (
+    <>
+      <Panel title="Send a test email">
+        <form onSubmit={run} className="flex flex-wrap items-center gap-2">
+          <input type="email" value={to} onChange={(e) => setTo(e.target.value)} placeholder="you@example.com" className={`${compactInputClasses} w-64`} required />
+          <Button type="submit" size="sm">
+            Send test
+          </Button>
+        </form>
+        {out && <div className="mt-2 text-[13px]">{out}</div>}
+      </Panel>
+      <MessageLogs kind="email" tick={tick} />
+    </>
+  );
+}
+
+const WHATSAPP: KindDef = {
+  kind: "WHATSAPP",
+  title: "WhatsApp",
+  description: (
+    <>
+      WhatsApp Business messages through any provider's API — Meta WhatsApp Cloud API, Gupshup, Interakt, AiSensy, Wati. Messages we start must use templates approved by Meta: create one per message type at the provider (same variables, same
+      order as the SMS text on the SMS &amp; Push page), then map them below. Broadcasts use ANNOUNCEMENT.
+    </>
+  ),
+  modeLabels: { OFF: "Off", MOCK: "Test mode (log only)", HTTP: "Live — HTTP provider" },
+  fields: [
+    { key: "templates", label: "Approved templates (one per line: TYPE=template_name:language)", type: "textarea", modes: ["HTTP"], hint: "e.g. ANNOUNCEMENT=announcement:en · TRANSACTION_SUCCESS=txn_success:en_US" },
+    { key: "autoPurposes", label: "Also send on WhatsApp automatically (comma separated)", type: "text", hint: "Message types sent with the SMS, e.g. TRANSACTION_SUCCESS,TRANSACTION_FAILED,WALLET_TOPUP" },
+  ],
+  calls: [
+    {
+      key: "send",
+      title: "Send template message",
+      placeholders: "{mobile} (91…) {mobile10} {template} {language} {var1}…{var9} {params_json} {params_meta} {message} {apikey}",
+      extra: [{ key: "messageIdField", label: "Message id field", placeholder: "messages.0.id" }],
+    },
+  ],
+  apiKeyLabel: "Access token / API key",
+  apiSecretLabel: "API secret (if used)",
+  test: <WhatsappTest />,
+};
+
+const EMAIL: KindDef = {
+  kind: "EMAIL",
+  title: "Email (SMTP)",
+  description: "Emails (broadcasts, and optionally a copy of every notification) through any SMTP service — Amazon SES, Zoho Mail, SendGrid, Brevo, Google Workspace. Use a sender domain with SPF/DKIM set up, or mail lands in spam.",
+  modeLabels: { OFF: "Off", MOCK: "Test mode (log only)", SMTP: "Live — SMTP server" },
+  httpModes: ["SMTP"],
+  apiKeyLabel: "",
+  apiSecretLabel: "SMTP password",
+  fields: [
+    { key: "host", label: "SMTP host", type: "text", modes: ["SMTP"], hint: "e.g. email-smtp.ap-south-1.amazonaws.com, smtp.zoho.in" },
+    { key: "port", label: "Port", type: "number", modes: ["SMTP"], hint: "587 (STARTTLS) or 465 (SSL)" },
+    { key: "secure", label: "SSL from the start (port 465)", type: "checkbox", modes: ["SMTP"] },
+    { key: "username", label: "SMTP username", type: "text", modes: ["SMTP"] },
+    { key: "fromAddress", label: "From address", type: "text", modes: ["SMTP"], hint: "e.g. no-reply@yourdomain.in" },
+    { key: "fromName", label: "From name", type: "text", modes: ["SMTP"] },
+    { key: "copyNotifications", label: "Email a copy of every notification to users who have an email", type: "checkbox", hint: "Transactions, top-ups, payouts, complaints, KYC…" },
+  ],
+  calls: [],
+  test: <EmailTest />,
+};
+
+const KINDS: KindDef[] = [BANK_VERIFY, PAYOUT, AEPS, WHATSAPP, EMAIL];
 
 export function IntegrationsPage() {
   const [tab, setTab] = useState(KINDS[0].kind);

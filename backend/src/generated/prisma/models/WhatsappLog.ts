@@ -20,8 +20,18 @@ export type WhatsappLogModel = runtime.Types.Result.DefaultSelection<Prisma.$Wha
 
 export type AggregateWhatsappLog = {
   _count: WhatsappLogCountAggregateOutputType | null
+  _avg: WhatsappLogAvgAggregateOutputType | null
+  _sum: WhatsappLogSumAggregateOutputType | null
   _min: WhatsappLogMinAggregateOutputType | null
   _max: WhatsappLogMaxAggregateOutputType | null
+}
+
+export type WhatsappLogAvgAggregateOutputType = {
+  httpStatus: number | null
+}
+
+export type WhatsappLogSumAggregateOutputType = {
+  httpStatus: number | null
 }
 
 export type WhatsappLogMinAggregateOutputType = {
@@ -30,6 +40,11 @@ export type WhatsappLogMinAggregateOutputType = {
   message: string | null
   status: string | null
   provider: string | null
+  purpose: string | null
+  template: string | null
+  providerMessageId: string | null
+  httpStatus: number | null
+  error: string | null
   createdAt: Date | null
 }
 
@@ -39,6 +54,11 @@ export type WhatsappLogMaxAggregateOutputType = {
   message: string | null
   status: string | null
   provider: string | null
+  purpose: string | null
+  template: string | null
+  providerMessageId: string | null
+  httpStatus: number | null
+  error: string | null
   createdAt: Date | null
 }
 
@@ -48,10 +68,23 @@ export type WhatsappLogCountAggregateOutputType = {
   message: number
   status: number
   provider: number
+  purpose: number
+  template: number
+  providerMessageId: number
+  httpStatus: number
+  error: number
   createdAt: number
   _all: number
 }
 
+
+export type WhatsappLogAvgAggregateInputType = {
+  httpStatus?: true
+}
+
+export type WhatsappLogSumAggregateInputType = {
+  httpStatus?: true
+}
 
 export type WhatsappLogMinAggregateInputType = {
   id?: true
@@ -59,6 +92,11 @@ export type WhatsappLogMinAggregateInputType = {
   message?: true
   status?: true
   provider?: true
+  purpose?: true
+  template?: true
+  providerMessageId?: true
+  httpStatus?: true
+  error?: true
   createdAt?: true
 }
 
@@ -68,6 +106,11 @@ export type WhatsappLogMaxAggregateInputType = {
   message?: true
   status?: true
   provider?: true
+  purpose?: true
+  template?: true
+  providerMessageId?: true
+  httpStatus?: true
+  error?: true
   createdAt?: true
 }
 
@@ -77,6 +120,11 @@ export type WhatsappLogCountAggregateInputType = {
   message?: true
   status?: true
   provider?: true
+  purpose?: true
+  template?: true
+  providerMessageId?: true
+  httpStatus?: true
+  error?: true
   createdAt?: true
   _all?: true
 }
@@ -119,6 +167,18 @@ export type WhatsappLogAggregateArgs<ExtArgs extends runtime.Types.Extensions.In
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: WhatsappLogAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: WhatsappLogSumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: WhatsappLogMinAggregateInputType
@@ -149,6 +209,8 @@ export type WhatsappLogGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   _count?: WhatsappLogCountAggregateInputType | true
+  _avg?: WhatsappLogAvgAggregateInputType
+  _sum?: WhatsappLogSumAggregateInputType
   _min?: WhatsappLogMinAggregateInputType
   _max?: WhatsappLogMaxAggregateInputType
 }
@@ -159,8 +221,15 @@ export type WhatsappLogGroupByOutputType = {
   message: string
   status: string
   provider: string
+  purpose: string | null
+  template: string | null
+  providerMessageId: string | null
+  httpStatus: number | null
+  error: string | null
   createdAt: Date
   _count: WhatsappLogCountAggregateOutputType | null
+  _avg: WhatsappLogAvgAggregateOutputType | null
+  _sum: WhatsappLogSumAggregateOutputType | null
   _min: WhatsappLogMinAggregateOutputType | null
   _max: WhatsappLogMaxAggregateOutputType | null
 }
@@ -189,6 +258,11 @@ export type WhatsappLogWhereInput = {
   message?: Prisma.StringFilter<"WhatsappLog"> | string
   status?: Prisma.StringFilter<"WhatsappLog"> | string
   provider?: Prisma.StringFilter<"WhatsappLog"> | string
+  purpose?: Prisma.StringNullableFilter<"WhatsappLog"> | string | null
+  template?: Prisma.StringNullableFilter<"WhatsappLog"> | string | null
+  providerMessageId?: Prisma.StringNullableFilter<"WhatsappLog"> | string | null
+  httpStatus?: Prisma.IntNullableFilter<"WhatsappLog"> | number | null
+  error?: Prisma.StringNullableFilter<"WhatsappLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WhatsappLog"> | Date | string
 }
 
@@ -198,6 +272,11 @@ export type WhatsappLogOrderByWithRelationInput = {
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  purpose?: Prisma.SortOrderInput | Prisma.SortOrder
+  template?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  httpStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  error?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -210,6 +289,11 @@ export type WhatsappLogWhereUniqueInput = Prisma.AtLeast<{
   message?: Prisma.StringFilter<"WhatsappLog"> | string
   status?: Prisma.StringFilter<"WhatsappLog"> | string
   provider?: Prisma.StringFilter<"WhatsappLog"> | string
+  purpose?: Prisma.StringNullableFilter<"WhatsappLog"> | string | null
+  template?: Prisma.StringNullableFilter<"WhatsappLog"> | string | null
+  providerMessageId?: Prisma.StringNullableFilter<"WhatsappLog"> | string | null
+  httpStatus?: Prisma.IntNullableFilter<"WhatsappLog"> | number | null
+  error?: Prisma.StringNullableFilter<"WhatsappLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"WhatsappLog"> | Date | string
 }, "id">
 
@@ -219,10 +303,17 @@ export type WhatsappLogOrderByWithAggregationInput = {
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  purpose?: Prisma.SortOrderInput | Prisma.SortOrder
+  template?: Prisma.SortOrderInput | Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrderInput | Prisma.SortOrder
+  httpStatus?: Prisma.SortOrderInput | Prisma.SortOrder
+  error?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.WhatsappLogCountOrderByAggregateInput
+  _avg?: Prisma.WhatsappLogAvgOrderByAggregateInput
   _max?: Prisma.WhatsappLogMaxOrderByAggregateInput
   _min?: Prisma.WhatsappLogMinOrderByAggregateInput
+  _sum?: Prisma.WhatsappLogSumOrderByAggregateInput
 }
 
 export type WhatsappLogScalarWhereWithAggregatesInput = {
@@ -234,6 +325,11 @@ export type WhatsappLogScalarWhereWithAggregatesInput = {
   message?: Prisma.StringWithAggregatesFilter<"WhatsappLog"> | string
   status?: Prisma.StringWithAggregatesFilter<"WhatsappLog"> | string
   provider?: Prisma.StringWithAggregatesFilter<"WhatsappLog"> | string
+  purpose?: Prisma.StringNullableWithAggregatesFilter<"WhatsappLog"> | string | null
+  template?: Prisma.StringNullableWithAggregatesFilter<"WhatsappLog"> | string | null
+  providerMessageId?: Prisma.StringNullableWithAggregatesFilter<"WhatsappLog"> | string | null
+  httpStatus?: Prisma.IntNullableWithAggregatesFilter<"WhatsappLog"> | number | null
+  error?: Prisma.StringNullableWithAggregatesFilter<"WhatsappLog"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"WhatsappLog"> | Date | string
 }
 
@@ -243,6 +339,11 @@ export type WhatsappLogCreateInput = {
   message: string
   status: string
   provider: string
+  purpose?: string | null
+  template?: string | null
+  providerMessageId?: string | null
+  httpStatus?: number | null
+  error?: string | null
   createdAt?: Date | string
 }
 
@@ -252,6 +353,11 @@ export type WhatsappLogUncheckedCreateInput = {
   message: string
   status: string
   provider: string
+  purpose?: string | null
+  template?: string | null
+  providerMessageId?: string | null
+  httpStatus?: number | null
+  error?: string | null
   createdAt?: Date | string
 }
 
@@ -261,6 +367,11 @@ export type WhatsappLogUpdateInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  template?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  httpStatus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -270,6 +381,11 @@ export type WhatsappLogUncheckedUpdateInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  template?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  httpStatus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -279,6 +395,11 @@ export type WhatsappLogCreateManyInput = {
   message: string
   status: string
   provider: string
+  purpose?: string | null
+  template?: string | null
+  providerMessageId?: string | null
+  httpStatus?: number | null
+  error?: string | null
   createdAt?: Date | string
 }
 
@@ -288,6 +409,11 @@ export type WhatsappLogUpdateManyMutationInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  template?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  httpStatus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -297,6 +423,11 @@ export type WhatsappLogUncheckedUpdateManyInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
+  purpose?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  template?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  providerMessageId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  httpStatus?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -306,7 +437,16 @@ export type WhatsappLogCountOrderByAggregateInput = {
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  purpose?: Prisma.SortOrder
+  template?: Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrder
+  httpStatus?: Prisma.SortOrder
+  error?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type WhatsappLogAvgOrderByAggregateInput = {
+  httpStatus?: Prisma.SortOrder
 }
 
 export type WhatsappLogMaxOrderByAggregateInput = {
@@ -315,6 +455,11 @@ export type WhatsappLogMaxOrderByAggregateInput = {
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  purpose?: Prisma.SortOrder
+  template?: Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrder
+  httpStatus?: Prisma.SortOrder
+  error?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -324,7 +469,16 @@ export type WhatsappLogMinOrderByAggregateInput = {
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  purpose?: Prisma.SortOrder
+  template?: Prisma.SortOrder
+  providerMessageId?: Prisma.SortOrder
+  httpStatus?: Prisma.SortOrder
+  error?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type WhatsappLogSumOrderByAggregateInput = {
+  httpStatus?: Prisma.SortOrder
 }
 
 
@@ -335,6 +489,11 @@ export type WhatsappLogSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   message?: boolean
   status?: boolean
   provider?: boolean
+  purpose?: boolean
+  template?: boolean
+  providerMessageId?: boolean
+  httpStatus?: boolean
+  error?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["whatsappLog"]>
 
@@ -344,6 +503,11 @@ export type WhatsappLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   message?: boolean
   status?: boolean
   provider?: boolean
+  purpose?: boolean
+  template?: boolean
+  providerMessageId?: boolean
+  httpStatus?: boolean
+  error?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["whatsappLog"]>
 
@@ -353,6 +517,11 @@ export type WhatsappLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   message?: boolean
   status?: boolean
   provider?: boolean
+  purpose?: boolean
+  template?: boolean
+  providerMessageId?: boolean
+  httpStatus?: boolean
+  error?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["whatsappLog"]>
 
@@ -362,10 +531,15 @@ export type WhatsappLogSelectScalar = {
   message?: boolean
   status?: boolean
   provider?: boolean
+  purpose?: boolean
+  template?: boolean
+  providerMessageId?: boolean
+  httpStatus?: boolean
+  error?: boolean
   createdAt?: boolean
 }
 
-export type WhatsappLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "toPhone" | "message" | "status" | "provider" | "createdAt", ExtArgs["result"]["whatsappLog"]>
+export type WhatsappLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "toPhone" | "message" | "status" | "provider" | "purpose" | "template" | "providerMessageId" | "httpStatus" | "error" | "createdAt", ExtArgs["result"]["whatsappLog"]>
 
 export type $WhatsappLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "WhatsappLog"
@@ -376,6 +550,11 @@ export type $WhatsappLogPayload<ExtArgs extends runtime.Types.Extensions.Interna
     message: string
     status: string
     provider: string
+    purpose: string | null
+    template: string | null
+    providerMessageId: string | null
+    httpStatus: number | null
+    error: string | null
     createdAt: Date
   }, ExtArgs["result"]["whatsappLog"]>
   composites: {}
@@ -805,6 +984,11 @@ export interface WhatsappLogFieldRefs {
   readonly message: Prisma.FieldRef<"WhatsappLog", 'String'>
   readonly status: Prisma.FieldRef<"WhatsappLog", 'String'>
   readonly provider: Prisma.FieldRef<"WhatsappLog", 'String'>
+  readonly purpose: Prisma.FieldRef<"WhatsappLog", 'String'>
+  readonly template: Prisma.FieldRef<"WhatsappLog", 'String'>
+  readonly providerMessageId: Prisma.FieldRef<"WhatsappLog", 'String'>
+  readonly httpStatus: Prisma.FieldRef<"WhatsappLog", 'Int'>
+  readonly error: Prisma.FieldRef<"WhatsappLog", 'String'>
   readonly createdAt: Prisma.FieldRef<"WhatsappLog", 'DateTime'>
 }
     

@@ -46,6 +46,12 @@ function fakeVendorApp() {
     if (String(req.body.aadhaar).endsWith("0000")) return res.json({ status: "FAILED", message: "Biometric mismatch" });
     res.json({ status: "SUCCESS", rrn: "512345678901", balance: "15234.50", statement: [{ date: "01/12", type: "DR", amount: "100.00" }] });
   });
+  // WhatsApp provider: records the request; number ending 0000 → rejected.
+  app.post("/whatsapp/send", (req, res) => {
+    fakeBank.calls.push({ path: "whatsapp", body: { ...req.body, auth: String(req.headers.authorization ?? "") } });
+    if (String(req.body.to).endsWith("0000")) return res.status(400).json({ error: { message: "Recipient not on WhatsApp" } });
+    res.json({ messages: [{ id: `wamid.${Date.now()}` }] });
+  });
   app.get("/payout/status", (req, res) => {
     fakeBank.calls.push({ path: "status", body: req.query as Record<string, string> });
     const status = fakeBank.payoutState.get(String(req.query.ref)) ?? "PENDING";

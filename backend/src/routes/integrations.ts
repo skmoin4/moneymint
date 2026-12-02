@@ -8,6 +8,10 @@ import { IFSC_RE, bankVerifyConfigSchema, verifyBankAccount } from "../services/
 import { nameMatchScore } from "../services/kyc/identity";
 import { newCallbackToken, payoutConfigSchema } from "../services/payouts";
 import { aepsConfigSchema } from "../services/aepsService";
+import { prisma } from "../config/prisma";
+import { SMS_PURPOSES, type SmsPurpose } from "../services/sms";
+import { sendWhatsapp, whatsappConfigSchema } from "../services/whatsappService";
+import { emailConfigSchema, sendEmail } from "../services/emailService";
 
 // Admin → Integrations: bank verification, payouts, WhatsApp, email — each a vendor set up
 // as data. Secrets are write-only (leave empty to keep the stored one).
@@ -19,6 +23,8 @@ export const KINDS: Partial<Record<IntegrationKind, KindDef>> = {
   BANK_VERIFY: { schema: bankVerifyConfigSchema as ZodType<unknown>, modes: ["OFF", "MOCK", "HTTP"] },
   PAYOUT: { schema: payoutConfigSchema as ZodType<unknown>, modes: ["OFF", "MOCK", "HTTP"] },
   AEPS: { schema: aepsConfigSchema as ZodType<unknown>, modes: ["OFF", "MOCK", "HTTP"] },
+  WHATSAPP: { schema: whatsappConfigSchema as ZodType<unknown>, modes: ["OFF", "MOCK", "HTTP"] },
+  EMAIL: { schema: emailConfigSchema as ZodType<unknown>, modes: ["OFF", "MOCK", "SMTP"] },
 };
 
 /** Lets later modules (payouts, messaging) register their integration. */
@@ -76,4 +82,54 @@ integrationsRouter.post("/bank_verify/test", async (req, res) => {
   if (!parsed.success) throw new HttpError(400, parsed.error.issues[0].message);
   const r = await verifyBankAccount(parsed.data.accountNumber, parsed.data.ifsc, parsed.data.name);
   res.json({ ...r, nameScore: r.nameAtBank ? nameMatchScore(parsed.data.name, r.nameAtBank) : null });
+});
+
+// ---- WhatsApp / email: test send + delivery logs ----
+
+const purposeEnum = z.enum(Object.keys(SMS_PURPOSES) as [SmsPurpose, ...SmsPurpose[]]);
+const waTestSchema = z.object({
+  phone: z.string().regex(/^[6-9]\d{9}$/, "Enter a 10-digit mobile number"),
+  purpose: purposeEnum.default("ANNOUNCEMENT"),
+  vars: z.record(z.string(), z.string().max(200)).optional(),
+});
+
+integrationsRouter.post("/whatsapp/test", async (req, res) => {
+  const parsed = waTestSchema.safeParse(req.body);
+  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0].message);
+  const vars = parsed.data.vars ?? { ...SMS_PURPOSES[parsed.data.purpose].sample };
+  const ok = await sendWhatsapp(parsed.data.phone, parsed.data.purpose, vars);
+  const log = await prisma.whatsappLog.findFirst({ where: { toPhone: parsed.data.phone }, orderBy: { createdAt: "desc" } });
+  res.json({ ok, log });
+});
+
+const emailTestSchema = z.object({ to: z.email("Enter a valid email") });
+
+integrationsRouter.post("/email/test", async (req, res) => {
+  const parsed = emailTestSchema.safeParse(req.body);
+  if (!parsed.success) throw new HttpError(400, parsed.error.issues[0].message);
+  const ok = await sendEmail(parsed.data.to, "MoneyMint test email", "This is a test email from MoneyMint. If you can read it, email sending works.");
+  const log = await prisma.emailLog.findFirst({ where: { toEmail: parsed.data.to }, orderBy: { createdAt: "desc" } });
+  res.json({ ok, log });
+});
+
+const logQuery = z.object({ page: z.coerce.number().int().min(1).default(1), search: z.string().trim().max(100).optional() });
+
+integrationsRouter.get("/whatsapp/logs", async (req, res) => {
+  const q = logQuery.parse(req.query);
+  const where = q.search ? { toPhone: { contains: q.search } } : {};
+  const [logs, total] = await Promise.all([
+    prisma.whatsappLog.findMany({ where, orderBy: { createdAt: "desc" }, skip: (q.page - 1) * 50, take: 50 }),
+    prisma.whatsappLog.count({ where }),
+  ]);
+  res.json({ logs, total, page: q.page, pageSize: 50 });
+});
+
+integrationsRouter.get("/email/logs", async (req, res) => {
+  const q = logQuery.parse(req.query);
+  const where = q.search ? { toEmail: { contains: q.search, mode: "insensitive" as const } } : {};
+  const [logs, total] = await Promise.all([
+    prisma.emailLog.findMany({ where, orderBy: { createdAt: "desc" }, skip: (q.page - 1) * 50, take: 50 }),
+    prisma.emailLog.count({ where }),
+  ]);
+  res.json({ logs, total, page: q.page, pageSize: 50 });
 });

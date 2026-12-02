@@ -104,6 +104,10 @@ Gotchas:
   encrypted files), `services/kyc/` (identity checks, eKYC vendor, `assertKycAllowed`), `routes/kyc.ts`.
 - `routes/partnerApi.ts` (`/api/v1`), `routes/apiAccess.ts`, `services/partnerCallbacks.ts` — API users.
 - `routes/adminTransactions.ts` — Transaction History / Pendings (filters, bulk action, send to API).
+- `services/integrations/` (`http.ts` `callVendor` + `config.ts` `loadIntegration`) — any vendor as data;
+  `routes/integrations.ts` (`/admin/integrations/:kind`). Users: `bankVerify.ts` (penny-drop), `payouts.ts`
+  + `routes/payouts.ts`, `aepsService.ts` + `routes/aeps.ts`, `whatsappService.ts`, `emailService.ts` (SMTP),
+  `walletOps.ts` (`debitWallet`/`creditWallet`/`chargeFee` with ledger).
 - `app.ts` (`createApp()`, used by `index.ts` and the tests); `services/twoFactor.ts` + `totp.ts` (2FA);
   `services/jobLock.ts` (`startExclusiveJob` — use it for any new background job); `middleware/rateLimitStore.ts`;
   `utils/safeFetch.ts` (fetch user-supplied URLs); `utils/dbRetry.ts` (retry DB-only work on P2034).
@@ -113,7 +117,8 @@ Gotchas:
   (new checks go in `runChecks`), `routes/systemHealth.ts`, `scripts/setup.ts` (base data + first admin),
   `scripts/copyUploadsToS3.ts`.
 - Test stand-ins: `scripts/fake-vendor.ts` (recharge vendor), `scripts/fake-razorpay.mjs`,
-  `scripts/fake-messaging.mjs` (SMS provider + FCM), `scripts/fake-ekyc.mjs` (eKYC vendor) — setup
+  `scripts/fake-messaging.mjs` (SMS provider + FCM), `scripts/fake-ekyc.mjs` (eKYC vendor),
+  `scripts/fake-rdservice.mjs` (fingerprint device RD service) — setup
   in their header comments. `scripts/gen-postman.mjs` regenerates the Postman collection.
 
 Admin panel: theme tokens in `admin/src/index.css`; shared UI in `admin/src/components/ui`;
@@ -169,6 +174,10 @@ Done (steps 1–4, plus admin redesign):
   validation, graceful shutdown, JSON logs, encrypted nightly backups with a verified restore,
   monitoring + Telegram/webhook alerts (System Health page), optional S3 storage for KYC files,
   `deploy/deploy.sh`, test-server mode (`APP_MODE=staging` + `deploy/staging-data.sh`), DEPLOYMENT.md.
+- Step 8 — remaining gaps: Users list = whole downline (filters, paging); Admin → **Integrations**
+  (vendors as data: bank verification/penny-drop, payouts, AEPS switch, WhatsApp, email SMTP);
+  penny-drop for DMT beneficiaries + payout accounts; Withdraw to Bank + admin Payouts page;
+  AEPS page with fingerprint device (RD service); real WhatsApp/email sending (72 backend tests).
 - Step 5 — `app/` Flutter reference app (analyze clean, unit tests pass; end-to-end UI run and
   APK build were not finished — the owner then decided an external developer builds the app).
 
@@ -195,4 +204,5 @@ Known limitations / open items:
 - Building the Docker images inside this cloud container needs the agent proxy's CA (the Alpine
   package mirror is blocked here, so the backup image can't be built here as-is) — on a real server
   `docker compose build` works without changes.
-- Users list (`GET /users`) shows only direct children, not the whole downline (pre-existing).
+- Every integration (bank verify, payouts, AEPS, WhatsApp, email, SMS, eKYC) is OFF/Test until the owner
+  brings the vendor account; AEPS retailers need a registered fingerprint device + RD service.

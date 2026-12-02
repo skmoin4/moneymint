@@ -69,7 +69,7 @@ function encodeFor(mode: TemplateMode, value: string) {
 }
 
 export function renderTemplate(template: string, vars: Record<string, string>, mode: TemplateMode) {
-  return template.replace(/\{([a-z_]+)\}/gi, (whole, key: string) => {
+  return template.replace(/\{([a-z][a-z0-9_]*)\}/gi, (whole, key: string) => {
     const v = vars[key.toLowerCase()];
     return v === undefined ? whole : encodeFor(mode, v);
   });

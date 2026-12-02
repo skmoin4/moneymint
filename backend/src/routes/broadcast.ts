@@ -54,7 +54,7 @@ broadcastRouter.post("/whatsapp", canBroadcast, async (req, res) => {
     throw new HttpError(400, JSON.stringify(parsed.error.flatten()));
   }
   const recipients = await resolveRecipients(req.user!.userId, parsed.data.scope, parsed.data.userId);
-  const results = await Promise.all(recipients.map((u) => sendWhatsapp(u.phone, parsed.data.message)));
+  const results = await Promise.all(recipients.map((u) => sendWhatsapp(u.phone, "ANNOUNCEMENT", { message: parsed.data.message })));
   res.json({ sent: results.filter(Boolean).length, total: recipients.length });
 });
 

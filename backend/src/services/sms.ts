@@ -166,6 +166,13 @@ export interface SmsResult {
 }
 
 export async function sendSms(phone: string, purpose: SmsPurpose, vars: Record<string, string | number>): Promise<SmsResult> {
+  const result = await sendSmsOnly(phone, purpose, vars);
+  // The same message on WhatsApp too, for the purposes the admin picked (Integrations → WhatsApp).
+  void import("./whatsappService").then((w) => w.maybeWhatsapp(phone, purpose, vars)).catch(() => null);
+  return result;
+}
+
+async function sendSmsOnly(phone: string, purpose: SmsPurpose, vars: Record<string, string | number>): Promise<SmsResult> {
   await ensureSmsTemplates();
   const [template, gw] = await Promise.all([prisma.smsTemplate.findUnique({ where: { purpose } }), activeGateway()]);
   const content = template?.content ?? SMS_PURPOSES[purpose].content;

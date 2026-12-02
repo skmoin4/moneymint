@@ -5070,6 +5070,11 @@ export const WhatsappLogScalarFieldEnum = {
   message: 'message',
   status: 'status',
   provider: 'provider',
+  purpose: 'purpose',
+  template: 'template',
+  providerMessageId: 'providerMessageId',
+  httpStatus: 'httpStatus',
+  error: 'error',
   createdAt: 'createdAt'
 } as const
 
@@ -5083,6 +5088,7 @@ export const EmailLogScalarFieldEnum = {
   message: 'message',
   status: 'status',
   provider: 'provider',
+  error: 'error',
   createdAt: 'createdAt'
 } as const
 

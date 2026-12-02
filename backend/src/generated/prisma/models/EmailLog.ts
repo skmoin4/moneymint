@@ -31,6 +31,7 @@ export type EmailLogMinAggregateOutputType = {
   message: string | null
   status: string | null
   provider: string | null
+  error: string | null
   createdAt: Date | null
 }
 
@@ -41,6 +42,7 @@ export type EmailLogMaxAggregateOutputType = {
   message: string | null
   status: string | null
   provider: string | null
+  error: string | null
   createdAt: Date | null
 }
 
@@ -51,6 +53,7 @@ export type EmailLogCountAggregateOutputType = {
   message: number
   status: number
   provider: number
+  error: number
   createdAt: number
   _all: number
 }
@@ -63,6 +66,7 @@ export type EmailLogMinAggregateInputType = {
   message?: true
   status?: true
   provider?: true
+  error?: true
   createdAt?: true
 }
 
@@ -73,6 +77,7 @@ export type EmailLogMaxAggregateInputType = {
   message?: true
   status?: true
   provider?: true
+  error?: true
   createdAt?: true
 }
 
@@ -83,6 +88,7 @@ export type EmailLogCountAggregateInputType = {
   message?: true
   status?: true
   provider?: true
+  error?: true
   createdAt?: true
   _all?: true
 }
@@ -166,6 +172,7 @@ export type EmailLogGroupByOutputType = {
   message: string
   status: string
   provider: string
+  error: string | null
   createdAt: Date
   _count: EmailLogCountAggregateOutputType | null
   _min: EmailLogMinAggregateOutputType | null
@@ -197,6 +204,7 @@ export type EmailLogWhereInput = {
   message?: Prisma.StringFilter<"EmailLog"> | string
   status?: Prisma.StringFilter<"EmailLog"> | string
   provider?: Prisma.StringFilter<"EmailLog"> | string
+  error?: Prisma.StringNullableFilter<"EmailLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmailLog"> | Date | string
 }
 
@@ -207,6 +215,7 @@ export type EmailLogOrderByWithRelationInput = {
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  error?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -220,6 +229,7 @@ export type EmailLogWhereUniqueInput = Prisma.AtLeast<{
   message?: Prisma.StringFilter<"EmailLog"> | string
   status?: Prisma.StringFilter<"EmailLog"> | string
   provider?: Prisma.StringFilter<"EmailLog"> | string
+  error?: Prisma.StringNullableFilter<"EmailLog"> | string | null
   createdAt?: Prisma.DateTimeFilter<"EmailLog"> | Date | string
 }, "id">
 
@@ -230,6 +240,7 @@ export type EmailLogOrderByWithAggregationInput = {
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  error?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.EmailLogCountOrderByAggregateInput
   _max?: Prisma.EmailLogMaxOrderByAggregateInput
@@ -246,6 +257,7 @@ export type EmailLogScalarWhereWithAggregatesInput = {
   message?: Prisma.StringWithAggregatesFilter<"EmailLog"> | string
   status?: Prisma.StringWithAggregatesFilter<"EmailLog"> | string
   provider?: Prisma.StringWithAggregatesFilter<"EmailLog"> | string
+  error?: Prisma.StringNullableWithAggregatesFilter<"EmailLog"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"EmailLog"> | Date | string
 }
 
@@ -256,6 +268,7 @@ export type EmailLogCreateInput = {
   message: string
   status: string
   provider: string
+  error?: string | null
   createdAt?: Date | string
 }
 
@@ -266,6 +279,7 @@ export type EmailLogUncheckedCreateInput = {
   message: string
   status: string
   provider: string
+  error?: string | null
   createdAt?: Date | string
 }
 
@@ -276,6 +290,7 @@ export type EmailLogUpdateInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -286,6 +301,7 @@ export type EmailLogUncheckedUpdateInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -296,6 +312,7 @@ export type EmailLogCreateManyInput = {
   message: string
   status: string
   provider: string
+  error?: string | null
   createdAt?: Date | string
 }
 
@@ -306,6 +323,7 @@ export type EmailLogUpdateManyMutationInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -316,6 +334,7 @@ export type EmailLogUncheckedUpdateManyInput = {
   message?: Prisma.StringFieldUpdateOperationsInput | string
   status?: Prisma.StringFieldUpdateOperationsInput | string
   provider?: Prisma.StringFieldUpdateOperationsInput | string
+  error?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -326,6 +345,7 @@ export type EmailLogCountOrderByAggregateInput = {
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  error?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -336,6 +356,7 @@ export type EmailLogMaxOrderByAggregateInput = {
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  error?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -346,6 +367,7 @@ export type EmailLogMinOrderByAggregateInput = {
   message?: Prisma.SortOrder
   status?: Prisma.SortOrder
   provider?: Prisma.SortOrder
+  error?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -358,6 +380,7 @@ export type EmailLogSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   message?: boolean
   status?: boolean
   provider?: boolean
+  error?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["emailLog"]>
 
@@ -368,6 +391,7 @@ export type EmailLogSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   message?: boolean
   status?: boolean
   provider?: boolean
+  error?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["emailLog"]>
 
@@ -378,6 +402,7 @@ export type EmailLogSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   message?: boolean
   status?: boolean
   provider?: boolean
+  error?: boolean
   createdAt?: boolean
 }, ExtArgs["result"]["emailLog"]>
 
@@ -388,10 +413,11 @@ export type EmailLogSelectScalar = {
   message?: boolean
   status?: boolean
   provider?: boolean
+  error?: boolean
   createdAt?: boolean
 }
 
-export type EmailLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "toEmail" | "subject" | "message" | "status" | "provider" | "createdAt", ExtArgs["result"]["emailLog"]>
+export type EmailLogOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "toEmail" | "subject" | "message" | "status" | "provider" | "error" | "createdAt", ExtArgs["result"]["emailLog"]>
 
 export type $EmailLogPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "EmailLog"
@@ -403,6 +429,7 @@ export type $EmailLogPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     message: string
     status: string
     provider: string
+    error: string | null
     createdAt: Date
   }, ExtArgs["result"]["emailLog"]>
   composites: {}
@@ -833,6 +860,7 @@ export interface EmailLogFieldRefs {
   readonly message: Prisma.FieldRef<"EmailLog", 'String'>
   readonly status: Prisma.FieldRef<"EmailLog", 'String'>
   readonly provider: Prisma.FieldRef<"EmailLog", 'String'>
+  readonly error: Prisma.FieldRef<"EmailLog", 'String'>
   readonly createdAt: Prisma.FieldRef<"EmailLog", 'DateTime'>
 }
     

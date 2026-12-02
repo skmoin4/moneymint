@@ -716,28 +716,36 @@ model PaymentMode {
 }
 
 model WhatsappLog {
-  id       String @id @default(uuid())
-  toPhone  String
-  message  String
-  status   String // SENT, FAILED
-  provider String
+  id                String  @id @default(uuid())
+  toPhone           String
+  message           String
+  status            String // SENT, FAILED, SKIPPED
+  provider          String
+  purpose           String?
+  template          String?
+  providerMessageId String?
+  httpStatus        Int?
+  error             String?
 
   createdAt DateTime @default(now())
 
   @@index([toPhone])
+  @@index([createdAt])
 }
 
 model EmailLog {
-  id       String @id @default(uuid())
+  id       String  @id @default(uuid())
   toEmail  String
   subject  String
   message  String
   status   String // SENT, FAILED
   provider String
+  error    String?
 
   createdAt DateTime @default(now())
 
   @@index([toEmail])
+  @@index([createdAt])
 }
 
 model OtpRequest {

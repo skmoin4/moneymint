@@ -53,6 +53,10 @@ a config change, not a rebuild.
 
 - ⬜ **AEPS switch provider** — *Launch-blocking* — PaySprint, Fingpay, Spice Money infra
   Needs to already be NPCI-empaneled for Aadhaar-enabled payment services.
+  **Code is ready** (2026-12-02): Admin → Integrations → AEPS (withdrawal / balance /
+  mini statement / status calls from the switch's API docs), outlet id per retailer
+  (Users → AEPS outlet), automatic status checks, wallet credit + commission on success.
+  **Owner to do:** switch account + API docs, onboard each retailer's outlet there.
 
 - ⬜ **DMT provider** — *Launch-blocking* — PaySprint, Decentro, Cashfree
   Handles the actual IMPS/NEFT rails that move money into a beneficiary's bank
@@ -60,12 +64,12 @@ a config change, not a rebuild.
 
 ## Biometric hardware
 
-Lives inside the Flutter app, not on our server.
-
-- ⬜ **RD Service / biometric device SDK** — *Launch-blocking* — Mantra MFS100, Morpho/IDEMIA, Startek, SecuGen
-  A driver inside the retailer-facing app that talks to the fingerprint scanner and
-  encrypts the capture to UIDAI's spec. AEPS is non-functional without one — no
-  server-side workaround exists.
+- 🟡 **RD Service / fingerprint devices** — *Launch-blocking for AEPS* — Mantra MFS100/110, Morpho/IDEMIA, Startek, SecuGen
+  **Web panel is ready** (2026-12-02): the AEPS page finds the device's RD service on the
+  retailer's computer (ports 11100–11120) and captures the encrypted fingerprint (PID).
+  **Owner/retailer to do:** buy a registered (L0/L1) device + yearly RD service, install the
+  maker's RD driver. The Flutter app needs the Android RD service app of the same device
+  (intent `in.gov.uidai.rdservice.fp.CAPTURE`) — documented for the app developer.
 
 ## Identity & KYC
 
@@ -87,11 +91,14 @@ auto-approve). What is left is the vendor account:
 - ⬜ **Penny-drop / bank account verification** — *Launch-blocking* — Decentro, Cashfree, Razorpay
   Confirms a DMT beneficiary's account number matches the name given, before money
   moves. Without it, a typo sends money to a stranger.
+  **Code is ready** (2026-12-02): Admin → Integrations → Bank account verification (fee per
+  check, "money transfer only to verified accounts"), used for DMT beneficiaries and payout
+  accounts. **Owner to do:** vendor account + API key, fill the form, use "Check".
 
 - 🟡 **Document storage** — *Needed to scale* — AWS S3, Cloudflare R2, GCS
   KYC files are stored encrypted on the server's disk (`UPLOAD_DIR`). Fine for one
-  server — include the folder in backups. With several servers, move to object storage
-  (planned in Step 7).
+  server — the nightly backup includes it. With several servers set `STORAGE_DRIVER=s3`
+  (built in Step 7d) and copy old files with `copyUploadsToS3`.
 
 ## Hosting (Step 7 — ready to deploy, see DEPLOYMENT.md)
 
@@ -146,13 +153,16 @@ auto-approve). What is left is the vendor account:
   with a real SDK call.
 
 - ⬜ **Payout API** — *Needed to scale* — RazorpayX Payouts, Cashfree Payouts, Decentro
-  Automates commission withdrawals and refunds going out to a retailer's bank
-  account instead of a manual transfer.
+  Sends wallet balance (earnings) to a user's own bank account.
+  **Code is ready** (2026-12-02): Withdraw to Bank page for users, Payouts page for the admin
+  (approve / reject / check status / mark), fee, limits, approval rules, KYC + account name
+  checks, webhook + automatic status checks. **Owner to do:** payout account (needs a funded
+  current account), fill Admin → Integrations → Payouts, give the vendor the webhook URL.
 
 ## Communications
 
-Replaces the simulated `SmsLog` / `WhatsappLog` / `EmailLog` tables — every message
-is already logged, just not actually sent anywhere real yet.
+All senders are built and logged (`SmsLog` / `WhatsappLog` / `EmailLog`); each runs in
+Test mode (log only) until its provider account is filled in.
 
 - ⬜ **SMS gateway (DLT-registered)** — *Launch-blocking* — MSG91, Fast2SMS, Kaleyra
   **Code is ready** (Step 6b): any HTTP provider is configured in the admin panel
@@ -172,19 +182,29 @@ is already logged, just not actually sent anywhere real yet.
   `FCM_SERVICE_ACCOUNT` on the server; check with Admin → SMS & Push → Push → Send test.
 
 - ⬜ **WhatsApp Business API** — *Nice-to-have* — Gupshup, Interakt, Meta Cloud API
+  **Code is ready** (2026-12-02): Admin → Integrations → WhatsApp — provider API as data,
+  message type → approved template mapping, broadcasts, optional automatic copies of
+  chosen SMS types, test send + logs. **Owner to do:** WhatsApp Business account (Meta
+  business verification), get templates approved (same variables as the SMS texts), map them.
 
-- ⬜ **Email** — *Nice-to-have* — AWS SES, SendGrid, Resend
+- ⬜ **Email** — *Nice-to-have* — AWS SES, Zoho Mail, SendGrid, Brevo
+  **Code is ready** (2026-12-02): Admin → Integrations → Email (any SMTP service): broadcasts,
+  optional copy of every notification, test send + logs. **Owner to do:** SMTP account and a
+  sending domain with SPF/DKIM records, fill the form, send a test.
 
 ## Infrastructure & ops
 
-- ⬜ **Production hosting + managed Postgres** — *Launch-blocking* — AWS/GCP/DigitalOcean + RDS/Neon/Supabase
-  Everything currently runs on a local dev machine.
+- 🟡 **Production hosting** — *Launch-blocking* — built in Step 7 (Docker stack with
+  Postgres, HTTPS, deploy script, test server); only the server + domain are missing — see
+  **Hosting** above and DEPLOYMENT.md. A managed Postgres (RDS / DO Managed DB) is optional.
 
-- ⬜ **Automated backups** — *Launch-blocking*
-  Point-in-time recovery on the database. No transaction or wallet-ledger row can be
-  allowed to just disappear once real money is involved.
+- 🟡 **Automated backups** — *Launch-blocking* — built (Step 7b): nightly encrypted
+  database + uploads backup, off-site copy via rclone, tested restore. Needs the backup
+  bucket + key (Hosting above). For point-in-time recovery use a managed Postgres later.
 
-- ⬜ **Error tracking + uptime monitoring** — *Needed to scale* — Sentry, Better Stack
+- 🟡 **Error tracking + uptime monitoring** — *Needed to scale* — built (Step 7c): System
+  Health page, background checks and Telegram/webhook alerts, JSON request logs. Add a free
+  external uptime monitor on `/health`; Sentry is optional.
 
 ---
 
@@ -221,3 +241,8 @@ is already logged, just not actually sent anywhere real yet.
   bill pay / status / balance with idempotent client_ref, signed outcome callbacks with
   retries, API Users / API Token & Callback / API Document pages. Production needs
   `TRUST_PROXY` set correctly behind the load balancer, or the IP whitelist sees the proxy's IP.
+- **2026-12-02** — Remaining code gaps closed: Users list shows the whole downline; penny-drop
+  bank verification (DMT beneficiaries, payout accounts); payouts (withdraw to own bank);
+  AEPS with fingerprint devices (RD service) in the web panel; real WhatsApp (template API)
+  and email (SMTP) sending. Each is set up as data under Admin → Integrations and waits only
+  for its vendor account. Hosting/backups/monitoring lines updated to Step 7's state.

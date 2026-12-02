@@ -5,6 +5,36 @@ and what the owner must do. Update together with "Current status" in `CLAUDE.md`
 
 ---
 
+## 2026-12-02 — Step 8: remaining gaps (downline users, penny-drop, payouts, AEPS device, WhatsApp/email)
+
+- **8a Users list:** `GET /users?scope=downline` — everyone below the caller (admin: all users), filters
+  (role, status, under-a-parent, search), paging, "Under" column and drill-down in the panel; KYC/2FA
+  status per row. Old direct-children shape still returned without `page`.
+- **8b Penny-drop:** `IntegrationConfig` table + generic vendor-as-data module (`services/integrations/`),
+  Admin → Integrations page. Bank verification (fee per check, refunded when the vendor gives no
+  answer; ledger `BANK_VERIFICATION`) for DMT beneficiaries (verify on add or later; optional
+  "transfer only to verified accounts"; invalid accounts always blocked) and payout accounts.
+- **8c Payouts:** users add up to 3 own bank accounts (penny-drop + name compared with KYC), withdraw
+  with PIN + clientRef; amount + fee debited at once (`PAYOUT`, `PAYOUT_FEE`); approval rules (all /
+  above an amount / none; name mismatch always needs approval), daily limit; vendor transfer, webhook
+  and 60-second status job; admin Payouts page (approve, reject = refund, check status, mark
+  success/failed). Same money rules: atomic claims, unknown replies stay PROCESSING, never re-sent.
+- **8d AEPS:** web AEPS page talks to the fingerprint device's RD service (ports 11100–11120, CAPTURE
+  with the admin's PidOptions), sends the encrypted PID to the AEPS switch configured as data
+  (withdrawal / balance / mini statement / status), per-retailer outlet id, receipt + print. Cash
+  withdrawal success credits the retailer's wallet + commission (vendor float credited too); refunds
+  and status checks handle AEPS. `scripts/fake-rdservice.mjs` stands in for a device.
+- **8e WhatsApp + email:** WhatsApp through any HTTP provider (Meta Cloud API, Gupshup…): message type →
+  approved template, SMS variables in order (`{var1}`…, `{params_meta}` for the Cloud API), broadcasts,
+  optional automatic copies of chosen SMS types; email through any SMTP service (nodemailer), broadcast
+  + optional copy of every notification; test send + logs for both. Template placeholders with digits
+  (`{var1}`) now work in all vendor templates.
+- Tests: backend 72/72 (new: users, bankverify, payouts, aeps, messaging — the email test runs a real
+  local SMTP server with login), app contract test 50/50, panel screenshots of each new page, ledger
+  invariant equal.
+- Owner to do: vendor accounts for each (`LAUNCH_CHECKLIST.md` — every line now says what is built and
+  what to bring); fingerprint devices + RD service for AEPS retailers.
+
 ## 2026-12-02 — Step 7: production-ready (deploy, backups, monitoring, test server)
 
 - **7a Packaging:** `backend/Dockerfile` (compiled JS, non-root, health check), `deploy/Dockerfile.web`
