@@ -78,10 +78,10 @@ export function TxnActionModal({ txn, onClose, onDone }: { txn: AdminTxn; onClos
     <Modal title={`Action — ${txn.identifier}`} onClose={onClose}>
       <div className="mb-4 rounded-sm border border-ink-200 px-3 py-1">
         <Row label="User" value={`${txn.user.name} (${txn.user.phone})`} />
-        <Row label="Provider / API" value={`${txn.operator.name} / ${txn.apiProvider.name}`} />
+        <Row label="Provider / API" value={txn.apiProvider ? `${txn.operator.name} / ${txn.apiProvider.name}` : txn.operator.name} />
         <Row label="Amount" value={inr(txn.amount)} />
         {Number(txn.surcharge) > 0 && <Row label="Surcharge" value={inr(txn.surcharge)} />}
-        {Number(txn.vendorCommission) > 0 && <Row label="Vendor margin" value={inr(txn.vendorCommission)} />}
+        {txn.vendorCommission !== undefined && Number(txn.vendorCommission) > 0 && <Row label="Vendor margin" value={inr(txn.vendorCommission)} />}
         <Row label="Status" value={txn.status} />
         <Row label="Time" value={formatStamp(txn.createdAt)} />
         <Row label="Txn ID" value={txn.id} />
@@ -180,8 +180,12 @@ export function TxnResponseModal({ txn, onClose, showLogs }: { txn: AdminTxn; on
   return (
     <Modal title={`Response — ${txn.identifier}`} onClose={onClose} wide>
       <div className="mb-3 text-[12.5px] text-ink-500">
-        Op Txn: <span className="font-mono text-ink-800">{txn.providerRefId ?? "—"}</span> · Vendor txn:{" "}
-        <span className="font-mono text-ink-800">{txn.vendorRefId ?? "—"}</span> · API: <span className="text-ink-800">{txn.apiProvider.name}</span>
+        Op Txn: <span className="font-mono text-ink-800">{txn.providerRefId ?? "—"}</span>
+        {txn.apiProvider && (
+          <>
+            {" "}· Vendor txn: <span className="font-mono text-ink-800">{txn.vendorRefId ?? "—"}</span> · API: <span className="text-ink-800">{txn.apiProvider.name}</span>
+          </>
+        )}
         {routing && (
           <div className="mt-1">
             Route: <span className="text-ink-800">{routing.rule ? `rule “${routing.rule.name}”${routing.rule.priority !== null ? ` (#${routing.rule.priority})` : ""}` : "operator's normal API list"}</span>
@@ -190,9 +194,12 @@ export function TxnResponseModal({ txn, onClose, showLogs }: { txn: AdminTxn; on
         )}
         {txn.statusMessage && <div className="mt-1">Message: <span className="text-ink-800">{txn.statusMessage}</span></div>}
       </div>
-      <pre className="overflow-x-auto rounded-sm border border-ink-200 bg-ink-50 p-3 text-[12px] text-ink-800">
-        {txn.apiResponse ? JSON.stringify(txn.apiResponse, null, 2) : "No response recorded yet — the provider hasn't answered."}
-      </pre>
+      {/* The vendor's raw reply is shown to the admin only (the server doesn't send it to others). */}
+      {txn.apiResponse !== undefined && (
+        <pre className="overflow-x-auto rounded-sm border border-ink-200 bg-ink-50 p-3 text-[12px] text-ink-800">
+          {txn.apiResponse ? JSON.stringify(txn.apiResponse, null, 2) : "No response recorded yet — the provider hasn't answered."}
+        </pre>
+      )}
       {showLogs && (
         <div className="mt-4">
           <div className="mb-2 text-[13px] font-bold">API log</div>

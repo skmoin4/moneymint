@@ -23,9 +23,8 @@ interface Transaction {
   commission: string;
   status: string;
   providerRefId: string | null;
-  apiResponse: Record<string, unknown> | null;
+  statusMessage?: string | null;
   operator: { name: string };
-  apiProvider: { name: string };
   createdAt: string;
 }
 
@@ -150,7 +149,6 @@ function RetailerTransactions() {
               <Th>Type</Th>
               <Th>Mobile / Consumer #</Th>
               <Th>Operator</Th>
-              <Th>Provider</Th>
               <Th>Amount</Th>
               <Th>Commission</Th>
               <Th>Status</Th>
@@ -164,7 +162,6 @@ function RetailerTransactions() {
                   <Td className="text-ink-500">{t.type}</Td>
                   <Td className="font-medium text-ink-900">{t.identifier}</Td>
                   <Td>{t.operator.name}</Td>
-                  <Td className="text-ink-500">{t.apiProvider.name}</Td>
                   <Td>₹{t.amount}</Td>
                   <Td className="text-emerald-600">
                     {Number(t.commission) > 0 ? `+₹${t.commission}` : "—"}
@@ -178,7 +175,7 @@ function RetailerTransactions() {
                     <button
                       onClick={() => setViewing(t)}
                       className="flex h-8 w-8 items-center justify-center rounded-lg bg-ink-100 text-ink-500 hover:bg-ink-200"
-                      title="View raw provider response"
+                      title="Details"
                     >
                       <Code2 size={16} />
                     </button>
@@ -192,13 +189,19 @@ function RetailerTransactions() {
       )}
 
       {viewing && (
-        <Modal title={`Provider Response — ${viewing.identifier}`} onClose={() => setViewing(null)}>
-          <div className="mb-3 text-xs text-ink-500">
-            Provider Ref: <span className="font-mono text-ink-700">{viewing.providerRefId ?? "—"}</span>
-          </div>
-          <pre className="overflow-x-auto rounded-lg bg-ink-50 p-4 text-xs text-ink-700">
-            {viewing.apiResponse ? JSON.stringify(viewing.apiResponse, null, 2) : "No response recorded."}
-          </pre>
+        <Modal title={`Transaction — ${viewing.identifier}`} onClose={() => setViewing(null)}>
+          <dl className="grid grid-cols-[140px_1fr] gap-y-1.5 text-[13px]">
+            <dt className="text-ink-500">Operator</dt>
+            <dd>{viewing.operator.name}</dd>
+            <dt className="text-ink-500">Status</dt>
+            <dd>{viewing.status}</dd>
+            <dt className="text-ink-500">Operator ref</dt>
+            <dd className="font-mono">{viewing.providerRefId ?? "—"}</dd>
+            <dt className="text-ink-500">Message</dt>
+            <dd>{viewing.statusMessage || "—"}</dd>
+            <dt className="text-ink-500">Txn id</dt>
+            <dd className="break-all font-mono text-[12px]">{viewing.id}</dd>
+          </dl>
         </Modal>
       )}
     </div>

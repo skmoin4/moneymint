@@ -130,7 +130,7 @@ rechargeRouter.get("/history/export", async (req, res) => {
     type: t.type,
     identifier: t.identifier,
     operator: t.operator.name,
-    provider: t.apiProvider.name,
+    ...(req.user!.role === "ADMIN" ? { provider: t.apiProvider.name } : {}),
     amount: t.amount.toString(),
     commission: t.commission.toString(),
     status: t.status,
@@ -142,7 +142,7 @@ rechargeRouter.get("/history/export", async (req, res) => {
     "type",
     "identifier",
     "operator",
-    "provider",
+    ...(req.user!.role === "ADMIN" ? ["provider"] : []),
     "amount",
     "commission",
     "status",
@@ -185,7 +185,8 @@ rechargeRouter.get("/stats", async (req, res) => {
   res.json({ stats, scope: userIds.length });
 });
 
-rechargeRouter.get("/provider-stats", async (req, res) => {
+// Vendor-wise figures are the platform's own business: admin only.
+rechargeRouter.get("/provider-stats", authorize("ADMIN"), async (req, res) => {
   const descendantIds = await getDescendantUserIds(req.user!.userId);
   const userIds = [req.user!.userId, ...descendantIds];
   const isAdmin = req.user!.role === "ADMIN";
@@ -365,7 +366,7 @@ rechargeRouter.get(
       where.userId = userIdFilter;
     }
     const apiProviderId = req.query.apiProviderId;
-    if (typeof apiProviderId === "string" && apiProviderId.trim()) {
+    if (req.user!.role === "ADMIN" && typeof apiProviderId === "string" && apiProviderId.trim()) {
       where.apiProviderId = apiProviderId;
     }
     const operatorId = req.query.operatorId;

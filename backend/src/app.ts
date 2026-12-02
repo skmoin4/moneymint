@@ -43,6 +43,7 @@ import { providerCallbackRouter } from "./routes/providerCallback";
 import { errorHandler } from "./middleware/errorHandler";
 import { requestLog } from "./middleware/requestLog";
 import { apiLimiter } from "./middleware/rateLimiters";
+import { redactVendorData } from "./middleware/redactVendor";
 
 
 /** The Express app without listening or background jobs — imported by index.ts and by the tests. */
@@ -58,6 +59,8 @@ export function createApp() {
 
   app.use(requestLog);
   app.use(helmet());
+  // Non-admins never see which vendor handled a transaction (middleware/redactVendor.ts).
+  app.use(redactVendorData);
   app.use(
     cors({
       origin: process.env.CORS_ORIGIN?.split(",") ?? "http://localhost:5174",

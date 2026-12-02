@@ -6,17 +6,18 @@ export interface AdminTxn {
   deduction: string;
   commission: string;
   surcharge: string;
-  vendorCommission: string;
+  // Vendor fields: present for the admin only (the server removes them for everyone else).
+  vendorCommission?: string;
   status: "PENDING" | "SUCCESS" | "FAILED" | "REFUNDED";
   providerRefId: string | null;
-  apiResponse: Record<string, unknown> | null;
+  apiResponse?: Record<string, unknown> | null;
   source: string;
-  vendorRefId: string | null;
+  vendorRefId?: string | null;
   statusMessage: string | null;
   createdAt: string;
   updatedAt: string;
   operator: { id: string; name: string; code: string; type: string };
-  apiProvider: { id: string; name: string; code: string; walletBalance?: string };
+  apiProvider?: { id: string; name: string; code: string; walletBalance?: string };
   user: {
     id: string;
     name: string;

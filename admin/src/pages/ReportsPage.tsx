@@ -432,7 +432,8 @@ export function ReportsPage() {
   const { user } = useAuth();
   const isAdmin = user?.role === "ADMIN";
   const [tab, setTab] = useState<Tab>("Operator-wise");
-  const visibleTabs = TABS.filter((t) => t !== "Profit" || isAdmin);
+  // Profit and vendor (API) figures are the platform's own business: admin only.
+  const visibleTabs = TABS.filter((t) => (t !== "Profit" && t !== "API-wise") || isAdmin);
 
   return (
     <div>

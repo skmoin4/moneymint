@@ -5,6 +5,22 @@ and what the owner must do. Update together with "Current status" in `CLAUDE.md`
 
 ---
 
+## 2026-12-02 — Step E: vendor identity hidden from non-admins
+
+- Found: retailers' recharge/status/history replies, managers' transaction lists and complaint details carried
+  the vendor's name/code, its raw reply, our reference with it, the routing rule and **the platform's vendor
+  margin**; dashboards/reports had vendor-wise stats; exports had vendor and margin columns.
+- `middleware/redactVendor.ts` (app-wide): for every logged-in non-admin, JSON responses lose `apiProvider`,
+  `apiProviderId`, `apiResponse`, `vendorRefId`, `vendorRef`, `vendorCommission`, `vendorMargin`,
+  `routingRuleId` wherever they appear — new endpoints can't leak them by accident. Operator ref stays.
+- `/recharge/provider-stats` admin-only; managers' and retailers' CSV exports without vendor columns; the
+  vendor filter is admin-only.
+- Panel: "api" column, vendor details and the raw vendor reply shown to the admin only; retailer history shows
+  operator, status, operator ref and message; Reports "API-wise" tab and the dashboard API table admin-only.
+- Tests: new hardening test (retailer, distributor, MD see no vendor field anywhere; admin still does), backend
+  87/87, contract 58/58, e2e walkthrough 22/22, panel walk of every page for all four roles without errors.
+  Guide updated (who-sees-what table).
+
 ## 2026-12-02 — Step D: panel user guide (Hinglish)
 
 - `docs/PANEL_GUIDE.md` — guide for the owner and staff, by role: login & 2FA & active sessions, who can do

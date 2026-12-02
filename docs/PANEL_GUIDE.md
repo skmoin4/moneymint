@@ -66,9 +66,12 @@ Achhi baatein:
 | Commission packs banana | ✔ | — | — | — |
 | Payout (bank withdrawal) approve | ✔ | sirf dekh sakte | sirf dekh sakte | withdraw request |
 | Vendor (API), routing, integrations, settings | ✔ | — | — | — |
+| Kaunsa vendor (API) laga, vendor ka jawab, vendor margin, API-wise report | ✔ | — | — | — |
 
 > Haath se settle/refund sirf Admin isliye kar sakta hai kyunki usme vendor ki pushti ke bina
-> paisa hilta hai — distributor aur retailer mil ke galat refund na le sakein.
+> paisa hilta hai — distributor aur retailer mil ke galat refund na le sakein. Aap kis vendor se
+> recharge karwate ho aur vendor kitna margin deta hai, ye bhi sirf Admin ko dikhta hai; baaki sab
+> ko sirf operator, status aur operator ref (receipt wala number) dikhta hai.
 
 ## 3. Admin: roz ka kaam
 
@@ -301,7 +304,8 @@ Har ek me **Test mode** hai (sirf log, kuch bahar nahi jaata) aur ek **test bhej
 - **Transfer Balance**: apne wallet se niche walon ko balance.
 - **Balance Requests**: retailer ki request bank statement se milake approve — paisa aapke wallet
   se jaata hai.
-- **Pendings / Transaction History**: apne network ke transactions; pending pe **Check status**.
+- **Pendings / Transaction History**: apne network ke transactions (kaunsa vendor laga, ye nahi
+  dikhta); pending pe **Check status**.
   Success/Fail/Refund Admin karta hai — complaint daalein.
 - **Commission Distribution / My Commission**: aapne kitna kamaya.
 - **KYC Requests**: apne network ki KYC ka status (approve Admin karta hai).

@@ -65,6 +65,36 @@ describe("refunds", () => {
   });
 });
 
+describe("vendor identity", () => {
+  const VENDOR_KEYS = ["apiProvider", "apiProviderId", "apiResponse", "vendorRefId", "vendorCommission", "vendorMargin", "routingRuleId"];
+  const leaked = (body: unknown) => VENDOR_KEYS.filter((k) => JSON.stringify(body).includes(`"${k}"`));
+
+  it("retailer, distributor and MD never see which vendor handled a transaction; the admin does", async () => {
+    const rt = await login(s.retailer.phone);
+    const r = await api("POST", "/recharge", { operatorCode: "JIO", mobileNumber: "9876500000", amount: 100, clientRef: "vendor-hide-1" }, rt);
+    assert.equal(r.status, 201);
+    assert.deepEqual(leaked(r.body), [], "recharge reply");
+    assert.ok(r.body.transaction.providerRefId, "operator ref stays (receipt)");
+    const id = r.body.transaction.id;
+    assert.deepEqual(leaked((await api("GET", `/recharge/status/${id}`, undefined, rt)).body), []);
+    assert.deepEqual(leaked((await api("GET", "/recharge/history", undefined, rt)).body), []);
+    const c = await api("POST", "/complaints", { subject: "Not received", description: "Customer did not get it", transactionRef: id }, rt);
+    assert.deepEqual(leaked((await api("GET", `/complaints/${c.body.complaint.id}`, undefined, rt)).body), []);
+    for (const phone of [s.dist.phone, s.md.phone]) {
+      const t = await login(phone);
+      assert.deepEqual(leaked((await api("GET", "/admin/transactions", undefined, t)).body), [], "manager transaction list");
+      assert.deepEqual(leaked((await api("GET", "/recharge/history", undefined, t)).body), []);
+      assert.equal((await api("GET", "/recharge/provider-stats", undefined, t)).status, 403);
+      const csv = await fetch(`http://127.0.0.1:4901/admin/transactions/export`, { headers: { Authorization: `Bearer ${t}` } }).then((x) => x.text());
+      assert.ok(!/vendorMargin|,api,|Vendor V1/.test(csv.split("\n")[0] + csv), "manager export has no vendor columns");
+    }
+    const ad = await login(s.admin.phone);
+    const adminList = await api("GET", "/admin/transactions", undefined, ad);
+    assert.ok(leaked(adminList.body).includes("apiProvider"), "admin still sees the vendor");
+    assert.equal((await api("GET", "/recharge/provider-stats", undefined, ad)).status, 200);
+  });
+});
+
 describe("message logs", () => {
   it("a manager sees only WhatsApp/email logs of its own network", async () => {
     await prisma.user.update({ where: { id: s.retailer.id }, data: { email: "rt@example.com" } });

@@ -124,7 +124,8 @@ describe("failover and refunds", () => {
     await prisma.apiProvider.update({ where: { id: s.v1.id }, data: { httpConfig: { ...(s.v1.httpConfig as object), url: "http://127.0.0.1:4999/recharge?txnid={txnid}" } } });
     const r = await recharge("9800000020", 100);
     assert.equal(r.body.transaction.status, "SUCCESS");
-    assert.equal(r.body.transaction.apiProviderId, s.v2.id);
+    // Which vendor handled it isn't in the retailer's reply (hidden from non-admins): read the DB.
+    assert.equal((await prisma.transaction.findUniqueOrThrow({ where: { id: r.body.transaction.id } })).apiProviderId, s.v2.id);
     await assertLedgerInvariant();
   });
 

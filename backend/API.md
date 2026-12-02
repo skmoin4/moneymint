@@ -297,6 +297,15 @@ ADMIN report: `GET /admin/payments?channel=GATEWAY|QR|BANK&from=&to=&user=&statu
 
 ---
 
+## Vendor identity (non-admin responses)
+
+For every logged-in user except the ADMIN, JSON responses never contain `apiProvider`,
+`apiProviderId`, `apiResponse` (the vendor's raw reply), `vendorRefId`, `vendorRef`,
+`vendorCommission` / `vendorMargin` or `routingRuleId` — they are removed centrally
+(`middleware/redactVendor.ts`). `providerRefId` (the operator reference on the receipt) and
+`statusMessage` stay. `GET /recharge/provider-stats` is ADMIN only; managers' CSV exports have no
+vendor columns and the `apiProviderId` filter is ignored for them.
+
 ## Amounts
 
 Every money amount must be more than 0, at most ₹1,00,00,000 (lower per service) and have at

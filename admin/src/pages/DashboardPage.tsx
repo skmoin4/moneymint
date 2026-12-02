@@ -251,7 +251,8 @@ function ManagerDashboard() {
     Promise.all([
       api.get("/recharge/stats"),
       api.get("/dashboard/pending-summary"),
-      api.get("/recharge/provider-stats"),
+      // Vendor-wise figures are admin-only.
+      isAdmin ? api.get("/recharge/provider-stats") : Promise.resolve({ data: { providers: [] } }),
       api.get("/recharge/user-stats"),
     ]).then(([statsRes, summaryRes, provRes, userRes]) => {
       setStats(statsRes.data.stats);
@@ -259,7 +260,7 @@ function ManagerDashboard() {
       setProviders(provRes.data.providers);
       setUsers(userRes.data.users);
     });
-  }, []);
+  }, [isAdmin]);
 
   if (!stats || !summary) return <PageLoader />;
 

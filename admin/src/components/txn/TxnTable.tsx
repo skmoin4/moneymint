@@ -63,7 +63,7 @@ export function TxnTable({
         <Th>₹ Amt.</Th>
         <Th>₹ Deduction.</Th>
         <Th>remark</Th>
-        <Th>api</Th>
+        {showApiBalance && <Th>api</Th>}
         {showApiBalance && <Th>apibalance</Th>}
         <Th>Action</Th>
         <Th>Source</Th>
@@ -100,10 +100,10 @@ export function TxnTable({
                 {t.status}
                 {t.statusMessage && <div className="max-w-40 truncate text-[11px] font-normal text-ink-500">{t.statusMessage}</div>}
               </Td>
-              <Td className="whitespace-nowrap uppercase">{t.apiProvider.name}</Td>
+              {showApiBalance && <Td className="whitespace-nowrap uppercase">{t.apiProvider?.name}</Td>}
               {showApiBalance && (
                 <Td className="whitespace-nowrap text-right">
-                  {t.apiProvider.walletBalance !== undefined ? inr(t.apiProvider.walletBalance) : ""}
+                  {t.apiProvider?.walletBalance !== undefined ? inr(t.apiProvider.walletBalance) : ""}
                 </Td>
               )}
               <Td>

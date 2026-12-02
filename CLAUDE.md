@@ -98,6 +98,9 @@ Gotchas:
    `PROVIDER_PUBLIC_SELECT` / `PROVIDER_ADMIN_SELECT` (`src/utils/providerSelect.ts`).
 8. Partner callbacks are queued inside the settlement transaction (`enqueuePartnerCallback`).
 9. User-supplied URLs our server fetches go through `assertPublicHttpUrl` (SSRF guard).
+10. Which vendor handled a transaction (and its raw reply, refs, margin) is admin-only:
+    `middleware/redactVendor.ts` strips those keys from every non-admin JSON response. Don't rename
+    them to dodge it, and keep vendor names out of CSV exports / messages that non-admins get.
 
 ## Key code map (backend/src)
 
@@ -202,6 +205,8 @@ Done (steps 1–4, plus admin redesign):
   ~35 → ~70 recharges/s on 4 cores; server sizing in DEPLOYMENT.md §1.
 - Step D — `docs/PANEL_GUIDE.md` (Hinglish user guide by role, screenshots in `docs/guide/`, shareable page via
   `docs/guide-page/build.py`); panel Recharge shows only recharge operators; panel payments send `clientRef`.
+- Step E — vendor identity hidden from MD/Distributor/Retailer: central redaction of vendor fields,
+  provider-stats admin-only, no vendor columns in managers' exports, panel columns/popups adjusted.
 - Step 5 — `app/` Flutter reference app (analyze clean, unit tests pass; end-to-end UI run and
   APK build were not finished — the owner then decided an external developer builds the app).
 

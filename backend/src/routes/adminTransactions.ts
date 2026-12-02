@@ -67,7 +67,7 @@ async function buildWhere(req: Request): Promise<Prisma.TransactionWhereInput> {
   if (operatorId) and.push({ operatorId });
 
   const apiProviderId = str(q.apiProviderId);
-  if (apiProviderId) and.push({ apiProviderId });
+  if (apiProviderId && req.user!.role === "ADMIN") and.push({ apiProviderId }); // vendor filter: admin only
 
   const userId = str(q.userId);
   if (userId) and.push({ userId });
@@ -174,6 +174,7 @@ adminTransactionsRouter.get("/export", async (req, res) => {
     take: MAX_UNPAGED,
     include: includeFor(req),
   });
+  const isAdmin = req.user!.role === "ADMIN";
 
   const rows = transactions.map((t) => ({
     txnId: t.id,
@@ -187,9 +188,10 @@ adminTransactionsRouter.get("/export", async (req, res) => {
     deduction: t.deduction.toString(),
     commission: t.commission.toString(),
     surcharge: t.surcharge.toString(),
-    vendorMargin: t.vendorCommission.toString(),
+    // Vendor columns only in the admin's export (managers don't see which vendor / its margin).
+    ...(isAdmin ? { vendorMargin: t.vendorCommission.toString() } : {}),
     status: t.status,
-    api: t.apiProvider.name,
+    ...(isAdmin ? { api: t.apiProvider.name } : {}),
     opRefId: t.providerRefId ?? "",
     source: t.source,
     procSeconds: Math.round((t.updatedAt.getTime() - t.createdAt.getTime()) / 1000),
