@@ -1,23 +1,77 @@
 import fs from "fs/promises";
 import path from "path";
 import crypto from "crypto";
+import { DeleteObjectCommand, GetObjectCommand, PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { decryptBuffer, encryptBuffer } from "./crypto";
 
 /**
- * Private file storage (KYC documents). Files are encrypted before they are written, so a
- * copied disk or backup does not expose identity documents, and they are never served
- * statically — only through routes that check who is asking.
+ * Private file storage (KYC documents). Files are encrypted before they leave this process,
+ * so neither a copied disk/backup nor the storage provider can read identity documents, and
+ * they are never served publicly — only through routes that check who is asking.
  *
- * Local disk under UPLOAD_DIR (default ./uploads, relative to the backend's working directory).
- * For several servers, swap this for object storage (S3-compatible) with the same three
- * functions — planned for Step 7.
+ * STORAGE_DRIVER=local (default): files under UPLOAD_DIR (default ./uploads) — fine for one server.
+ * STORAGE_DRIVER=s3: any S3-compatible bucket (AWS S3 Mumbai, Cloudflare R2, DigitalOcean
+ *   Spaces Bangalore, MinIO) — needed when several API servers run. Settings: S3_BUCKET,
+ *   S3_REGION, S3_ENDPOINT (not for AWS), S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY,
+ *   S3_FORCE_PATH_STYLE=true (MinIO).
  */
 
-const ROOT = path.resolve(process.env.UPLOAD_DIR || "uploads");
+interface Driver {
+  put(key: string, data: Buffer): Promise<void>;
+  get(key: string): Promise<Buffer>;
+  remove(key: string): Promise<void>;
+}
 
-function fullPath(key: string) {
+function checkKey(key: string) {
   if (!/^[a-z0-9/_-]+$/i.test(key) || key.includes("..")) throw new Error("Bad storage key");
-  return path.join(ROOT, key);
+  return key;
+}
+
+function localDriver(): Driver {
+  const root = path.resolve(process.env.UPLOAD_DIR || "uploads");
+  const full = (key: string) => path.join(root, checkKey(key));
+  return {
+    async put(key, data) {
+      await fs.mkdir(path.dirname(full(key)), { recursive: true, mode: 0o700 });
+      await fs.writeFile(full(key), data, { mode: 0o600 });
+    },
+    get: (key) => fs.readFile(full(key)),
+    remove: (key) => fs.rm(full(key), { force: true }),
+  };
+}
+
+function s3Driver(): Driver {
+  const bucket = process.env.S3_BUCKET;
+  if (!bucket) throw new Error("STORAGE_DRIVER=s3 needs S3_BUCKET");
+  const client = new S3Client({
+    region: process.env.S3_REGION || "auto",
+    endpoint: process.env.S3_ENDPOINT || undefined,
+    forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
+    credentials:
+      process.env.S3_ACCESS_KEY_ID && process.env.S3_SECRET_ACCESS_KEY
+        ? { accessKeyId: process.env.S3_ACCESS_KEY_ID, secretAccessKey: process.env.S3_SECRET_ACCESS_KEY }
+        : undefined,
+  });
+  return {
+    async put(key, data) {
+      await client.send(new PutObjectCommand({ Bucket: bucket, Key: checkKey(key), Body: data, ContentType: "application/octet-stream" }));
+    },
+    async get(key) {
+      const r = await client.send(new GetObjectCommand({ Bucket: bucket, Key: checkKey(key) }));
+      return Buffer.from(await r.Body!.transformToByteArray());
+    },
+    async remove(key) {
+      await client.send(new DeleteObjectCommand({ Bucket: bucket, Key: checkKey(key) }));
+    },
+  };
+}
+
+let driver: Driver | null = null;
+const current = () => (driver ??= process.env.STORAGE_DRIVER === "s3" ? s3Driver() : localDriver());
+
+/** For tests and the migration script: use a specific driver. */
+export function storageDriver(kind: "local" | "s3") {
+  return kind === "s3" ? s3Driver() : localDriver();
 }
 
 export function newStorageKey(prefix: string) {
@@ -26,15 +80,13 @@ export function newStorageKey(prefix: string) {
 }
 
 export async function putFile(key: string, data: Buffer) {
-  const p = fullPath(key);
-  await fs.mkdir(path.dirname(p), { recursive: true, mode: 0o700 });
-  await fs.writeFile(p, encryptBuffer(data), { mode: 0o600 });
+  await current().put(key, encryptBuffer(data));
 }
 
 export async function getFile(key: string) {
-  return decryptBuffer(await fs.readFile(fullPath(key)));
+  return decryptBuffer(await current().get(key));
 }
 
 export async function deleteFile(key: string) {
-  await fs.rm(fullPath(key), { force: true });
+  await current().remove(key);
 }
