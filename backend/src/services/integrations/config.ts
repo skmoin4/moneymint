@@ -1,7 +1,7 @@
 import type { ZodType } from "zod";
 import { prisma } from "../../config/prisma";
 
-export type IntegrationKind = "BANK_VERIFY" | "PAYOUT" | "WHATSAPP" | "EMAIL";
+export type IntegrationKind = "BANK_VERIFY" | "PAYOUT" | "AEPS" | "WHATSAPP" | "EMAIL";
 
 export async function getIntegration(kind: IntegrationKind) {
   return prisma.integrationConfig.findUnique({ where: { kind } });

@@ -40,6 +40,12 @@ function fakeVendorApp() {
     fakeBank.payoutState.set(String(req.body.ref), status);
     res.json({ status, utr: status === "SUCCESS" ? `UTR${Date.now()}` : null, id: `po_${String(req.body.ref).slice(0, 8)}`, message: status === "FAILED" ? "Beneficiary bank down" : null });
   });
+  // AEPS switch: records every request; Aadhaar ending 0000 → FAILED.
+  app.post("/aeps/:op", (req, res) => {
+    fakeBank.calls.push({ path: `aeps-${req.params.op}`, body: req.body });
+    if (String(req.body.aadhaar).endsWith("0000")) return res.json({ status: "FAILED", message: "Biometric mismatch" });
+    res.json({ status: "SUCCESS", rrn: "512345678901", balance: "15234.50", statement: [{ date: "01/12", type: "DR", amount: "100.00" }] });
+  });
   app.get("/payout/status", (req, res) => {
     fakeBank.calls.push({ path: "status", body: req.query as Record<string, string> });
     const status = fakeBank.payoutState.get(String(req.query.ref)) ?? "PENDING";
@@ -190,3 +196,9 @@ export async function login(phone: string, password = PASSWORD) {
 
 export const callback = (vendorCode: string, params: Record<string, string>, token = `cb-${vendorCode}-token`) =>
   fetch(`${API}/callback/provider/${vendorCode}?token=${token}&${new URLSearchParams(params)}`).then((r) => r.status);
+
+/** A PID block as an RD service returns it (fake encrypted parts). */
+export const SAMPLE_PID =
+  '<PidData><Resp errCode="0" errInfo="Success" fCount="1" fType="2" nmPoints="38" qScore="72"/>' +
+  '<DeviceInfo dpId="FAKE.TEST" rdsId="FAKE.WIN.001" rdsVer="1.0.0" mi="FAKE100" mc="CERT" dc="dc-1"/>' +
+  '<Skey ci="20250930">' + "A".repeat(344) + '</Skey><Hmac>' + "B".repeat(64) + '</Hmac><Data type="X">' + "C".repeat(800) + "</Data></PidData>";

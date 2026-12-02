@@ -62,6 +62,7 @@ usersRouter.get("/", async (req, res) => {
       referralCode: u.referralCode,
       twoFactorEnabled: u.totpEnabled,
       kycStatus: u.kycStatus,
+      aepsOutletId: me.role === "ADMIN" ? u.aepsOutletId : undefined,
       parent: u.parent,
       directUsers: u._count.children,
       isDirect: u.parentId === me.userId,

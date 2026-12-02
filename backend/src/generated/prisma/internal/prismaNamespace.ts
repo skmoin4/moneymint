@@ -4594,6 +4594,7 @@ export const UserScalarFieldEnum = {
   pinFailedAttempts: 'pinFailedAttempts',
   pinLockedUntil: 'pinLockedUntil',
   tokenVersion: 'tokenVersion',
+  aepsOutletId: 'aepsOutletId',
   totpSecret: 'totpSecret',
   totpPendingSecret: 'totpPendingSecret',
   totpEnabled: 'totpEnabled',

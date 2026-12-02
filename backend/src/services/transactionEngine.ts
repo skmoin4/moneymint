@@ -427,6 +427,14 @@ export async function settleTransaction(
   },
   apiProviderId?: string
 ) {
+  {
+    const t = await prisma.transaction.findUnique({ where: { id: transactionId }, select: { type: true } });
+    if (t?.type === "AEPS") {
+      // AEPS settles the other way round (credits the retailer) — its own path.
+      const { applyAepsOutcome } = await import("./aepsService");
+      return applyAepsOutcome(transactionId, { status: result.success ? "SUCCESS" : "FAILED", rrn: result.providerRefId, vendorRef: null, balance: null, statement: null, message: result.message ?? null });
+    }
+  }
   return prisma.$transaction(async (tx) => {
     // Atomic claim: only one settler (reply, callback, status check, admin) can move a
     // transaction out of PENDING. A plain read-then-write would let two of them both pay
@@ -553,7 +561,10 @@ export async function checkPendingTransaction(transactionId: string) {
   const txn = await prisma.transaction.findUnique({ where: { id: transactionId }, include: { apiProvider: true } });
   if (!txn) throw new HttpError(404, "Transaction not found");
   if (txn.status !== "PENDING") return { transaction: txn, checked: false, reason: `Already ${txn.status}` };
-  if (txn.type === "AEPS") return { transaction: txn, checked: false, reason: "AEPS has no status check" };
+  if (txn.type === "AEPS") {
+    const { checkAepsTransaction } = await import("./aepsService");
+    return checkAepsTransaction(txn);
+  }
 
   await prisma.transaction.update({
     where: { id: transactionId },
@@ -597,7 +608,8 @@ export async function refundSuccessfulTransaction(transactionId: string, remark?
       where: {
         referenceId: transactionId,
         type: "CREDIT",
-        referenceType: { in: ["COMMISSION", "CASHBACK", "REFERRAL_REWARD"] },
+        // AEPS: the withdrawal amount credited to the retailer is reversed too.
+        referenceType: { in: ["COMMISSION", "CASHBACK", "REFERRAL_REWARD", "AEPS"] },
       },
     });
     for (const entry of rewardEntries) {
@@ -637,7 +649,20 @@ export async function refundSuccessfulTransaction(transactionId: string, remark?
       });
     }
 
-    const floatDebits = await tx.providerWalletEntry.findMany({
+    // AEPS credited the vendor's float (it owes us the collected cash): take that back.
+    if (txn.type === "AEPS") {
+      const credits = await tx.providerWalletEntry.findMany({ where: { referenceId: transactionId, walletSlot: 1, type: "CREDIT" } });
+      for (const entry of credits) {
+        const provider = await tx.apiProvider.update({ where: { id: entry.apiProviderId }, data: { walletBalance: { decrement: entry.amount } } });
+        await tx.providerWalletEntry.create({
+          data: { apiProviderId: entry.apiProviderId, walletSlot: 1, type: "DEBIT", amount: entry.amount, balanceAfter: provider.walletBalance, referenceId: transactionId, description: `AEPS withdrawal reversed (${txn.identifier})` },
+        });
+      }
+    }
+
+    // (For AEPS the float was credited, not debited — handled above; the loop below would
+    // otherwise undo the reversal it just wrote.)
+    const floatDebits = txn.type === "AEPS" ? [] : await tx.providerWalletEntry.findMany({
       where: { referenceId: transactionId, walletSlot: 1, type: "DEBIT" },
     });
     for (const entry of floatDebits) {

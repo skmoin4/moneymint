@@ -27,6 +27,7 @@ interface DownlineUser {
   createdAt: string;
   twoFactorEnabled?: boolean;
   kycStatus?: string;
+  aepsOutletId?: string | null;
   parent?: { id: string; name: string; phone: string; role: string } | null;
   directUsers?: number;
   isDirect?: boolean;
@@ -111,6 +112,17 @@ export function UsersPage() {
       await api.patch(`/users/${userId}/status`, { status });
     } catch (err: any) {
       window.alert(err.response?.data?.error || "Could not change status.");
+    }
+    loadUsers();
+  }
+
+  async function setAepsOutlet(u: DownlineUser) {
+    const v = window.prompt(`AEPS outlet id for ${u.name} (from the AEPS switch; empty to remove):`, u.aepsOutletId ?? "");
+    if (v === null) return;
+    try {
+      await api.put(`/aeps/outlets/${u.id}`, { outletId: v.trim() || null });
+    } catch (err: any) {
+      window.alert(err.response?.data?.error || "Could not save.");
     }
     loadUsers();
   }
@@ -288,7 +300,14 @@ export function UsersPage() {
               <tbody>
                 {users.map((u) => (
                   <Tr key={u.id}>
-                    <Td className="font-medium text-ink-900">{u.name}</Td>
+                    <Td className="font-medium text-ink-900">
+                      {u.name}
+                      {currentUser?.role === "ADMIN" && u.role === "RETAILER" && (
+                        <button onClick={() => setAepsOutlet(u)} className="block text-[11px] font-normal text-ink-400 hover:text-brand-600" title="AEPS outlet id">
+                          AEPS: {u.aepsOutletId ?? "not set"}
+                        </button>
+                      )}
+                    </Td>
                     <Td>{u.phone}</Td>
                     <Td className="text-ink-500">
                       {u.role.replace("_", " ")}

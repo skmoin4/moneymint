@@ -126,6 +126,8 @@ model User {
   pinFailedAttempts  Int       @default(0)
   pinLockedUntil     DateTime?
   tokenVersion       Int       @default(0) // bumped on "Logout All Devices" to invalidate every previously issued JWT
+  // The AEPS vendor's id for this retailer (given after the vendor onboards the outlet).
+  aepsOutletId       String?
   // Two-factor login (TOTP authenticator app). Secrets are stored encrypted (services/crypto.ts).
   totpSecret         String?
   totpPendingSecret  String? // during setup, until the first code is confirmed

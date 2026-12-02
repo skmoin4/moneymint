@@ -260,12 +260,23 @@ first). Withdraw: `POST /payouts {accountId, amount, mode, clientRef, pin?}` →
 refunded). A push `data.type = PAYOUT` (with `payoutId`, `status`) arrives when it settles.
 History: `GET /payouts`.
 
+## 10c. AEPS (fingerprint device)
+
+1. `GET /aeps/config` (show only when `available`; if `outletActive` is false tell the retailer to
+   contact the admin) and `GET /aeps/banks`.
+2. Capture: Android — call the installed RD service app (Mantra / Morpho / Startek …) with the
+   intent `in.gov.uidai.rdservice.fp.CAPTURE`, extra `PID_OPTIONS` = `pidOptions` from the config;
+   the result extra `PID_DATA` is the XML to send. Check `errCode="0"` before sending.
+3. `POST /aeps/withdrawal | balance-enquiry | mini-statement` with `aadhaarNumber, bankIin,
+   customerMobile, pidData, clientRef` (+ `amount`, `pin` for withdrawal, `latitude/longitude` if
+   available). Show `receipt` (RRN, balance, statement); PENDING = don't repeat, wait for the push.
+4. Never store or log the Aadhaar number or the PID data in the app.
+
 ## 11. Not available yet
 
 - **Push notifications** are sent only once the server has Firebase credentials; use the same
   Firebase project as the server (ask the backend team for `google-services.json`).
-- **AEPS**: endpoints exist, but real withdrawals need a certified fingerprint device (RD service)
-  integration — agree the design with the backend team before building this screen.
+
 - **Real SMS**: test servers may run the SMS gateway in Test mode — OTPs are then not delivered
   (see section 4).
 

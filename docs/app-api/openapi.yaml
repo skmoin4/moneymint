@@ -982,47 +982,171 @@ paths:
         "423": { $ref: "#/components/responses/PinError" }
 
   # ---------------------------------------------------------------- AEPS
+  /aeps/config:
+    get:
+      operationId: getAepsConfig
+      tags: [AEPS]
+      summary: Whether AEPS is available for this retailer, limits, and the RD-service capture options
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  available: { type: boolean }
+                  outletActive: { type: boolean, description: "false = retailer not onboarded with the AEPS switch yet" }
+                  minWithdrawal: { type: number }
+                  maxWithdrawal: { type: number }
+                  pidOptions: { type: string, description: PidOptions XML to send to the RD service CAPTURE }
+
+  /aeps/banks:
+    get:
+      operationId: getAepsBanks
+      tags: [AEPS]
+      summary: Banks (NPCI IIN) for the bank picker
+      responses:
+        "200":
+          description: Banks
+          content: { application/json: { schema: { type: object, properties: { banks: { type: array, items: { type: object, properties: { iin: { type: string }, name: { type: string } } } } } } } }
+
   /aeps/withdrawal:
     post:
       operationId: postAepsWithdrawal
       tags: [AEPS]
-      summary: AEPS cash withdrawal (needs a certified fingerprint device — not live yet)
-      description: The biometric capture (RD service PID block) is not wired yet; this endpoint currently runs against a simulator.
+      summary: AEPS cash withdrawal (customer's fingerprint)
+      description: "On SUCCESS the amount (plus commission) is credited to the retailer's wallet — the retailer hands the customer that cash."
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [aadhaarNumber, bankName, amount]
+              required: [aadhaarNumber, bankIin, customerMobile, pidData, amount]
               properties:
-                aadhaarNumber: { type: string, pattern: "^\\d{12}$" }
+                aadhaarNumber: { type: string, pattern: "^\\d{12}$", description: Checked with the Aadhaar checksum; never stored }
+                bankIin: { type: string, pattern: "^\\d{6}$", description: From GET /aeps/banks }
                 bankName: { type: string }
-                amount: { type: number, maximum: 10000 }
+                customerMobile: { type: string, pattern: "^[6-9]\\d{9}$" }
+                pidData: { type: string, description: "PidData XML exactly as returned by the RD service CAPTURE (Android: the RD service app's capture intent result). Never stored." }
+                latitude: { type: number }
+                longitude: { type: number }
+                clientRef: { type: string, minLength: 8, maxLength: 64, description: New per operation; reuse on retry }
+                amount: { type: number }
                 pin: { type: string }
       responses:
-        "201": { $ref: "#/components/responses/TransactionResult" }
-        "400": { $ref: "#/components/responses/PaymentError" }
+        "201":
+          description: Done — check transaction.status (PENDING = bank hasn't confirmed; don't repeat)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  transaction: { $ref: "#/components/schemas/Transaction" }
+                  duplicate: { type: boolean }
+                  receipt:
+                    type: object
+                    properties:
+                      aepsType: { type: string, enum: [CASH_WITHDRAWAL, BALANCE_ENQUIRY, MINI_STATEMENT] }
+                      rrn: { type: [string, "null"], description: Bank reference — print on the receipt }
+                      balance: { type: [string, "null"], description: Customer's account balance }
+                      statement: { description: Mini statement entries as the bank returned them }
+                      bankName: { type: [string, "null"] }
+                      message: { type: [string, "null"] }
+        "400": { description: "Validation, or BIOMETRIC_CAPTURE_FAILED (capture again)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "403": { $ref: "#/components/responses/KycRequired" }
+        "503": { description: AEPS not available, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 
   /aeps/balance-enquiry:
     post:
       operationId: postAepsBalanceEnquiry
       tags: [AEPS]
-      summary: AEPS balance enquiry (simulator for now)
+      summary: AEPS balance enquiry
+      description: No money moves; show receipt.balance.
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [aadhaarNumber, bankName]
+              required: [aadhaarNumber, bankIin, customerMobile, pidData]
               properties:
-                aadhaarNumber: { type: string, pattern: "^\\d{12}$" }
+                aadhaarNumber: { type: string, pattern: "^\\d{12}$", description: Checked with the Aadhaar checksum; never stored }
+                bankIin: { type: string, pattern: "^\\d{6}$", description: From GET /aeps/banks }
                 bankName: { type: string }
+                customerMobile: { type: string, pattern: "^[6-9]\\d{9}$" }
+                pidData: { type: string, description: "PidData XML exactly as returned by the RD service CAPTURE (Android: the RD service app's capture intent result). Never stored." }
+                latitude: { type: number }
+                longitude: { type: number }
+                clientRef: { type: string, minLength: 8, maxLength: 64, description: New per operation; reuse on retry }
       responses:
-        "201": { $ref: "#/components/responses/TransactionResult" }
+        "201":
+          description: Done — check transaction.status (PENDING = bank hasn't confirmed; don't repeat)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  transaction: { $ref: "#/components/schemas/Transaction" }
+                  duplicate: { type: boolean }
+                  receipt:
+                    type: object
+                    properties:
+                      aepsType: { type: string, enum: [CASH_WITHDRAWAL, BALANCE_ENQUIRY, MINI_STATEMENT] }
+                      rrn: { type: [string, "null"], description: Bank reference — print on the receipt }
+                      balance: { type: [string, "null"], description: Customer's account balance }
+                      statement: { description: Mini statement entries as the bank returned them }
+                      bankName: { type: [string, "null"] }
+                      message: { type: [string, "null"] }
+        "400": { description: "Validation, or BIOMETRIC_CAPTURE_FAILED (capture again)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "403": { $ref: "#/components/responses/KycRequired" }
+        "503": { description: AEPS not available, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /aeps/mini-statement:
+    post:
+      operationId: postAepsMiniStatement
+      tags: [AEPS]
+      summary: AEPS mini statement
+      description: No money moves; show receipt.statement.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [aadhaarNumber, bankIin, customerMobile, pidData]
+              properties:
+                aadhaarNumber: { type: string, pattern: "^\\d{12}$", description: Checked with the Aadhaar checksum; never stored }
+                bankIin: { type: string, pattern: "^\\d{6}$", description: From GET /aeps/banks }
+                bankName: { type: string }
+                customerMobile: { type: string, pattern: "^[6-9]\\d{9}$" }
+                pidData: { type: string, description: "PidData XML exactly as returned by the RD service CAPTURE (Android: the RD service app's capture intent result). Never stored." }
+                latitude: { type: number }
+                longitude: { type: number }
+                clientRef: { type: string, minLength: 8, maxLength: 64, description: New per operation; reuse on retry }
+      responses:
+        "201":
+          description: Done — check transaction.status (PENDING = bank hasn't confirmed; don't repeat)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  transaction: { $ref: "#/components/schemas/Transaction" }
+                  duplicate: { type: boolean }
+                  receipt:
+                    type: object
+                    properties:
+                      aepsType: { type: string, enum: [CASH_WITHDRAWAL, BALANCE_ENQUIRY, MINI_STATEMENT] }
+                      rrn: { type: [string, "null"], description: Bank reference — print on the receipt }
+                      balance: { type: [string, "null"], description: Customer's account balance }
+                      statement: { description: Mini statement entries as the bank returned them }
+                      bankName: { type: [string, "null"] }
+                      message: { type: [string, "null"] }
+        "400": { description: "Validation, or BIOMETRIC_CAPTURE_FAILED (capture again)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "403": { $ref: "#/components/responses/KycRequired" }
+        "503": { description: AEPS not available, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 
   # ---------------------------------------------------------------- Withdraw to bank (payouts)
   /payouts/config:
@@ -1644,7 +1768,7 @@ components:
       required: [error]
       properties:
         error: { type: string, description: Human-readable message to show }
-        code: { type: string, description: "Machine-readable code where provided (PIN_REQUIRED, PIN_INCORRECT, PIN_LOCKED, PIN_NOT_SET, KYC_REQUIRED, TWO_FACTOR_INVALID, TWO_FACTOR_SETUP_REQUIRED, BENEFICIARY_NOT_VERIFIED, BENEFICIARY_INVALID, ACCOUNT_NOT_VERIFIED)" }
+        code: { type: string, description: "Machine-readable code where provided (PIN_REQUIRED, PIN_INCORRECT, PIN_LOCKED, PIN_NOT_SET, KYC_REQUIRED, TWO_FACTOR_INVALID, TWO_FACTOR_SETUP_REQUIRED, BENEFICIARY_NOT_VERIFIED, BENEFICIARY_INVALID, ACCOUNT_NOT_VERIFIED, BIOMETRIC_CAPTURE_FAILED)" }
 
     Money:
       type: [string, number]

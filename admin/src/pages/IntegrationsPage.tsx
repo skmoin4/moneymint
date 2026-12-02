@@ -126,7 +126,37 @@ const PAYOUT: KindDef = {
   test: <PayoutWebhook />,
 };
 
-const KINDS: KindDef[] = [BANK_VERIFY, PAYOUT];
+const aepsCall = (key: string, title: string) => ({
+  key,
+  title,
+  placeholders: "{ref} {outletid} {aadhaar} {mobile} {iin} {amount} {piddata} {pid_encoded} {lat} {long} {apikey} {apisecret}" + (key === "status" ? " {vendorref}" : ""),
+  extra: [
+    { key: "statusField", label: "Status field", placeholder: "status" },
+    { key: "failureValues", label: "Failure values", placeholder: "FAILED" },
+    { key: "rrnField", label: "Bank RRN field", placeholder: "data.rrn" },
+    { key: "vendorRefField", label: "Vendor id field", placeholder: "data.txn_id" },
+    ...(key === "balance" || key === "withdraw" ? [{ key: "balanceField", label: "Account balance field", placeholder: "data.balance" }] : []),
+    ...(key === "statement" ? [{ key: "statementField", label: "Statement list field", placeholder: "data.ministatement" }] : []),
+  ],
+});
+
+const AEPS: KindDef = {
+  kind: "AEPS",
+  title: "AEPS (Aadhaar banking)",
+  description:
+    "Cash withdrawal, balance enquiry and mini statement with a certified fingerprint device. Needs an AEPS switch (PaySprint, Fingpay, ...) and each retailer onboarded with it — set the outlet id the switch gives under Users. Aadhaar numbers and fingerprint data are passed through, never stored.",
+  modeLabels: { OFF: "Off", MOCK: "Test mode (no bank)", HTTP: "Live — HTTP AEPS switch" },
+  modeHelp: { MOCK: "Test rules: Aadhaar ending 0000 = biometric mismatch; withdrawal amount ending in 7 = pending (status check → success). Use scripts/fake-rdservice.mjs as a device." },
+  fields: [
+    { key: "minWithdrawal", label: "Minimum withdrawal (₹)", type: "number" },
+    { key: "maxWithdrawal", label: "Maximum withdrawal (₹)", type: "number" },
+    { key: "pidOptions", label: "RD service capture options (PidOptions XML)", type: "textarea", hint: "As required by the AEPS switch (fType, env, wadh)." },
+  ],
+  calls: [aepsCall("withdraw", "Cash withdrawal"), aepsCall("balance", "Balance enquiry"), aepsCall("statement", "Mini statement"), aepsCall("status", "Check status")],
+  apiSecretLabel: "API secret",
+};
+
+const KINDS: KindDef[] = [BANK_VERIFY, PAYOUT, AEPS];
 
 export function IntegrationsPage() {
   const [tab, setTab] = useState(KINDS[0].kind);

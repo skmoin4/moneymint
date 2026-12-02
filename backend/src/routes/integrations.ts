@@ -7,6 +7,7 @@ import { integrationView, saveIntegration, type IntegrationKind } from "../servi
 import { IFSC_RE, bankVerifyConfigSchema, verifyBankAccount } from "../services/bankVerify";
 import { nameMatchScore } from "../services/kyc/identity";
 import { newCallbackToken, payoutConfigSchema } from "../services/payouts";
+import { aepsConfigSchema } from "../services/aepsService";
 
 // Admin → Integrations: bank verification, payouts, WhatsApp, email — each a vendor set up
 // as data. Secrets are write-only (leave empty to keep the stored one).
@@ -17,6 +18,7 @@ type KindDef = { schema: ZodType<unknown>; modes: string[] };
 export const KINDS: Partial<Record<IntegrationKind, KindDef>> = {
   BANK_VERIFY: { schema: bankVerifyConfigSchema as ZodType<unknown>, modes: ["OFF", "MOCK", "HTTP"] },
   PAYOUT: { schema: payoutConfigSchema as ZodType<unknown>, modes: ["OFF", "MOCK", "HTTP"] },
+  AEPS: { schema: aepsConfigSchema as ZodType<unknown>, modes: ["OFF", "MOCK", "HTTP"] },
 };
 
 /** Lets later modules (payouts, messaging) register their integration. */

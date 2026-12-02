@@ -52,6 +52,7 @@ export type UserMinAggregateOutputType = {
   pinFailedAttempts: number | null
   pinLockedUntil: Date | null
   tokenVersion: number | null
+  aepsOutletId: string | null
   totpSecret: string | null
   totpPendingSecret: string | null
   totpEnabled: boolean | null
@@ -78,6 +79,7 @@ export type UserMaxAggregateOutputType = {
   pinFailedAttempts: number | null
   pinLockedUntil: Date | null
   tokenVersion: number | null
+  aepsOutletId: string | null
   totpSecret: string | null
   totpPendingSecret: string | null
   totpEnabled: boolean | null
@@ -104,6 +106,7 @@ export type UserCountAggregateOutputType = {
   pinFailedAttempts: number
   pinLockedUntil: number
   tokenVersion: number
+  aepsOutletId: number
   totpSecret: number
   totpPendingSecret: number
   totpEnabled: number
@@ -145,6 +148,7 @@ export type UserMinAggregateInputType = {
   pinFailedAttempts?: true
   pinLockedUntil?: true
   tokenVersion?: true
+  aepsOutletId?: true
   totpSecret?: true
   totpPendingSecret?: true
   totpEnabled?: true
@@ -171,6 +175,7 @@ export type UserMaxAggregateInputType = {
   pinFailedAttempts?: true
   pinLockedUntil?: true
   tokenVersion?: true
+  aepsOutletId?: true
   totpSecret?: true
   totpPendingSecret?: true
   totpEnabled?: true
@@ -197,6 +202,7 @@ export type UserCountAggregateInputType = {
   pinFailedAttempts?: true
   pinLockedUntil?: true
   tokenVersion?: true
+  aepsOutletId?: true
   totpSecret?: true
   totpPendingSecret?: true
   totpEnabled?: true
@@ -311,6 +317,7 @@ export type UserGroupByOutputType = {
   pinFailedAttempts: number
   pinLockedUntil: Date | null
   tokenVersion: number
+  aepsOutletId: string | null
   totpSecret: string | null
   totpPendingSecret: string | null
   totpEnabled: boolean
@@ -361,6 +368,7 @@ export type UserWhereInput = {
   pinFailedAttempts?: Prisma.IntFilter<"User"> | number
   pinLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   tokenVersion?: Prisma.IntFilter<"User"> | number
+  aepsOutletId?: Prisma.StringNullableFilter<"User"> | string | null
   totpSecret?: Prisma.StringNullableFilter<"User"> | string | null
   totpPendingSecret?: Prisma.StringNullableFilter<"User"> | string | null
   totpEnabled?: Prisma.BoolFilter<"User"> | boolean
@@ -406,6 +414,7 @@ export type UserOrderByWithRelationInput = {
   pinFailedAttempts?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  aepsOutletId?: Prisma.SortOrderInput | Prisma.SortOrder
   totpSecret?: Prisma.SortOrderInput | Prisma.SortOrder
   totpPendingSecret?: Prisma.SortOrderInput | Prisma.SortOrder
   totpEnabled?: Prisma.SortOrder
@@ -455,6 +464,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   pinFailedAttempts?: Prisma.IntFilter<"User"> | number
   pinLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   tokenVersion?: Prisma.IntFilter<"User"> | number
+  aepsOutletId?: Prisma.StringNullableFilter<"User"> | string | null
   totpSecret?: Prisma.StringNullableFilter<"User"> | string | null
   totpPendingSecret?: Prisma.StringNullableFilter<"User"> | string | null
   totpEnabled?: Prisma.BoolFilter<"User"> | boolean
@@ -499,6 +509,7 @@ export type UserOrderByWithAggregationInput = {
   pinFailedAttempts?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrderInput | Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  aepsOutletId?: Prisma.SortOrderInput | Prisma.SortOrder
   totpSecret?: Prisma.SortOrderInput | Prisma.SortOrder
   totpPendingSecret?: Prisma.SortOrderInput | Prisma.SortOrder
   totpEnabled?: Prisma.SortOrder
@@ -534,6 +545,7 @@ export type UserScalarWhereWithAggregatesInput = {
   pinFailedAttempts?: Prisma.IntWithAggregatesFilter<"User"> | number
   pinLockedUntil?: Prisma.DateTimeNullableWithAggregatesFilter<"User"> | Date | string | null
   tokenVersion?: Prisma.IntWithAggregatesFilter<"User"> | number
+  aepsOutletId?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   totpSecret?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   totpPendingSecret?: Prisma.StringNullableWithAggregatesFilter<"User"> | string | null
   totpEnabled?: Prisma.BoolWithAggregatesFilter<"User"> | boolean
@@ -561,6 +573,7 @@ export type UserCreateInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -603,6 +616,7 @@ export type UserUncheckedCreateInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -645,6 +659,7 @@ export type UserUpdateInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -687,6 +702,7 @@ export type UserUncheckedUpdateInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -729,6 +745,7 @@ export type UserCreateManyInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -756,6 +773,7 @@ export type UserUpdateManyMutationInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -780,6 +798,7 @@ export type UserUncheckedUpdateManyInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -830,6 +849,7 @@ export type UserCountOrderByAggregateInput = {
   pinFailedAttempts?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  aepsOutletId?: Prisma.SortOrder
   totpSecret?: Prisma.SortOrder
   totpPendingSecret?: Prisma.SortOrder
   totpEnabled?: Prisma.SortOrder
@@ -863,6 +883,7 @@ export type UserMaxOrderByAggregateInput = {
   pinFailedAttempts?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  aepsOutletId?: Prisma.SortOrder
   totpSecret?: Prisma.SortOrder
   totpPendingSecret?: Prisma.SortOrder
   totpEnabled?: Prisma.SortOrder
@@ -889,6 +910,7 @@ export type UserMinOrderByAggregateInput = {
   pinFailedAttempts?: Prisma.SortOrder
   pinLockedUntil?: Prisma.SortOrder
   tokenVersion?: Prisma.SortOrder
+  aepsOutletId?: Prisma.SortOrder
   totpSecret?: Prisma.SortOrder
   totpPendingSecret?: Prisma.SortOrder
   totpEnabled?: Prisma.SortOrder
@@ -1323,6 +1345,7 @@ export type UserCreateWithoutReferredUsersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -1364,6 +1387,7 @@ export type UserUncheckedCreateWithoutReferredUsersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -1410,6 +1434,7 @@ export type UserCreateWithoutReferredByInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -1451,6 +1476,7 @@ export type UserUncheckedCreateWithoutReferredByInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -1502,6 +1528,7 @@ export type UserCreateWithoutChildrenInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -1543,6 +1570,7 @@ export type UserUncheckedCreateWithoutChildrenInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -1589,6 +1617,7 @@ export type UserCreateWithoutParentInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -1630,6 +1659,7 @@ export type UserUncheckedCreateWithoutParentInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -1692,6 +1722,7 @@ export type UserUpdateWithoutReferredUsersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1733,6 +1764,7 @@ export type UserUncheckedUpdateWithoutReferredUsersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1793,6 +1825,7 @@ export type UserScalarWhereInput = {
   pinFailedAttempts?: Prisma.IntFilter<"User"> | number
   pinLockedUntil?: Prisma.DateTimeNullableFilter<"User"> | Date | string | null
   tokenVersion?: Prisma.IntFilter<"User"> | number
+  aepsOutletId?: Prisma.StringNullableFilter<"User"> | string | null
   totpSecret?: Prisma.StringNullableFilter<"User"> | string | null
   totpPendingSecret?: Prisma.StringNullableFilter<"User"> | string | null
   totpEnabled?: Prisma.BoolFilter<"User"> | boolean
@@ -1831,6 +1864,7 @@ export type UserUpdateWithoutChildrenInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1872,6 +1906,7 @@ export type UserUncheckedUpdateWithoutChildrenInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -1929,6 +1964,7 @@ export type UserCreateWithoutWalletInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -1970,6 +2006,7 @@ export type UserUncheckedCreateWithoutWalletInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -2027,6 +2064,7 @@ export type UserUpdateWithoutWalletInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2068,6 +2106,7 @@ export type UserUncheckedUpdateWithoutWalletInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2109,6 +2148,7 @@ export type UserCreateWithoutCommissionPackInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -2150,6 +2190,7 @@ export type UserUncheckedCreateWithoutCommissionPackInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -2217,6 +2258,7 @@ export type UserCreateWithoutCommissionPayoutsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -2258,6 +2300,7 @@ export type UserUncheckedCreateWithoutCommissionPayoutsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -2315,6 +2358,7 @@ export type UserUpdateWithoutCommissionPayoutsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2356,6 +2400,7 @@ export type UserUncheckedUpdateWithoutCommissionPayoutsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2397,6 +2442,7 @@ export type UserCreateWithoutTransactionsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -2438,6 +2484,7 @@ export type UserUncheckedCreateWithoutTransactionsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -2495,6 +2542,7 @@ export type UserUpdateWithoutTransactionsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2536,6 +2584,7 @@ export type UserUncheckedUpdateWithoutTransactionsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2577,6 +2626,7 @@ export type UserCreateWithoutSentTransfersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -2618,6 +2668,7 @@ export type UserUncheckedCreateWithoutSentTransfersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -2664,6 +2715,7 @@ export type UserCreateWithoutReceivedTransfersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -2705,6 +2757,7 @@ export type UserUncheckedCreateWithoutReceivedTransfersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -2762,6 +2815,7 @@ export type UserUpdateWithoutSentTransfersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2803,6 +2857,7 @@ export type UserUncheckedUpdateWithoutSentTransfersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2855,6 +2910,7 @@ export type UserUpdateWithoutReceivedTransfersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2896,6 +2952,7 @@ export type UserUncheckedUpdateWithoutReceivedTransfersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -2937,6 +2994,7 @@ export type UserCreateWithoutRemittersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -2978,6 +3036,7 @@ export type UserUncheckedCreateWithoutRemittersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -3035,6 +3094,7 @@ export type UserUpdateWithoutRemittersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3076,6 +3136,7 @@ export type UserUncheckedUpdateWithoutRemittersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3117,6 +3178,7 @@ export type UserCreateWithoutKycRequestsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -3158,6 +3220,7 @@ export type UserUncheckedCreateWithoutKycRequestsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -3215,6 +3278,7 @@ export type UserUpdateWithoutKycRequestsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3256,6 +3320,7 @@ export type UserUncheckedUpdateWithoutKycRequestsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3297,6 +3362,7 @@ export type UserCreateWithoutComplaintsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -3338,6 +3404,7 @@ export type UserUncheckedCreateWithoutComplaintsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -3395,6 +3462,7 @@ export type UserUpdateWithoutComplaintsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3436,6 +3504,7 @@ export type UserUncheckedUpdateWithoutComplaintsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3477,6 +3546,7 @@ export type UserCreateWithoutBalanceRequestsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -3518,6 +3588,7 @@ export type UserUncheckedCreateWithoutBalanceRequestsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -3575,6 +3646,7 @@ export type UserUpdateWithoutBalanceRequestsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3616,6 +3688,7 @@ export type UserUncheckedUpdateWithoutBalanceRequestsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3657,6 +3730,7 @@ export type UserCreateWithoutQueuedRechargesInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -3698,6 +3772,7 @@ export type UserUncheckedCreateWithoutQueuedRechargesInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -3755,6 +3830,7 @@ export type UserUpdateWithoutQueuedRechargesInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3796,6 +3872,7 @@ export type UserUncheckedUpdateWithoutQueuedRechargesInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3837,6 +3914,7 @@ export type UserCreateWithoutNotificationsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -3878,6 +3956,7 @@ export type UserUncheckedCreateWithoutNotificationsInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -3935,6 +4014,7 @@ export type UserUpdateWithoutNotificationsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -3976,6 +4056,7 @@ export type UserUncheckedUpdateWithoutNotificationsInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4017,6 +4098,7 @@ export type UserCreateWithoutPaymentOrdersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -4058,6 +4140,7 @@ export type UserUncheckedCreateWithoutPaymentOrdersInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -4115,6 +4198,7 @@ export type UserUpdateWithoutPaymentOrdersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4156,6 +4240,7 @@ export type UserUncheckedUpdateWithoutPaymentOrdersInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4197,6 +4282,7 @@ export type UserCreateWithoutApiCredentialInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -4238,6 +4324,7 @@ export type UserUncheckedCreateWithoutApiCredentialInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -4295,6 +4382,7 @@ export type UserUpdateWithoutApiCredentialInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4336,6 +4424,7 @@ export type UserUncheckedUpdateWithoutApiCredentialInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4377,6 +4466,7 @@ export type UserCreateManyReferredByInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -4403,6 +4493,7 @@ export type UserCreateManyParentInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -4429,6 +4520,7 @@ export type UserUpdateWithoutReferredByInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4470,6 +4562,7 @@ export type UserUncheckedUpdateWithoutReferredByInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4511,6 +4604,7 @@ export type UserUncheckedUpdateManyWithoutReferredByInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4537,6 +4631,7 @@ export type UserUpdateWithoutParentInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4578,6 +4673,7 @@ export type UserUncheckedUpdateWithoutParentInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4619,6 +4715,7 @@ export type UserUncheckedUpdateManyWithoutParentInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4645,6 +4742,7 @@ export type UserCreateManyCommissionPackInput = {
   pinFailedAttempts?: number
   pinLockedUntil?: Date | string | null
   tokenVersion?: number
+  aepsOutletId?: string | null
   totpSecret?: string | null
   totpPendingSecret?: string | null
   totpEnabled?: boolean
@@ -4671,6 +4769,7 @@ export type UserUpdateWithoutCommissionPackInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4712,6 +4811,7 @@ export type UserUncheckedUpdateWithoutCommissionPackInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4753,6 +4853,7 @@ export type UserUncheckedUpdateManyWithoutCommissionPackInput = {
   pinFailedAttempts?: Prisma.IntFieldUpdateOperationsInput | number
   pinLockedUntil?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   tokenVersion?: Prisma.IntFieldUpdateOperationsInput | number
+  aepsOutletId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpPendingSecret?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   totpEnabled?: Prisma.BoolFieldUpdateOperationsInput | boolean
@@ -4918,6 +5019,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   pinFailedAttempts?: boolean
   pinLockedUntil?: boolean
   tokenVersion?: boolean
+  aepsOutletId?: boolean
   totpSecret?: boolean
   totpPendingSecret?: boolean
   totpEnabled?: boolean
@@ -4964,6 +5066,7 @@ export type UserSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   pinFailedAttempts?: boolean
   pinLockedUntil?: boolean
   tokenVersion?: boolean
+  aepsOutletId?: boolean
   totpSecret?: boolean
   totpPendingSecret?: boolean
   totpEnabled?: boolean
@@ -4994,6 +5097,7 @@ export type UserSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensio
   pinFailedAttempts?: boolean
   pinLockedUntil?: boolean
   tokenVersion?: boolean
+  aepsOutletId?: boolean
   totpSecret?: boolean
   totpPendingSecret?: boolean
   totpEnabled?: boolean
@@ -5024,6 +5128,7 @@ export type UserSelectScalar = {
   pinFailedAttempts?: boolean
   pinLockedUntil?: boolean
   tokenVersion?: boolean
+  aepsOutletId?: boolean
   totpSecret?: boolean
   totpPendingSecret?: boolean
   totpEnabled?: boolean
@@ -5037,7 +5142,7 @@ export type UserSelectScalar = {
   updatedAt?: boolean
 }
 
-export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "status" | "kycStatus" | "transactionPinHash" | "pinEnabled" | "pinFailedAttempts" | "pinLockedUntil" | "tokenVersion" | "totpSecret" | "totpPendingSecret" | "totpEnabled" | "totpLastStep" | "totpRecoveryHashes" | "referralCode" | "referredById" | "parentId" | "commissionPackId" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
+export type UserOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "email" | "phone" | "passwordHash" | "role" | "status" | "kycStatus" | "transactionPinHash" | "pinEnabled" | "pinFailedAttempts" | "pinLockedUntil" | "tokenVersion" | "aepsOutletId" | "totpSecret" | "totpPendingSecret" | "totpEnabled" | "totpLastStep" | "totpRecoveryHashes" | "referralCode" | "referredById" | "parentId" | "commissionPackId" | "createdAt" | "updatedAt", ExtArgs["result"]["user"]>
 export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   referredBy?: boolean | Prisma.User$referredByArgs<ExtArgs>
   referredUsers?: boolean | Prisma.User$referredUsersArgs<ExtArgs>
@@ -5106,6 +5211,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     pinFailedAttempts: number
     pinLockedUntil: Date | null
     tokenVersion: number
+    aepsOutletId: string | null
     totpSecret: string | null
     totpPendingSecret: string | null
     totpEnabled: boolean
@@ -5571,6 +5677,7 @@ export interface UserFieldRefs {
   readonly pinFailedAttempts: Prisma.FieldRef<"User", 'Int'>
   readonly pinLockedUntil: Prisma.FieldRef<"User", 'DateTime'>
   readonly tokenVersion: Prisma.FieldRef<"User", 'Int'>
+  readonly aepsOutletId: Prisma.FieldRef<"User", 'String'>
   readonly totpSecret: Prisma.FieldRef<"User", 'String'>
   readonly totpPendingSecret: Prisma.FieldRef<"User", 'String'>
   readonly totpEnabled: Prisma.FieldRef<"User", 'Boolean'>

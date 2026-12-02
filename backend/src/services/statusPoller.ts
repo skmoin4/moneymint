@@ -18,7 +18,6 @@ async function tick() {
     const due = await prisma.transaction.findMany({
       where: {
         status: "PENDING",
-        type: { not: "AEPS" },
         createdAt: { lt: new Date(now - MIN_AGE_MS) },
         statusCheckCount: { lt: MAX_CHECKS },
         OR: [{ lastStatusCheckAt: null }, { lastStatusCheckAt: { lt: new Date(now - RECHECK_GAP_MS) } }],
