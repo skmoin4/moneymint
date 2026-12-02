@@ -892,13 +892,68 @@ paths:
               required: [name, accountNumber, ifsc, bankName]
               properties:
                 name: { type: string }
-                accountNumber: { type: string, minLength: 6, maxLength: 20 }
-                ifsc: { type: string, minLength: 6, maxLength: 11 }
+                accountNumber: { type: string, pattern: "^\\d{6,18}$" }
+                ifsc: { type: string, pattern: "^[A-Za-z]{4}0[A-Za-z0-9]{6}$", example: SBIN0001234 }
                 bankName: { type: string }
+                verify: { type: boolean, description: "Also run the bank check now (see /dmt/bank-verification for availability and fee)" }
       responses:
         "201":
-          description: Added
-          content: { application/json: { schema: { type: object, properties: { beneficiary: { $ref: "#/components/schemas/Beneficiary" } } } } }
+          description: Added (with the verification result when verify was true)
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  beneficiary: { $ref: "#/components/schemas/Beneficiary" }
+                  valid: { type: boolean }
+                  nameAtBank: { type: [string, "null"] }
+                  nameScore: { type: [integer, "null"] }
+                  error: { type: [string, "null"] }
+                  verifyError: { type: string, description: "The check could not run (vendor down) — no fee kept; try /verify later" }
+        "400": { $ref: "#/components/responses/Error" }
+
+  /dmt/remitters/{id}/beneficiaries/{bid}/verify:
+    post:
+      operationId: postDmtBeneficiaryVerify
+      tags: [Money transfer]
+      summary: Verify the beneficiary's bank account (penny-drop) — returns the name the bank has
+      description: Charges the fee from /dmt/bank-verification (refunded if the bank check gives no answer). Show `nameAtBank` to the user; warn when nameScore < 60.
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: bid, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Checked
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  beneficiary: { $ref: "#/components/schemas/Beneficiary" }
+                  valid: { type: boolean }
+                  nameAtBank: { type: [string, "null"] }
+                  nameScore: { type: [integer, "null"] }
+                  error: { type: [string, "null"] }
+                  fee: { type: number }
+        "400": { $ref: "#/components/responses/Error" }
+        "502": { description: The bank check gave no answer — no fee kept, try again, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /dmt/bank-verification:
+    get:
+      operationId: getDmtBankVerification
+      tags: [Money transfer]
+      summary: Whether bank account verification is available, its fee, and whether transfers require it
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  available: { type: boolean }
+                  fee: { type: number }
+                  requiredForTransfer: { type: boolean }
 
   /dmt/transfer:
     post:
@@ -1486,7 +1541,7 @@ components:
       required: [error]
       properties:
         error: { type: string, description: Human-readable message to show }
-        code: { type: string, description: "Machine-readable code where provided (PIN_REQUIRED, PIN_INCORRECT, PIN_LOCKED, PIN_NOT_SET, KYC_REQUIRED, TWO_FACTOR_INVALID, TWO_FACTOR_SETUP_REQUIRED)" }
+        code: { type: string, description: "Machine-readable code where provided (PIN_REQUIRED, PIN_INCORRECT, PIN_LOCKED, PIN_NOT_SET, KYC_REQUIRED, TWO_FACTOR_INVALID, TWO_FACTOR_SETUP_REQUIRED, BENEFICIARY_NOT_VERIFIED, BENEFICIARY_INVALID)" }
 
     Money:
       type: [string, number]
@@ -1618,6 +1673,10 @@ components:
         accountNumber: { type: string }
         ifsc: { type: string }
         bankName: { type: string }
+        verified: { type: [boolean, "null"], description: "true = bank confirmed the account; false = account not found (transfers refused); null = not checked" }
+        verifiedName: { type: [string, "null"], description: Account holder name as the bank reports it }
+        nameScore: { type: [integer, "null"] }
+        verifiedAt: { type: [string, "null"], format: date-time }
 
     KycRequest:
       type: object

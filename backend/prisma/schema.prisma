@@ -44,6 +44,7 @@ enum LedgerReferenceType {
   SURCHARGE
   GATEWAY_CHARGE
   BALANCE_REQUEST
+  BANK_VERIFICATION
 }
 
 enum TransactionStatus {
@@ -453,13 +454,19 @@ model Remitter {
 }
 
 model Beneficiary {
-  id            String   @id @default(uuid())
+  id            String    @id @default(uuid())
   remitterId    String
-  remitter      Remitter @relation(fields: [remitterId], references: [id])
+  remitter      Remitter  @relation(fields: [remitterId], references: [id])
   name          String
   accountNumber String
   ifsc          String
   bankName      String
+  // Penny-drop result (services/bankVerify.ts): null = not checked.
+  verified      Boolean?
+  verifiedName  String? // account holder name as the bank reports it
+  nameScore     Int?
+  verifiedAt    DateTime?
+  verifyRef     String?
 
   createdAt DateTime @default(now())
 
@@ -1075,4 +1082,17 @@ model AlertEvent {
   createdAt DateTime @default(now())
 
   @@index([createdAt])
+}
+
+// Third-party integrations configured in the panel (Admin → Integrations), one row per kind:
+// BANK_VERIFY (penny-drop), PAYOUT, WHATSAPP, EMAIL. mode OFF / MOCK / HTTP (or SMTP for
+// email); `config` holds the request templates and settings. Secrets are write-only in the API.
+model IntegrationConfig {
+  kind      String   @id
+  mode      String   @default("OFF")
+  name      String   @default("")
+  apiKey    String   @default("")
+  apiSecret String   @default("")
+  config    Json?
+  updatedAt DateTime @updatedAt
 }

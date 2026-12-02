@@ -20,8 +20,18 @@ export type BeneficiaryModel = runtime.Types.Result.DefaultSelection<Prisma.$Ben
 
 export type AggregateBeneficiary = {
   _count: BeneficiaryCountAggregateOutputType | null
+  _avg: BeneficiaryAvgAggregateOutputType | null
+  _sum: BeneficiarySumAggregateOutputType | null
   _min: BeneficiaryMinAggregateOutputType | null
   _max: BeneficiaryMaxAggregateOutputType | null
+}
+
+export type BeneficiaryAvgAggregateOutputType = {
+  nameScore: number | null
+}
+
+export type BeneficiarySumAggregateOutputType = {
+  nameScore: number | null
 }
 
 export type BeneficiaryMinAggregateOutputType = {
@@ -31,6 +41,11 @@ export type BeneficiaryMinAggregateOutputType = {
   accountNumber: string | null
   ifsc: string | null
   bankName: string | null
+  verified: boolean | null
+  verifiedName: string | null
+  nameScore: number | null
+  verifiedAt: Date | null
+  verifyRef: string | null
   createdAt: Date | null
 }
 
@@ -41,6 +56,11 @@ export type BeneficiaryMaxAggregateOutputType = {
   accountNumber: string | null
   ifsc: string | null
   bankName: string | null
+  verified: boolean | null
+  verifiedName: string | null
+  nameScore: number | null
+  verifiedAt: Date | null
+  verifyRef: string | null
   createdAt: Date | null
 }
 
@@ -51,10 +71,23 @@ export type BeneficiaryCountAggregateOutputType = {
   accountNumber: number
   ifsc: number
   bankName: number
+  verified: number
+  verifiedName: number
+  nameScore: number
+  verifiedAt: number
+  verifyRef: number
   createdAt: number
   _all: number
 }
 
+
+export type BeneficiaryAvgAggregateInputType = {
+  nameScore?: true
+}
+
+export type BeneficiarySumAggregateInputType = {
+  nameScore?: true
+}
 
 export type BeneficiaryMinAggregateInputType = {
   id?: true
@@ -63,6 +96,11 @@ export type BeneficiaryMinAggregateInputType = {
   accountNumber?: true
   ifsc?: true
   bankName?: true
+  verified?: true
+  verifiedName?: true
+  nameScore?: true
+  verifiedAt?: true
+  verifyRef?: true
   createdAt?: true
 }
 
@@ -73,6 +111,11 @@ export type BeneficiaryMaxAggregateInputType = {
   accountNumber?: true
   ifsc?: true
   bankName?: true
+  verified?: true
+  verifiedName?: true
+  nameScore?: true
+  verifiedAt?: true
+  verifyRef?: true
   createdAt?: true
 }
 
@@ -83,6 +126,11 @@ export type BeneficiaryCountAggregateInputType = {
   accountNumber?: true
   ifsc?: true
   bankName?: true
+  verified?: true
+  verifiedName?: true
+  nameScore?: true
+  verifiedAt?: true
+  verifyRef?: true
   createdAt?: true
   _all?: true
 }
@@ -125,6 +173,18 @@ export type BeneficiaryAggregateArgs<ExtArgs extends runtime.Types.Extensions.In
   /**
    * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
    * 
+   * Select which fields to average
+  **/
+  _avg?: BeneficiaryAvgAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
+   * Select which fields to sum
+  **/
+  _sum?: BeneficiarySumAggregateInputType
+  /**
+   * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+   * 
    * Select which fields to find the minimum value
   **/
   _min?: BeneficiaryMinAggregateInputType
@@ -155,6 +215,8 @@ export type BeneficiaryGroupByArgs<ExtArgs extends runtime.Types.Extensions.Inte
   take?: number
   skip?: number
   _count?: BeneficiaryCountAggregateInputType | true
+  _avg?: BeneficiaryAvgAggregateInputType
+  _sum?: BeneficiarySumAggregateInputType
   _min?: BeneficiaryMinAggregateInputType
   _max?: BeneficiaryMaxAggregateInputType
 }
@@ -166,8 +228,15 @@ export type BeneficiaryGroupByOutputType = {
   accountNumber: string
   ifsc: string
   bankName: string
+  verified: boolean | null
+  verifiedName: string | null
+  nameScore: number | null
+  verifiedAt: Date | null
+  verifyRef: string | null
   createdAt: Date
   _count: BeneficiaryCountAggregateOutputType | null
+  _avg: BeneficiaryAvgAggregateOutputType | null
+  _sum: BeneficiarySumAggregateOutputType | null
   _min: BeneficiaryMinAggregateOutputType | null
   _max: BeneficiaryMaxAggregateOutputType | null
 }
@@ -197,6 +266,11 @@ export type BeneficiaryWhereInput = {
   accountNumber?: Prisma.StringFilter<"Beneficiary"> | string
   ifsc?: Prisma.StringFilter<"Beneficiary"> | string
   bankName?: Prisma.StringFilter<"Beneficiary"> | string
+  verified?: Prisma.BoolNullableFilter<"Beneficiary"> | boolean | null
+  verifiedName?: Prisma.StringNullableFilter<"Beneficiary"> | string | null
+  nameScore?: Prisma.IntNullableFilter<"Beneficiary"> | number | null
+  verifiedAt?: Prisma.DateTimeNullableFilter<"Beneficiary"> | Date | string | null
+  verifyRef?: Prisma.StringNullableFilter<"Beneficiary"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Beneficiary"> | Date | string
   remitter?: Prisma.XOR<Prisma.RemitterScalarRelationFilter, Prisma.RemitterWhereInput>
 }
@@ -208,6 +282,11 @@ export type BeneficiaryOrderByWithRelationInput = {
   accountNumber?: Prisma.SortOrder
   ifsc?: Prisma.SortOrder
   bankName?: Prisma.SortOrder
+  verified?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedName?: Prisma.SortOrderInput | Prisma.SortOrder
+  nameScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifyRef?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   remitter?: Prisma.RemitterOrderByWithRelationInput
 }
@@ -222,6 +301,11 @@ export type BeneficiaryWhereUniqueInput = Prisma.AtLeast<{
   accountNumber?: Prisma.StringFilter<"Beneficiary"> | string
   ifsc?: Prisma.StringFilter<"Beneficiary"> | string
   bankName?: Prisma.StringFilter<"Beneficiary"> | string
+  verified?: Prisma.BoolNullableFilter<"Beneficiary"> | boolean | null
+  verifiedName?: Prisma.StringNullableFilter<"Beneficiary"> | string | null
+  nameScore?: Prisma.IntNullableFilter<"Beneficiary"> | number | null
+  verifiedAt?: Prisma.DateTimeNullableFilter<"Beneficiary"> | Date | string | null
+  verifyRef?: Prisma.StringNullableFilter<"Beneficiary"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Beneficiary"> | Date | string
   remitter?: Prisma.XOR<Prisma.RemitterScalarRelationFilter, Prisma.RemitterWhereInput>
 }, "id">
@@ -233,10 +317,17 @@ export type BeneficiaryOrderByWithAggregationInput = {
   accountNumber?: Prisma.SortOrder
   ifsc?: Prisma.SortOrder
   bankName?: Prisma.SortOrder
+  verified?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedName?: Prisma.SortOrderInput | Prisma.SortOrder
+  nameScore?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrderInput | Prisma.SortOrder
+  verifyRef?: Prisma.SortOrderInput | Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   _count?: Prisma.BeneficiaryCountOrderByAggregateInput
+  _avg?: Prisma.BeneficiaryAvgOrderByAggregateInput
   _max?: Prisma.BeneficiaryMaxOrderByAggregateInput
   _min?: Prisma.BeneficiaryMinOrderByAggregateInput
+  _sum?: Prisma.BeneficiarySumOrderByAggregateInput
 }
 
 export type BeneficiaryScalarWhereWithAggregatesInput = {
@@ -249,6 +340,11 @@ export type BeneficiaryScalarWhereWithAggregatesInput = {
   accountNumber?: Prisma.StringWithAggregatesFilter<"Beneficiary"> | string
   ifsc?: Prisma.StringWithAggregatesFilter<"Beneficiary"> | string
   bankName?: Prisma.StringWithAggregatesFilter<"Beneficiary"> | string
+  verified?: Prisma.BoolNullableWithAggregatesFilter<"Beneficiary"> | boolean | null
+  verifiedName?: Prisma.StringNullableWithAggregatesFilter<"Beneficiary"> | string | null
+  nameScore?: Prisma.IntNullableWithAggregatesFilter<"Beneficiary"> | number | null
+  verifiedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"Beneficiary"> | Date | string | null
+  verifyRef?: Prisma.StringNullableWithAggregatesFilter<"Beneficiary"> | string | null
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Beneficiary"> | Date | string
 }
 
@@ -258,6 +354,11 @@ export type BeneficiaryCreateInput = {
   accountNumber: string
   ifsc: string
   bankName: string
+  verified?: boolean | null
+  verifiedName?: string | null
+  nameScore?: number | null
+  verifiedAt?: Date | string | null
+  verifyRef?: string | null
   createdAt?: Date | string
   remitter: Prisma.RemitterCreateNestedOneWithoutBeneficiariesInput
 }
@@ -269,6 +370,11 @@ export type BeneficiaryUncheckedCreateInput = {
   accountNumber: string
   ifsc: string
   bankName: string
+  verified?: boolean | null
+  verifiedName?: string | null
+  nameScore?: number | null
+  verifiedAt?: Date | string | null
+  verifyRef?: string | null
   createdAt?: Date | string
 }
 
@@ -278,6 +384,11 @@ export type BeneficiaryUpdateInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   ifsc?: Prisma.StringFieldUpdateOperationsInput | string
   bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  verifiedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifyRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   remitter?: Prisma.RemitterUpdateOneRequiredWithoutBeneficiariesNestedInput
 }
@@ -289,6 +400,11 @@ export type BeneficiaryUncheckedUpdateInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   ifsc?: Prisma.StringFieldUpdateOperationsInput | string
   bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  verifiedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifyRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -299,6 +415,11 @@ export type BeneficiaryCreateManyInput = {
   accountNumber: string
   ifsc: string
   bankName: string
+  verified?: boolean | null
+  verifiedName?: string | null
+  nameScore?: number | null
+  verifiedAt?: Date | string | null
+  verifyRef?: string | null
   createdAt?: Date | string
 }
 
@@ -308,6 +429,11 @@ export type BeneficiaryUpdateManyMutationInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   ifsc?: Prisma.StringFieldUpdateOperationsInput | string
   bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  verifiedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifyRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -318,6 +444,11 @@ export type BeneficiaryUncheckedUpdateManyInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   ifsc?: Prisma.StringFieldUpdateOperationsInput | string
   bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  verifiedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifyRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -338,7 +469,16 @@ export type BeneficiaryCountOrderByAggregateInput = {
   accountNumber?: Prisma.SortOrder
   ifsc?: Prisma.SortOrder
   bankName?: Prisma.SortOrder
+  verified?: Prisma.SortOrder
+  verifiedName?: Prisma.SortOrder
+  nameScore?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
+  verifyRef?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type BeneficiaryAvgOrderByAggregateInput = {
+  nameScore?: Prisma.SortOrder
 }
 
 export type BeneficiaryMaxOrderByAggregateInput = {
@@ -348,6 +488,11 @@ export type BeneficiaryMaxOrderByAggregateInput = {
   accountNumber?: Prisma.SortOrder
   ifsc?: Prisma.SortOrder
   bankName?: Prisma.SortOrder
+  verified?: Prisma.SortOrder
+  verifiedName?: Prisma.SortOrder
+  nameScore?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
+  verifyRef?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
 }
 
@@ -358,7 +503,16 @@ export type BeneficiaryMinOrderByAggregateInput = {
   accountNumber?: Prisma.SortOrder
   ifsc?: Prisma.SortOrder
   bankName?: Prisma.SortOrder
+  verified?: Prisma.SortOrder
+  verifiedName?: Prisma.SortOrder
+  nameScore?: Prisma.SortOrder
+  verifiedAt?: Prisma.SortOrder
+  verifyRef?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
+}
+
+export type BeneficiarySumOrderByAggregateInput = {
+  nameScore?: Prisma.SortOrder
 }
 
 export type BeneficiaryCreateNestedManyWithoutRemitterInput = {
@@ -403,12 +557,21 @@ export type BeneficiaryUncheckedUpdateManyWithoutRemitterNestedInput = {
   deleteMany?: Prisma.BeneficiaryScalarWhereInput | Prisma.BeneficiaryScalarWhereInput[]
 }
 
+export type NullableBoolFieldUpdateOperationsInput = {
+  set?: boolean | null
+}
+
 export type BeneficiaryCreateWithoutRemitterInput = {
   id?: string
   name: string
   accountNumber: string
   ifsc: string
   bankName: string
+  verified?: boolean | null
+  verifiedName?: string | null
+  nameScore?: number | null
+  verifiedAt?: Date | string | null
+  verifyRef?: string | null
   createdAt?: Date | string
 }
 
@@ -418,6 +581,11 @@ export type BeneficiaryUncheckedCreateWithoutRemitterInput = {
   accountNumber: string
   ifsc: string
   bankName: string
+  verified?: boolean | null
+  verifiedName?: string | null
+  nameScore?: number | null
+  verifiedAt?: Date | string | null
+  verifyRef?: string | null
   createdAt?: Date | string
 }
 
@@ -457,6 +625,11 @@ export type BeneficiaryScalarWhereInput = {
   accountNumber?: Prisma.StringFilter<"Beneficiary"> | string
   ifsc?: Prisma.StringFilter<"Beneficiary"> | string
   bankName?: Prisma.StringFilter<"Beneficiary"> | string
+  verified?: Prisma.BoolNullableFilter<"Beneficiary"> | boolean | null
+  verifiedName?: Prisma.StringNullableFilter<"Beneficiary"> | string | null
+  nameScore?: Prisma.IntNullableFilter<"Beneficiary"> | number | null
+  verifiedAt?: Prisma.DateTimeNullableFilter<"Beneficiary"> | Date | string | null
+  verifyRef?: Prisma.StringNullableFilter<"Beneficiary"> | string | null
   createdAt?: Prisma.DateTimeFilter<"Beneficiary"> | Date | string
 }
 
@@ -466,6 +639,11 @@ export type BeneficiaryCreateManyRemitterInput = {
   accountNumber: string
   ifsc: string
   bankName: string
+  verified?: boolean | null
+  verifiedName?: string | null
+  nameScore?: number | null
+  verifiedAt?: Date | string | null
+  verifyRef?: string | null
   createdAt?: Date | string
 }
 
@@ -475,6 +653,11 @@ export type BeneficiaryUpdateWithoutRemitterInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   ifsc?: Prisma.StringFieldUpdateOperationsInput | string
   bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  verifiedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifyRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -484,6 +667,11 @@ export type BeneficiaryUncheckedUpdateWithoutRemitterInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   ifsc?: Prisma.StringFieldUpdateOperationsInput | string
   bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  verifiedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifyRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -493,6 +681,11 @@ export type BeneficiaryUncheckedUpdateManyWithoutRemitterInput = {
   accountNumber?: Prisma.StringFieldUpdateOperationsInput | string
   ifsc?: Prisma.StringFieldUpdateOperationsInput | string
   bankName?: Prisma.StringFieldUpdateOperationsInput | string
+  verified?: Prisma.NullableBoolFieldUpdateOperationsInput | boolean | null
+  verifiedName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  nameScore?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
+  verifiedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  verifyRef?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -505,6 +698,11 @@ export type BeneficiarySelect<ExtArgs extends runtime.Types.Extensions.InternalA
   accountNumber?: boolean
   ifsc?: boolean
   bankName?: boolean
+  verified?: boolean
+  verifiedName?: boolean
+  nameScore?: boolean
+  verifiedAt?: boolean
+  verifyRef?: boolean
   createdAt?: boolean
   remitter?: boolean | Prisma.RemitterDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["beneficiary"]>
@@ -516,6 +714,11 @@ export type BeneficiarySelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   accountNumber?: boolean
   ifsc?: boolean
   bankName?: boolean
+  verified?: boolean
+  verifiedName?: boolean
+  nameScore?: boolean
+  verifiedAt?: boolean
+  verifyRef?: boolean
   createdAt?: boolean
   remitter?: boolean | Prisma.RemitterDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["beneficiary"]>
@@ -527,6 +730,11 @@ export type BeneficiarySelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   accountNumber?: boolean
   ifsc?: boolean
   bankName?: boolean
+  verified?: boolean
+  verifiedName?: boolean
+  nameScore?: boolean
+  verifiedAt?: boolean
+  verifyRef?: boolean
   createdAt?: boolean
   remitter?: boolean | Prisma.RemitterDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["beneficiary"]>
@@ -538,10 +746,15 @@ export type BeneficiarySelectScalar = {
   accountNumber?: boolean
   ifsc?: boolean
   bankName?: boolean
+  verified?: boolean
+  verifiedName?: boolean
+  nameScore?: boolean
+  verifiedAt?: boolean
+  verifyRef?: boolean
   createdAt?: boolean
 }
 
-export type BeneficiaryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "remitterId" | "name" | "accountNumber" | "ifsc" | "bankName" | "createdAt", ExtArgs["result"]["beneficiary"]>
+export type BeneficiaryOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "remitterId" | "name" | "accountNumber" | "ifsc" | "bankName" | "verified" | "verifiedName" | "nameScore" | "verifiedAt" | "verifyRef" | "createdAt", ExtArgs["result"]["beneficiary"]>
 export type BeneficiaryInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   remitter?: boolean | Prisma.RemitterDefaultArgs<ExtArgs>
 }
@@ -564,6 +777,11 @@ export type $BeneficiaryPayload<ExtArgs extends runtime.Types.Extensions.Interna
     accountNumber: string
     ifsc: string
     bankName: string
+    verified: boolean | null
+    verifiedName: string | null
+    nameScore: number | null
+    verifiedAt: Date | null
+    verifyRef: string | null
     createdAt: Date
   }, ExtArgs["result"]["beneficiary"]>
   composites: {}
@@ -995,6 +1213,11 @@ export interface BeneficiaryFieldRefs {
   readonly accountNumber: Prisma.FieldRef<"Beneficiary", 'String'>
   readonly ifsc: Prisma.FieldRef<"Beneficiary", 'String'>
   readonly bankName: Prisma.FieldRef<"Beneficiary", 'String'>
+  readonly verified: Prisma.FieldRef<"Beneficiary", 'Boolean'>
+  readonly verifiedName: Prisma.FieldRef<"Beneficiary", 'String'>
+  readonly nameScore: Prisma.FieldRef<"Beneficiary", 'Int'>
+  readonly verifiedAt: Prisma.FieldRef<"Beneficiary", 'DateTime'>
+  readonly verifyRef: Prisma.FieldRef<"Beneficiary", 'String'>
   readonly createdAt: Prisma.FieldRef<"Beneficiary", 'DateTime'>
 }
     

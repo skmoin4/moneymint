@@ -10,7 +10,9 @@ import {
   verifyRemitter,
   addBeneficiary,
   transferToBeneficiary,
+  verifyBeneficiary,
 } from "../services/dmtService";
+import { IFSC_RE, bankVerifySettings } from "../services/bankVerify";
 import { transactionLimiter } from "../middleware/rateLimiters";
 import { requirePinIfEnabled } from "../middleware/requirePin";
 
@@ -67,10 +69,11 @@ dmtRouter.get("/remitters/:id/beneficiaries", async (req, res) => {
 });
 
 const addBeneficiarySchema = z.object({
-  name: z.string().min(2),
-  accountNumber: z.string().min(6).max(20),
-  ifsc: z.string().min(6).max(11),
-  bankName: z.string().min(2),
+  name: z.string().trim().min(2),
+  accountNumber: z.string().trim().regex(/^\d{6,18}$/, "Account number must be 6-18 digits"),
+  ifsc: z.string().trim().transform((v) => v.toUpperCase()).pipe(z.string().regex(IFSC_RE, "IFSC must look like SBIN0001234")),
+  bankName: z.string().trim().min(2),
+  verify: z.boolean().optional(), // run the penny-drop check right away
 });
 
 dmtRouter.post("/remitters/:id/beneficiaries", async (req, res) => {
@@ -78,8 +81,26 @@ dmtRouter.post("/remitters/:id/beneficiaries", async (req, res) => {
   if (!parsed.success) {
     throw new HttpError(400, JSON.stringify(parsed.error.flatten()));
   }
-  const beneficiary = await addBeneficiary(req.user!.userId, req.params.id, parsed.data);
-  res.status(201).json({ beneficiary });
+  const { verify, ...data } = parsed.data;
+  const beneficiary = await addBeneficiary(req.user!.userId, req.params.id, data);
+  if (!verify) return res.status(201).json({ beneficiary });
+  try {
+    const v = await verifyBeneficiary(req.user!.userId, req.params.id, beneficiary.id);
+    res.status(201).json({ ...v, beneficiary: v.beneficiary });
+  } catch (e) {
+    res.status(201).json({ beneficiary, verifyError: (e as Error).message });
+  }
+});
+
+// Penny-drop: check the account exists and get the account holder's name from the bank.
+dmtRouter.post("/remitters/:id/beneficiaries/:bid/verify", transactionLimiter, async (req, res) => {
+  res.json(await verifyBeneficiary(req.user!.userId, String(req.params.id), String(req.params.bid)));
+});
+
+// Whether bank verification is on, its fee, and whether transfers require it.
+dmtRouter.get("/bank-verification", async (_req, res) => {
+  const s = await bankVerifySettings();
+  res.json({ available: s.mode !== "OFF", fee: s.config.feeAmount, requiredForTransfer: s.mode !== "OFF" && s.config.requireForDmt });
 });
 
 const transferSchema = z.object({

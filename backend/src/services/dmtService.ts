@@ -1,6 +1,9 @@
 import { prisma } from "../config/prisma";
 import { HttpError } from "../utils/httpError";
 import { processProviderTransaction, type TransactionSource } from "./transactionEngine";
+import { bankVerifySettings, verifyBankAccount } from "./bankVerify";
+import { chargeFee } from "./walletOps";
+import { nameMatchScore } from "./kyc/identity";
 
 const DMT_OPERATOR_CODE = "DMT";
 const UNVERIFIED_REMITTER_LIMIT = 5000;
@@ -34,6 +37,38 @@ export async function addBeneficiary(
   return prisma.beneficiary.create({ data: { remitterId, ...data } });
 }
 
+/**
+ * Penny-drop check of a beneficiary's account: the fee (if any) is charged first and refunded
+ * if the vendor gives no definite answer. Stores the bank's name for the account.
+ */
+export async function verifyBeneficiary(userId: string, remitterId: string, beneficiaryId: string) {
+  const remitter = await prisma.remitter.findUnique({ where: { id: remitterId } });
+  if (!remitter || remitter.userId !== userId) throw new HttpError(404, "Remitter not found");
+  const b = await prisma.beneficiary.findUnique({ where: { id: beneficiaryId } });
+  if (!b || b.remitterId !== remitterId) throw new HttpError(404, "Beneficiary not found");
+  const settings = await bankVerifySettings();
+  if (settings.mode === "OFF") throw new HttpError(400, "Bank account verification is not available");
+
+  const refund = await chargeFee(userId, settings.config.feeAmount, "BANK_VERIFICATION", `Bank account verification ${b.accountNumber.slice(-4).padStart(b.accountNumber.length, "X")}`, b.id);
+  let check;
+  try {
+    check = await verifyBankAccount(b.accountNumber, b.ifsc, b.name);
+  } catch (e) {
+    await refund();
+    throw e;
+  }
+  if (!check.checked) {
+    await refund();
+    throw new HttpError(502, `Could not verify the account right now (${check.error ?? "no answer"}). No fee was charged.`);
+  }
+  const score = check.nameAtBank ? nameMatchScore(b.name, check.nameAtBank) : null;
+  const updated = await prisma.beneficiary.update({
+    where: { id: b.id },
+    data: { verified: check.valid, verifiedName: check.nameAtBank, nameScore: score, verifiedAt: new Date(), verifyRef: check.reference },
+  });
+  return { beneficiary: updated, valid: check.valid, nameAtBank: check.nameAtBank, nameScore: score, error: check.valid ? null : check.error ?? "Account not found", fee: settings.config.feeAmount };
+}
+
 export async function transferToBeneficiary(
   userId: string,
   remitterId: string,
@@ -61,6 +96,13 @@ export async function transferToBeneficiary(
   const beneficiary = await prisma.beneficiary.findUnique({ where: { id: beneficiaryId } });
   if (!beneficiary || beneficiary.remitterId !== remitterId) {
     throw new HttpError(404, "Beneficiary not found");
+  }
+  if (beneficiary.verified === false) {
+    throw new HttpError(400, "This bank account failed verification — check the account number and IFSC", "BENEFICIARY_INVALID");
+  }
+  const bv = await bankVerifySettings();
+  if (bv.mode !== "OFF" && bv.config.requireForDmt && beneficiary.verified !== true) {
+    throw new HttpError(400, "Verify this bank account before sending money", "BENEFICIARY_NOT_VERIFIED");
   }
 
   return processProviderTransaction({

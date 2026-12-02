@@ -18,8 +18,33 @@ export const vendor = {
   calls: [] as { kind: string; txnid: string; number?: string; vendor: string }[],
 };
 
+/** Calls received by the fake bank-verify / payout endpoints. */
+export const fakeBank = { calls: [] as { path: string; body: Record<string, string> }[], payoutState: new Map<string, string>() };
+
 function fakeVendorApp() {
   const app = express();
+  app.use(express.json());
+  // Penny-drop: account ending 0000 → not found; 9999 → vendor error (500).
+  app.post("/bank/verify", (req, res) => {
+    fakeBank.calls.push({ path: "verify", body: req.body });
+    const acc = String(req.body.account);
+    if (acc.endsWith("9999")) return res.status(500).json({ message: "upstream down" });
+    if (acc.endsWith("0000")) return res.json({ status: "FAILED", message: "Invalid account" });
+    res.json({ status: "SUCCESS", data: { name_at_bank: String(req.body.name).toUpperCase(), ref: `PD${Date.now()}` } });
+  });
+  // Payout: account ending 2222 → FAILED; 3333 → PENDING (status endpoint answers later).
+  app.post("/payout/transfer", (req, res) => {
+    fakeBank.calls.push({ path: "transfer", body: req.body });
+    const acc = String(req.body.account);
+    const status = acc.endsWith("2222") ? "FAILED" : acc.endsWith("3333") ? "PENDING" : "SUCCESS";
+    fakeBank.payoutState.set(String(req.body.ref), status);
+    res.json({ status, utr: status === "SUCCESS" ? `UTR${Date.now()}` : null, id: `po_${String(req.body.ref).slice(0, 8)}`, message: status === "FAILED" ? "Beneficiary bank down" : null });
+  });
+  app.get("/payout/status", (req, res) => {
+    fakeBank.calls.push({ path: "status", body: req.query as Record<string, string> });
+    const status = fakeBank.payoutState.get(String(req.query.ref)) ?? "PENDING";
+    res.json({ status, utr: status === "SUCCESS" ? `UTR${Date.now()}` : null });
+  });
   app.get("/:v/recharge", (req, res) => {
     const q = req.query as Record<string, string>;
     vendor.calls.push({ kind: "recharge", txnid: q.txnid, number: q.number, vendor: req.params.v });
@@ -57,6 +82,8 @@ export async function resetDb() {
   vendor.behaviour.clear();
   vendor.state.clear();
   vendor.calls.length = 0;
+  fakeBank.calls.length = 0;
+  fakeBank.payoutState.clear();
 }
 
 /** Ledger total must equal the sum of wallet balances (CLAUDE.md money rule 1). */

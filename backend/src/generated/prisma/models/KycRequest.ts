@@ -899,10 +899,6 @@ export type KycRequestUncheckedUpdateManyWithoutUserNestedInput = {
   deleteMany?: Prisma.KycRequestScalarWhereInput | Prisma.KycRequestScalarWhereInput[]
 }
 
-export type NullableBoolFieldUpdateOperationsInput = {
-  set?: boolean | null
-}
-
 export type KycRequestCreateNestedOneWithoutDocumentsInput = {
   create?: Prisma.XOR<Prisma.KycRequestCreateWithoutDocumentsInput, Prisma.KycRequestUncheckedCreateWithoutDocumentsInput>
   connectOrCreate?: Prisma.KycRequestCreateOrConnectWithoutDocumentsInput

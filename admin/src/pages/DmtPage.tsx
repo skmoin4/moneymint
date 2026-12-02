@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from "react";
+import { type FormEvent, useEffect, useState } from "react";
 import {
   Search,
   UserCheck,
@@ -28,6 +28,9 @@ interface Beneficiary {
   accountNumber: string;
   ifsc: string;
   bankName: string;
+  verified: boolean | null;
+  verifiedName: string | null;
+  nameScore: number | null;
 }
 
 interface TransferResult {
@@ -52,6 +55,31 @@ export function DmtPage() {
   const [ifsc, setIfsc] = useState("");
   const [bankName, setBankName] = useState("");
   const [addingBeneficiary, setAddingBeneficiary] = useState(false);
+  const [bankCheck, setBankCheck] = useState<{ available: boolean; fee: number; requiredForTransfer: boolean } | null>(null);
+  const [verifyOnAdd, setVerifyOnAdd] = useState(true);
+  const [checkingId, setCheckingId] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+
+  useEffect(() => {
+    api.get("/dmt/bank-verification").then((r) => setBankCheck(r.data)).catch(() => setBankCheck(null));
+  }, []);
+
+  async function verifyAccount(b: Beneficiary) {
+    if (!remitter) return;
+    if (bankCheck?.fee && !window.confirm(`Verify ${b.accountNumber}? ₹${bankCheck.fee} will be charged from your wallet.`)) return;
+    setCheckingId(b.id);
+    setError("");
+    setNotice("");
+    try {
+      const r = await api.post(`/dmt/remitters/${remitter.id}/beneficiaries/${b.id}/verify`);
+      setNotice(r.data.valid ? `Account verified — name at bank: ${r.data.nameAtBank ?? "(not given)"}` : `Account check failed: ${r.data.error}`);
+      await loadBeneficiaries(remitter.id);
+    } catch (err: any) {
+      setError(err.response?.data?.error || "Could not verify the account.");
+    } finally {
+      setCheckingId(null);
+    }
+  }
 
   const [beneficiaryId, setBeneficiaryId] = useState("");
   const [amount, setAmount] = useState("");
@@ -112,12 +140,16 @@ export function DmtPage() {
     setAddingBeneficiary(true);
     setError("");
     try {
-      await api.post(`/dmt/remitters/${remitter.id}/beneficiaries`, {
+      const r = await api.post(`/dmt/remitters/${remitter.id}/beneficiaries`, {
         name: beneficiaryName,
         accountNumber,
         ifsc,
         bankName,
+        verify: Boolean(bankCheck?.available && verifyOnAdd),
       });
+      if (r.data.verifyError) setError(r.data.verifyError);
+      else if (r.data.valid === true) setNotice(`Account verified — name at bank: ${r.data.nameAtBank ?? "(not given)"}`);
+      else if (r.data.valid === false) setError(`Account check failed: ${r.data.error}`);
       setBeneficiaryName("");
       setAccountNumber("");
       setIfsc("");
@@ -243,10 +275,27 @@ export function DmtPage() {
                       key={b.id}
                       className="rounded-lg border border-ink-100 px-3 py-2 text-sm"
                     >
-                      <div className="font-medium text-ink-900">{b.name}</div>
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="font-medium text-ink-900">{b.name}</div>
+                        {b.verified === true ? (
+                          <span className="text-[11px] font-bold text-brand-600">✓ Verified</span>
+                        ) : b.verified === false ? (
+                          <span className="text-[11px] font-bold text-[#ed5565]">✗ Invalid account</span>
+                        ) : bankCheck?.available ? (
+                          <button type="button" onClick={() => verifyAccount(b)} disabled={checkingId === b.id} className="text-[11px] text-brand-600 hover:underline disabled:opacity-50">
+                            {checkingId === b.id ? "Checking…" : `Verify account${bankCheck.fee ? ` (₹${bankCheck.fee})` : ""}`}
+                          </button>
+                        ) : null}
+                      </div>
                       <div className="text-xs text-ink-500">
                         {b.accountNumber} · {b.ifsc} · {b.bankName}
                       </div>
+                      {b.verifiedName && (
+                        <div className={`text-xs ${b.nameScore !== null && b.nameScore < 60 ? "text-[#ed5565]" : "text-ink-500"}`}>
+                          Name at bank: {b.verifiedName}
+                          {b.nameScore !== null && b.nameScore < 60 && " — does not match, confirm with the customer"}
+                        </div>
+                      )}
                     </div>
                   ))}
                 </div>
@@ -281,6 +330,14 @@ export function DmtPage() {
                   className={inputClasses}
                   required
                 />
+                {bankCheck?.available && (
+                  <label className="flex items-center gap-2 text-xs text-ink-600">
+                    <input type="checkbox" checked={verifyOnAdd} onChange={(e) => setVerifyOnAdd(e.target.checked)} />
+                    Verify the account with the bank now{bankCheck.fee ? ` (₹${bankCheck.fee} fee)` : ""}
+                    {bankCheck.requiredForTransfer && <span className="text-[#ed5565]">— required before sending money</span>}
+                  </label>
+                )}
+                {notice && <div className="rounded-sm bg-brand-50 px-3 py-2 text-xs text-brand-700">{notice}</div>}
                 <Button type="submit" variant="secondary" loading={addingBeneficiary}>
                   Add Beneficiary
                 </Button>

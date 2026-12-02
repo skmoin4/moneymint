@@ -125,6 +125,7 @@ export const MENU: MenuItem[] = [
     children: [
       { to: "/broadcast", label: "Broadcast / News", roles: MANAGERS },
       { to: "/system-health", label: "System Health", roles: ADMIN },
+      { to: "/integrations", label: "Integrations", roles: ADMIN },
       { to: "/messaging", label: "SMS & Push", roles: ADMIN },
       { to: "/security", label: "Security & IP Whitelist", roles: ADMIN },
       { to: "/settings", label: "Settings", roles: ADMIN },

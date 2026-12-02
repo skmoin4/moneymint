@@ -102,7 +102,8 @@ export const ModelName = {
   RateLimitHit: 'RateLimitHit',
   JobLease: 'JobLease',
   AlertState: 'AlertState',
-  AlertEvent: 'AlertEvent'
+  AlertEvent: 'AlertEvent',
+  IntegrationConfig: 'IntegrationConfig'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -372,6 +373,11 @@ export const BeneficiaryScalarFieldEnum = {
   accountNumber: 'accountNumber',
   ifsc: 'ifsc',
   bankName: 'bankName',
+  verified: 'verified',
+  verifiedName: 'verifiedName',
+  nameScore: 'nameScore',
+  verifiedAt: 'verifiedAt',
+  verifyRef: 'verifyRef',
   createdAt: 'createdAt'
 } as const
 
@@ -933,6 +939,19 @@ export const AlertEventScalarFieldEnum = {
 } as const
 
 export type AlertEventScalarFieldEnum = (typeof AlertEventScalarFieldEnum)[keyof typeof AlertEventScalarFieldEnum]
+
+
+export const IntegrationConfigScalarFieldEnum = {
+  kind: 'kind',
+  mode: 'mode',
+  name: 'name',
+  apiKey: 'apiKey',
+  apiSecret: 'apiSecret',
+  config: 'config',
+  updatedAt: 'updatedAt'
+} as const
+
+export type IntegrationConfigScalarFieldEnum = (typeof IntegrationConfigScalarFieldEnum)[keyof typeof IntegrationConfigScalarFieldEnum]
 
 
 export const SortOrder = {

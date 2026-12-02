@@ -170,6 +170,10 @@ The retailer sends money for a walk-in customer (the **remitter**) to a bank acc
 1. `GET /dmt/remitters/search?mobileNumber=…` → `remitter` or `null`.
 2. If null: `POST /dmt/remitters {name, mobileNumber}`.
 3. Limit: ₹5,000 until `POST /dmt/remitters/{id}/verify` (KYC), then ₹25,000.
+   Bank check: `GET /dmt/bank-verification` says if it is available, its fee and whether transfers
+   require it. Add beneficiaries with `verify: true` (or `POST .../beneficiaries/{bid}/verify`) and
+   show `nameAtBank` before the first transfer; `400 BENEFICIARY_NOT_VERIFIED / BENEFICIARY_INVALID`
+   on transfer means verify first / fix the account.
 4. `GET /dmt/remitters/{id}/beneficiaries`; add with `POST … {name, accountNumber, ifsc, bankName}`.
 5. `POST /dmt/transfer {remitterId, beneficiaryId, amount, mode: "IMPS"|"NEFT", pin?, clientRef}`.
    Transfer charges appear as `transaction.surcharge` (`deduction` = amount + surcharge).

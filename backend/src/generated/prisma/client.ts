@@ -299,3 +299,8 @@ export type AlertState = Prisma.AlertStateModel
  * 
  */
 export type AlertEvent = Prisma.AlertEventModel
+/**
+ * Model IntegrationConfig
+ * 
+ */
+export type IntegrationConfig = Prisma.IntegrationConfigModel
